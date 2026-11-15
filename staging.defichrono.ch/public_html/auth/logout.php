@@ -28,7 +28,7 @@ $logoutUrl = 'https://auth.defichrono.ch/realms/loginDefiChrono/protocol/openid-
 
 $params = [
     'client_id' => 'defichrono-php',
-    'post_logout_redirect_uri' => 'https://staging.defichrono.ch/'
+    'post_logout_redirect_uri' => 'https://defichrono.ch/'
 ];
 
 if (is_string($idToken) && $idToken !== '') {

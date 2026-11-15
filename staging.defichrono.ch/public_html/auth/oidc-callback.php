@@ -11,13 +11,13 @@ session_set_cookie_params([
     'samesite' => 'Lax'
 ]);
 session_start();
-echo '<pre>';
-echo 'Session ID : ' . session_id() . PHP_EOL;
-echo 'Session active : ' . (session_status() === PHP_SESSION_ACTIVE ? 'oui' : 'non') . PHP_EOL;
-echo 'Cookie reçu : ' . (isset($_COOKIE[session_name()]) ? 'oui' : 'non') . PHP_EOL;
-echo 'Clés de session : ' . implode(', ', array_keys($_SESSION)) . PHP_EOL;
-echo '</pre>';
-
+error_log('OIDC CALLBACK SESSION: ' . session_id());
+error_log('OIDC CALLBACK COOKIE: ' .
+    (isset($_COOKIE[session_name()]) ? 'OUI' : 'NON')
+);
+error_log('OIDC CALLBACK VERIFIER: ' .
+    (isset($_SESSION['openid_connect_code_verifier']) ? 'PRESENT' : 'ABSENT')
+);
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 $dotenv = Dotenv\Dotenv::createImmutable(dirname(__DIR__, 2));
@@ -44,7 +44,7 @@ try {
     );
 
     $oidc->setRedirectURL(
-        'https://productionv2.defichrono.ch/auth/oidc-callback.php'
+        'https://defichrono.ch/auth/oidc-callback.php'
     );
 
     $oidc->addScope(['openid', 'profile', 'email']);
@@ -76,5 +76,5 @@ exit;
 } catch (Throwable $e) {
     error_log('Erreur OIDC : ' . $e->getMessage());
     http_response_code(401);
-    exit('Impossible de terminer la connexion. Veuillez réessayer.');
+    exit('Impossible de terminer la connexion. Veuillez réessayer. </br> erreur :'.$e->getMessage());
 }

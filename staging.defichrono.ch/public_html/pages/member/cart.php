@@ -154,8 +154,8 @@
 				log = document.getElementById("LoginUpdateRegister").value;
 				logLight = document.getElementById("LoginLightUpdateRegister").value;
 				order =  document.getElementById("OrderIDPayrexx").value;
-				strLinkAccept =   "https://defichrono.ch/admin/PaiementAccepted.php?Login="+log +"&ID="+order;
-				strLinkRefused =  "https://defichrono.ch/admin/PaiementDecliened.php?Login="+log+"&ID="+order;
+				strLinkAccept =   "https://defichrono.ch/pages/member/PaiementAccepted.php?Login="+log +"&ID="+order;
+				strLinkRefused =  "https://defichrono.ch/pages/member/PaiementDecliened.php?Login="+log+"&ID="+order;
 				console.log(strLinkAccept);
 				ButtonPayPayrexx( order,log,logLight);
 

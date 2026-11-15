@@ -8,10 +8,6 @@ session_set_cookie_params([
     'samesite' => 'Lax'
 ]);
 session_start();
-echo '<pre>';
-echo 'Session ID avant départ : ' . session_id() . PHP_EOL;
-echo 'Clés de session : ' . implode(', ', array_keys($_SESSION)) . PHP_EOL;
-echo '</pre>';
 $destination = $_GET['destination'] ?? 'home';
 
 
@@ -56,7 +52,7 @@ $oidc = new Jumbojett\OpenIDConnectClient(
 );
 
 $oidc->setRedirectURL(
-    'https://productionv2.defichrono.ch/auth/oidc-callback.php'
+    'https://defichrono.ch/auth/oidc-callback.php'
 );
 
 $oidc->addScope(['openid', 'profile', 'email']);

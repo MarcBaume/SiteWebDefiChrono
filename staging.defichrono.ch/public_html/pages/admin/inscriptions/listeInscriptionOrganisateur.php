@@ -25,8 +25,6 @@
 <!--	<link rel="stylesheet" type="text/css" media="screen and (max-width: 480px)" href="style-mobilV2.css" /> -->
 </head>
     <body>
-<?	include("MenuInscriptions.php");
-?>
 
     <script>
 	var CoureurFind = new Object();

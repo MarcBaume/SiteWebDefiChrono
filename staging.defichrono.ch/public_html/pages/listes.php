@@ -433,7 +433,7 @@ echo "<i style ='font-size: 14px;margin-left :5%'>Nombres total de concurrents i
 ?>
 
 </div>
- <?php include("sponsors2023.php"); ?> 
+ <?php // include("sponsors2023.php"); ?> 
 </div>
 
 </body>

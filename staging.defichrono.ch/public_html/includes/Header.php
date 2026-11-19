@@ -100,7 +100,7 @@ require_once   "functions.php";
 			<?php
 			if ( ! isset($_SESSION['user']['login']))
 			{?>
-		<a href="https://staging.defichrono.ch/auth/oidc-login.php?destination=/pages/membres/index.php">
+		<a href="https://defichrono.ch/auth/oidc-login.php?destination=/pages/membres/index.php">
 			<?php
 			}
 			else{

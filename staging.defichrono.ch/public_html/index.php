@@ -240,7 +240,7 @@ function ChoiceRace(idRace)
 								<div style="display: flex;
 											font-size: 22px;
 											height:100%;
-											align-items: center;"><?php echo formatMysqlDate ($timestamp)?>
+											align-items: center;"><?php echo $timestamp?>
 								</div>
 							</div>
 							<div style="display: flex;align-items: center">

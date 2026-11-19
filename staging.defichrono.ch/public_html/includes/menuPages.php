@@ -91,7 +91,7 @@ if (strlen($ANNEE_COURSE ) > 0 )
 					<td>
 					
 			<?php
-				$chemin= 'courses/'.$NOM_COURSE. $ANNEE_COURSE."/info/images/logo.jpg";
+				$chemin= '../courses/'.$NOM_COURSE. $ANNEE_COURSE."/info/images/logo.jpg";
 				if (file_exists($chemin)) {
 					?>
 					<border  >
@@ -332,14 +332,14 @@ function ClickRows( )
 
 	function ClickRowsInformation(elmnt)
     {  
-		elmnt = document.getElementById("Menu");
+		elmnt = document.getElementById("FormRace");
 		elmnt.action = "informations.php";
 		elmnt.submit();
 	}
 	
 	function ViewResult( NumEtape , Annee )
 	{
-		elmnt = document.getElementById("Menu");
+		elmnt = document.getElementById("FormRace");
 		elmnt.action = "Resultats.php"
 		elmnt.submit();
 	}

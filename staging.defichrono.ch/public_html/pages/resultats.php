@@ -279,6 +279,7 @@ if ($indexParcoursSelected != null && $indexDepartSelected != null && $indexDepa
 				<i class="fa fa-trophy" style= "fontSize: 25px;margin:5px;"></i>étape
 			</Legend>
 			<select  onchange='ChangEtape(this);' id="SelectEtape"   style="cursor: pointer;">
+					<option value="0" >Sélectionne une étape</option>
 			<?php 
 			$IndexDep = 0;
 			// Affichage du bouton de la liste des étapes

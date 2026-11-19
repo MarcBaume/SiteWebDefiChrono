@@ -148,7 +148,7 @@ if ($Nbr_etape < 2)
 					}
 					else if ( $today < $course ["DateStartInscription"]  )
 					{?>
-						les inscriptions pour cette course ne sont pas encore ouverte, elles ouvrent le       <?php echo  strftime('%A %d %B %Y ',strtotime($course ["DateStartInscription"]));
+						les inscriptions pour cette course ne sont pas encore ouverte, elles ouvrent le       <?php echo formatMysqlDate($course ["DateStartInscription"]);
 
 					}
 					else if ( $today > $course ["DATE_END_INSCRIPTION"] )
@@ -205,8 +205,8 @@ if ($Nbr_etape < 2)
 		</table>
 	</td>
     <?php
-    if ( strlen($course ["Email"] ) > 1)     
-    { ?>
+if (!empty(trim($course["Email"] ?? ''))) {
+    ?>
       <td style= "width:10px;">
 	  </td>
 	  <td style= "width:50%;background:#BCDDFD; padding: 10px;">

@@ -99,11 +99,16 @@ function isMail2(txtMail)
 <div id="corps">
 <?php
 
-if ( $today < $course ["DateStartInscription"] && $_SESSION['Niveau'] != 2 && $_SESSION['Niveau'] != 0 )
+if ( $today < $course ["DateStartInscription"] && $_SESSION["user"]['niveau'] != 2 && $_SESSION["user"]['niveau'] != 0 )
 {
-	if (isset($_SESSION['Login']) || $_SESSION['Niveau'] == 1 )
+	if (isset($_SESSION["user"]['login']) || $_SESSION["user"]['niveau'] == 1 )
 	{
-		header('Location: formulaireInscriptionFermerStart.php?NbrEtape='.$Nbr_etape.'&DateCourse='.$DateCourse.'&Etape=1&NomCourse='.$NOM_COURSE.''); 		
+		?>
+		<p>
+			les inscriptions pour cette course ne sont pas encore ouverte, elles ouvrent le           <?php echo  formatMysqlDate($course ["DateStartInscription"]);?>
+		</p>
+		<?php
+		exit;
 	}
 }				
 // else if ( $today > $course ["DATE_END_INSCRIPTION"] )
@@ -768,7 +773,7 @@ if ( !isset($_GET["IdRace"]))
 	if (count($allAthletes) > 0) 
 	{
 		// Si il y a plus que 1 athletes
-		if (count($allAthletes)  > 1)
+		if (count($allAthletes)  > 0)
 		{?>
 			<script>
 				var sel = document.getElementById("Coureur");			

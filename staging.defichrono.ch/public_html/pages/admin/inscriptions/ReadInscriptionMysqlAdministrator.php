@@ -1,26 +1,23 @@
 ﻿
 
 <?php
-
-$DateCourse =  $_REQUEST['DateCourse'];
-$Date =  date_parse($_REQUEST['DateCourse']);
-$ANNEE_COURSE = $Date['year']; 
-$Month = $Date['month']; 
-$Day = $Date['day']; 
-
   // On se connecte à MySQL
-include("../../MysqlConnect.php");
+require_once __DIR__ . "/../../../includes/MysqlConnect.php";	
+$i = 0;
 try
 {
-     mysqli_select_db($con ,'dxvv_jurachrono' );
-          $sql = 'SELECT * FROM inscription ORDER BY Date DESC  ';
-          $result = mysqli_query($con,$sql);
-          $array = array();
-     if ( $result )
-     {
-          // Mise de chaque donnée dans tableau 
-          while($donnees = mysqli_fetch_assoc($result)) 
-          {
+
+    $sql = 'SELECT * FROM inscription ORDER BY Date DESC  ';
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute();
+
+    $array = [];
+
+    while ($donnees = $stmt->fetch(PDO::FETCH_ASSOC)) {
+
+    
                $i  = $i  + 1 ;
                if ($i > 50)
                {
@@ -30,11 +27,6 @@ try
           }
 
           print( json_encode($array)); 
-}
-     else
-     { 
-          print(-2);
-     }
 }
 catch(Exception $e)
 {

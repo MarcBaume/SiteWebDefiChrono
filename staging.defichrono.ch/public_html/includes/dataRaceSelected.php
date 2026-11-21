@@ -37,21 +37,10 @@ session_start();
                 break;
             }
         }
-        else
-        {
-            echo "No Find Race";
-            http_response_code(404);
-        }
     // Suive de l'événemnt
-    ?>
-        <form method="get"  id="FormRace" name="FormRace"  >
-            <input type="hidden" name="IdRace" id="IdRace"  value= '<?php echo $_GET["IdRace"] ?>' />
-        </form>
-    <?php
-    }
-    else
-    {
-        http_response_code(404);
     }
 ?>
+   <form method="get"  id="FormRace" name="FormRace"  >
+            <input type="hidden" name="IdRace" id="IdRace"  value= '<?php echo $IdRace ?>' />
+        </form>
 

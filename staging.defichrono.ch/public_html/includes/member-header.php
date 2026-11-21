@@ -22,7 +22,7 @@ require_once __DIR__ . "/MysqlConnect.php";
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
 	<link rel="stylesheet" title="defaut" href="../../css/style.css" type="text/css"/>
 	<meta http-equiv="cache-control" content="no-cache"> <!-- tells browser not to cache -->
-	<meta http-equiv="expires" content="0"> <!-- says that the cache expires 'now' -->
+	<meta http-equiv="ex-pires" content="0"> <!-- says that the cache expires 'now' -->
 	<meta http-equiv="pragma" content="no-cache"> <!-- says not to use cached stuff, if there is any -->
 
 <!--	<link rel="stylesheet" type="text/css" media="screen and (max-width: 480px)" href="style-mobilV2.css" /> -->
@@ -74,7 +74,7 @@ require_once __DIR__ . "/MysqlConnect.php";
 <td>
 <Div id = "User">
 <table>	
-	<tr>	
+	<tr>
 		<td> 	
 			<a href="/index.php">
 				<span class="dotHeader"  id="ButtonIndex" >
@@ -119,8 +119,6 @@ require_once __DIR__ . "/MysqlConnect.php";
 						</script>
 					</td>
 				</tr>
-					
-			
 			</table>
 		</a>
 		</td> 
@@ -134,7 +132,30 @@ require_once __DIR__ . "/MysqlConnect.php";
 							getURLHeader( "contact", "ButtonContact" ) ;
 				</script>
 		</td> 
+		<?php
+		// SI on west en admin on affiche cette redirection
+			if (isset($_SESSION['user']['login']) && $_SESSION['user']['niveau']< 3)
+			{
+				?>
+			
+			<td> 
 
+				<a href="/pages/admin/index.php">
+			<table>
+				<tr>
+					<td>
+						<span class="dotHeader"  id="ButtonUser">
+							<i class="fa fa-lock" style= "font-size: 25px;margin:8px; margin-top: 8px; "></i>
+							<a style="vertical-align :center;">
+							</A>
+						</span>
+					</td>
+				</tr>
+			</table>
+		</a>
+		</td> 
+		<?php
+		}?>
 		<td>
 		
 		</td>

@@ -2,32 +2,45 @@
 
 
 <?php
-  // On se connecte à MySQL
-	include("../../MysqlConnect.php");
-     try
-     {
-		  $sql = 'SELECT * FROM inscription WHERE ID  = "'.$_REQUEST['IDCoureur'].'"';
-		  $result = mysqli_query($con,$sql);
-		  $array = array();
-          if ( $result )
-          {
-			// Mise de chaque donnée dans tableau 
-			while($donnees = mysqli_fetch_assoc($result)) 
-			{
-				array_push($array, $donnees );
-			}
+   // On se connecte à MySQL
+    require_once __DIR__ . "/../../../includes/MysqlConnect.php";
 
-               print( json_encode($array)); 
-     }
-          else
-          { 
-               print(-2);
-          }
-     }
-     catch(Exception $e)
-     {
-          print(-1);
-     }    
+try
+{
+    $idCoureur = isset($_REQUEST['IDCoureur'])
+        ? filter_var($_REQUEST['IDCoureur'], FILTER_VALIDATE_INT)
+        : false;
+
+    if ($idCoureur === false || $idCoureur === null || $idCoureur < 1)
+    {
+        echo '-2';
+        exit;
+    }
+
+    $sql = 'SELECT * FROM inscription WHERE ID = :id';
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute(array(
+        ':id' => $idCoureur
+    ));
+
+    // Récupération des données
+    $array = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    if (count($array) > 0)
+    {
+        echo json_encode($array, JSON_UNESCAPED_UNICODE);
+    }
+    else
+    {
+        echo '-2';
+    }
+}
+catch (Exception $e)
+{
+    echo '-1';
+}
 
 
 ?>

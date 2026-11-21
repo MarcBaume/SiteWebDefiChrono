@@ -1,50 +1,65 @@
 ﻿
-
 <?php
-
-$DateCourse =  $_REQUEST['DateCourse'];
-$Date =  date_parse($_REQUEST['DateCourse']);
-$ANNEE_COURSE = $Date['year']; 
-$Month = $Date['month']; 
-$Day = $Date['day']; 
-include("../../MysqlConnect.php");
+	
+  // On se connecte à MySQL
+    require_once __DIR__ . "/../../../includes/MysqlConnect.php";
 try
 {
-     if (strpos($_REQUEST['Find']," ")> 1)
-     {
-          $tableau = explode(" ", $_REQUEST['Find']);
-          $sql = 'SELECT * FROM inscription WHERE course= "'.$_REQUEST["NomCourse"]. $ANNEE_COURSE. '" and ( Nom  LIKE "'.$tableau[0].'%" and
-           Prenom Like "'.$tableau[1].'%") ORDER BY Date DESC ';
-     }
-     else
-     {
-          $sql = 'SELECT * FROM inscription WHERE course= "'.$_REQUEST["NomCourse"]. $ANNEE_COURSE. '" and ( Nom  LIKE "'.$_REQUEST['Find'].'%" or
-           NumDossard  LIKE "'.$_REQUEST['Find'].'%"  or 
-           NomEquipe  LIKE "'.$_REQUEST['Find'].'%"  or 
-           Prenom Like "'.$_REQUEST['Find'].'%") ORDER BY Date DESC ';
-     }
+    $find = isset($_REQUEST["FindRacer"]) ? trim($_REQUEST["FindRacer"]) : '';
+    $nomCourse = isset($_REQUEST["NomCourse"]) ? trim($_REQUEST["NomCourse"]) : '';
+    $tableau = preg_split('/\s+/', $find);
 
-          $result = mysqli_query($con,$sql);
-          $array = array();
-     if ( $result )
-     {
-          // Mise de chaque donnée dans tableau 
-          while($donnees = mysqli_fetch_assoc($result)) 
-          {
-               array_push($array, $donnees );
-          }
+    if (count($tableau) >= 2)
+    {
+        $sql = 'SELECT * FROM inscription
+                WHERE course = :course
+                AND (
+                    (Nom LIKE :nom1 AND Prenom LIKE :prenom1)
+                    OR
+                    (Nom LIKE :nom2 AND Prenom LIKE :prenom2)
+                )
+                ORDER BY Date DESC';
 
-          print( json_encode($array)); 
+        $params = array(
+            ':course'  => $nomCourse,
+            ':nom1'    => $tableau[0] . '%',
+            ':prenom1' => $tableau[1] . '%',
+            ':nom2'    => $tableau[1] . '%',
+            ':prenom2' => $tableau[0] . '%'
+        );
+    }
+    else
+    {
+        $sql = 'SELECT * FROM inscription
+                WHERE course = :course
+                AND (
+                    Nom LIKE :nom
+                    OR NumDossard LIKE :dossard
+                    OR NomEquipe LIKE :equipe
+                    OR Prenom LIKE :prenom
+                )
+                ORDER BY Date DESC';
+
+        $recherche = $find . '%';
+
+        $params = array(
+            ':course'  => $nomCourse,
+            ':nom'     => $recherche,
+            ':dossard' => $recherche,
+            ':equipe'  => $recherche,
+            ':prenom'  => $recherche
+        );
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    $array = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    print(json_encode($array));
 }
-     else
-     { 
-          print(-2);
-     }
-}
-catch(Exception $e)
+catch (Exception $e)
 {
-     print(-1);
-}    
-
-
+    print(-1);
+}
 ?>

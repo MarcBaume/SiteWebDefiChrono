@@ -21,7 +21,7 @@ if (!isset($_SESSION['user']['login'])) {
 }
 
 // Vérification du niveau membre
-if ((int) $_SESSION['user']['niveau'] !== 3) {
+if ((int) $_SESSION['user']['niveau'] < 1 ) {
     http_response_code(403);
     exit('Accès refusé : vous ne disposez pas des droits nécessaires.');
 }

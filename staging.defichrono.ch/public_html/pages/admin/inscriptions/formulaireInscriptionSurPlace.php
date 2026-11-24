@@ -1,64 +1,10 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta http-equiv="cache-control" content="no-cache"> <!-- tells browser not to cache -->
-<meta http-equiv="expires" content="0"> <!-- says that the cache expires 'now' -->
-<meta http-equiv="pragma" content="no-cache"> <!-- says not to use cached stuff, if there is any -->
-	<title>Défi Chrono</title>
-	<meta charset="utf-8">
-	<metahttp-equiv = 'cache-control' content = 'no-cache'>
-<metahttp-equiv = 'expires' content = '0'>
-<metahttp-equiv = 'pragma' content = 'no-cache'>
-	<meta name="viewport" content="width=device-width, maximum-scale=1.0, user-scalable=yes">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
-	<link rel="stylesheet" title="defaut" media="screen" href="../../css/style.css" type="text/css"/>
-<!--	<link rel="stylesheet" type="text/css" media="screen and (max-width: 480px)" href="style-mobilV2.css" /> -->
-<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js">
-	 </script>
-<script src="../../js/prototype.js" ></script>
-<script src="../../js/FonctionDefiChrono2.js?v=1"></script>
-</script>
-</head>
 <?php
- 
- if ( strlen($_POST['DateCourse'])>0)
- {
- $DateCourse =  $_POST['DateCourse'];
- $Date =  date_parse($_POST['DateCourse']);
- $ANNEE_COURSE = $Date['year']; 
- $Month = $Date['month']; 
- $Day = $Date['day']; 
- 
- //$ANNEE_COURSE = $_POST['annee_course'];
- $NOM_COURSE = $_POST["NomCourse"];
- $Nbr_etape =  $_POST["NbrEtape"] ;
- 
- }
- else if  ( strlen($_GET['DateCourse'])>0)
- {
- $DateCourse =  $_GET['DateCourse'];
- $Date =  date_parse($_GET['DateCourse']);
- $ANNEE_COURSE = $Date['year']; 
- $Month = $Date['month']; 
- $Day = $Date['day']; 
- 
- //$ANNEE_COURSE = $_GET['annee_course'];
- $NOM_COURSE = $_GET["NomCourse"];
- $Nbr_etape =  $_GET["NbrEtape"] ;
- }
+    require_once __DIR__ . "/../../../includes/member-guard.php";	
+	require_once __DIR__ . "/../../../includes/registerManager-header.php";	
+    require_once __DIR__ . "/../../../includes/MysqlConnect.php";	
+	require_once __DIR__ . "/../../../includes/dataRaceSelected.php";
+
 ?>
-<script>
-	var CoureurFind = new Object();
-
-function isMail2(txtMail)
-{
-	var regMail=new RegExp("^[0-9a-z._-]+@{1}[0-9a-z. -]{2,}[.]{1}[a-z]{2,5}$", "i");
-	return regMail.test(txtMail);
-}
-
-
-
 </script>
 
 <div id="corps">
@@ -68,9 +14,9 @@ function isMail2(txtMail)
 <input type="hidden" name="LastAdresseID" id="LastAdresseID"  value= '<?php echo $_GET["LastAdresseID"] ?>' />
 </form>
 <form method="get"  id="FormulaireCoureur" name="FormulaireCoureur"  >
-	<input type="hidden" name="DateCourse" id="DateCourse"   value= '<?php echo $_GET['DateCourse'] ?>' />
-	<input type="hidden" name="NomCourse" id="NomCourse"  value= '<?php echo $_GET["NomCourse"] ?>' />
+	<input type="hidden" name="NomCourse" id="NomCourse"  value= "<?php echo $NOM_COURSE.$ANNEE_COURSE ?>" />
 	<input type="hidden" name="NumCat" id="NumCat" />
+	<input type="hidden" name="IdRaceSelected" id="IdRaceSelected"   value= '<?php echo $IdRace ?>'/>
 	<input type="hidden" name="NomCat" id="NomCat" />
 	<input type="hidden" name="OnLine" id="OnLine" />
 	<input type="hidden" name="Option" id="Option" />
@@ -83,7 +29,7 @@ function isMail2(txtMail)
 
 <!-- Tableau information du coureurs à inscrire !-->
 <div id="InformationsCoureurs">
-	<h3> Formulaire d'inscription sur place : <? echo  $_GET["NomCourse"] .$ANNEE_COURSE ?>
+	<h3> Formulaire d'inscription sur place : <? echo  $NOM_COURSE .$ANNEE_COURSE ?>
 	</h3>		
 		<table width="100%">
 			<tr style="background:#C0C0C0;padding:20px;">
@@ -421,10 +367,10 @@ function SelectSexe(Sexe)
 // Recherche des localité disponible avec la base de donnée avec npa 	
 function SearchLocalite(e){
 
-
+	console.log("fonction search localité");
 	FormValue = document.getElementById("FormulaireCoureur");
 	FormValue.method="get" ;
-	FormValue.action="ReadLocaliteSurPlace.php"
+	FormValue.action="/../../../actions/action-search-locality.php"
 
 	TableLoc = document.getElementById("TableLocaliteFind");
 	TableLoc.innerHTML = ""
@@ -436,6 +382,7 @@ function SearchLocalite(e){
 
 	$('FormulaireCoureur').request({
 			onComplete: function(transport){
+				console.log(transport);
 				 val =transport.responseText.evalJSON();
 
 		
@@ -488,7 +435,7 @@ function SearchLocalite(e){
 // Recherche coureur disponible sur base de donnée listePersonnes
 function SearchDatabase(e) {
 
-	console.log("Chang database");
+	console.log("function Search database");
 	ColCoureurFind = document.getElementById("TableForRunnerFind");
 	table1 = document.createElement('Table');
 
@@ -496,10 +443,11 @@ function SearchDatabase(e) {
 	ColCoureurFind.append(table1);
 	
 	FormValue = document.getElementById("FormulaireCoureur");
-	FormValue.action="ReadInscriptionSurPlaceMysql.php"
+	FormValue.action="/../../../actions/action-search-racer.php"
 
 	$('FormulaireCoureur').request({
 			onComplete: function(transport){
+				console.log(transport);
 				 val =transport.responseText.evalJSON();
 				 console.log(val);
 		        for (var j = 0; j < val.length && j < 5;j++) 
@@ -509,7 +457,15 @@ function SearchDatabase(e) {
 					 Coureur = val[j];
 
 					RowsCoureur = document.createElement('tr');
-					RowsCoureur.style.background ="Lightblue";
+					if (Coureur.sexe == "D")
+					{
+						RowsCoureur.style.background ="pink";
+					}
+					else
+					{
+						RowsCoureur.style.background ="Lightblue";
+						
+					}
 					RowsCoureur.dataset.value = j ;
 					RowsCoureur.addEventListener("click", function() { SelectCoureur(this.dataset.value); } );
 					table1.append(RowsCoureur);
@@ -518,7 +474,7 @@ function SearchDatabase(e) {
 					col1.style.color = "black";
 					col1.style.fontSize = "24px";
 					col1.style.padding = "5px";
-					col1.innerHTML = "<input type='button' style='height:40px;width:200px' value='C est moi'></input>";
+					col1.innerHTML = "<input type='button' style='height:40px;width:200px'\>";
 					RowsCoureur.append(col1);
 
 					col1 = document.createElement('td');
@@ -591,7 +547,6 @@ function SelectLocalite(e) {
 		document.getElementById("ville").value = Coureur.Localite;
 
 }
-
 
 function choiceOption(f)
 {
@@ -817,7 +772,7 @@ function check()
 function AddInscriptionOrModify()
 {
 	var FormCoureur =document.getElementById("FormulaireCoureur");
-	FormCoureur.action="CibleInscriptionSurPlaceV2.php";
+	FormCoureur.action="/actions/action-register-add.php";
 	if (document.getElementById("email1").value.length > 1)
 	{
 		document.getElementById("email").value =document.getElementById("email1").value + "@"+document.getElementById("email2").value;
@@ -1224,31 +1179,12 @@ function liste_depart(f,CheckSexe)
 							// Infomration du départ donnée au bouton 
 							buttonParcours.dataset.value = iDepart +";"+iCategorie + ";"+ DepartObj.Nom + ";"+ Cat.NomCategorie._Value+ ";" + Cat.NumCategorie._Value + ";"+ ArrayParcours[iParcours].nom  + ";"+ iParcours;
 
-
-							// Comparaison si le coureur à modifié est déjà sur ce départ 
-							var sDepartCoureurFind =  CoureurFind.parcours +";" + CoureurFind.NomDepart;
-				
-							var sDepartRead =  ArrayParcours[iParcours].nom +";" + DepartObj.Nom;
-						
-							
-							if (sDepartCoureurFind == sDepartRead)
-							{
-								buttonParcours.classList.add("ButtonResultatSelected");
-							}
-							else
-							{
-								buttonParcours.classList.add("ButtonResultat");
-							}
-
 							buttonParcours.addEventListener("click", function() { SelectDepart(this.dataset.value); } );
 							ColDepart.append(buttonParcours);
 							ICounterCat++;
-
 						}
 					}
-				
 				}
-
 			}
 			
 			// SI il existe aucune catégorie
@@ -1312,7 +1248,7 @@ function liste_depart(f,CheckSexe)
 
 <?php
 // Afficher la liste des Parcours  Dossier dans la course ;
-$pathfolder = '../../courses/'.$_GET['NomCourse'].$ANNEE_COURSE;
+$pathfolder = '../../../courses/'.$NOM_COURSE.$ANNEE_COURSE;
 // CrÃ©ation de la liste de toutes les Dossier = Parcours 
 $files1 = scandir($pathfolder);
 // Liste des ficbiers 
@@ -1338,7 +1274,7 @@ foreach ($files1  as $key => $Parcours)
         <?php
             //<!--- Liste des DÃ©part !---->
             // Afficher la liste des Parcours  Dossier dans la course ;
-            $pathfolderParcours = '../../courses/'.$_GET['NomCourse'].$ANNEE_COURSE. '/'.$Parcours;
+            $pathfolderParcours = '../../../courses/'.$NOM_COURSE.$ANNEE_COURSE. '/'.$Parcours;
             // CrÃ©ation de la liste de toutes les Dossier = Depart 
             $filesDepart = scandir($pathfolderParcours);
 

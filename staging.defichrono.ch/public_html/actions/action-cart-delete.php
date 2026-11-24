@@ -5,7 +5,7 @@ try {
     $stmt = $pdo->prepare($sql);
 
     $result = $stmt->execute([
-        'id' => (int) $_REQUEST['idFormDeletePanier']
+        'id' => (int) $_REQUEST['IDCoureur']
     ]);
 
     if ($result) {

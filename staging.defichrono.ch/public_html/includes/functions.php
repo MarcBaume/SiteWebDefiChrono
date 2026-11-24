@@ -59,7 +59,8 @@ function majuscules($inChaine)
 	return $inChaine;
 }
 
-function string2url($chaine) { 
+function string2url($chaine) 
+{ 
 	$chaine = trim($chaine); 
 	$chaine = strtr($chaine, 
    "ÀÁÂÃÄÅàáâãäåÒÓÔÕÖØòóôõöøÈÉÊËèéêëÇçÌÍÎÏìíîïÙÚÛÜùúûüÿÑñ", 
@@ -70,5 +71,18 @@ function string2url($chaine) {
 		   $chaine = preg_replace('#-$#','',$chaine); 
 		   $chaine = preg_replace('#^-#','',$chaine); 
 	return $chaine; 
-   }
+}
+
+function generateRandomString($length = 4) 
+{
+    $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    $charactersLength = strlen($characters);
+    $randomString = '';
+
+    for ($i = 0; $i < $length; $i++) {
+        $randomString .= $characters[random_int(0, $charactersLength - 1)];
+    }
+
+    return $randomString;
+}
 ?>

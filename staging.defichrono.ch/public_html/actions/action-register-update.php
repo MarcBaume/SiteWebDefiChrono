@@ -1,7 +1,10 @@
-﻿
-<?php
-
-    require_once __DIR__ . "/../../../includes/MysqlConnect.php";	
+﻿<?php
+// *************************************************************3
+// mise à jour inscription 
+// paramètre requis : NomCourse
+// *************************************************************
+require_once __DIR__ . "/../includes/MysqlConnect.php";	
+require_once __DIR__ . "/../includes/functions.php";
 try
 {
     // Activation des exceptions PDO
@@ -19,11 +22,10 @@ try
     }
 
 
-    $nomCourse = isset($_REQUEST['NomCourse'])
+    $course = isset($_REQUEST['NomCourse'])
         ? $_REQUEST['NomCourse']
         : '';
 
-    $course = $nomCourse . $anneeCourse;
 
     // Récupération du numéro de dossard
     $numDossard = isset($_REQUEST['num_dossard'])
@@ -107,7 +109,7 @@ try
     }
 
     // Mise à jour de la date
-    $updates[] = '`Date` = CURRENT_TIMESTAMP';
+    $updates[] = '`DateUpdate` = CURRENT_TIMESTAMP';
 
     $params[':id'] = $idCoureur;
 

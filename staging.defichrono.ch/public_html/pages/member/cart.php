@@ -20,7 +20,7 @@
 	function fundeleteInscription(id)
 	{
 		console.log("fundeleteInscription : " +id)
-		document.getElementById("idFormDeletePanier" ).value= id;
+		document.getElementById("IDCoureur" ).value= id;
 		$("formDelete").request({
 			onComplete: function(transport){
 				val =transport.responseText.evalJSON();
@@ -836,7 +836,7 @@ $stmt->execute([
  
 </div>
 	<form method="get" id="formDelete" action="/../actions/action-cart-delete.php">
-		<input type="text" name="idFormDeletePanier" id="idFormDeletePanier"   value= "" />
+		<input type="text" name="IDCoureur" id="IDCoureur"   value= "" />
 	</form>
 </body>
 </html>

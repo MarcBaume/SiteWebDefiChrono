@@ -162,22 +162,20 @@ foreach ($files1  as $key => $Parcours)
 
 		<p id="lblInformation" 
 		style="visibility:hidden; display:none;padding:5px; border-style: solid; border-color: black; font-size:160%;background:#fa8a8a "></p>	
-<form method="get"  id="FormIdRacer" name="FormIdRacer" style="display : none;" >
-	<input type="hidden" name="IDCoureur" id="IDCoureur"  value= '<?php echo $_GET["IDCoureur"] ?>'  />
-</form>
+
 <form method="get"  id="FormulaireCoureur" name="FormulaireCoureur" style="display : none;" >
 	<input type="hidden" name="NomCourse" id="NomCourse"  value= "<?php echo $NOM_COURSE.$ANNEE_COURSE?>" />
 	<input type="hidden" name="NumCat" id="NumCat" />
 	<input type="hidden" name="NomCat" id="NomCat" />
 	<input type="hidden" name="OnLine" id="OnLine" />
 	<input type="hidden" name="Option" id="Option" />
-	<input type="hidden" name="Find" id="Find" />
+	<input type="hidden" name="IDCoureur" id="IDCoureur" />
 	<input type="hidden"  id="NomParcours" name="NomParcours" />
 	<input type="hidden"  id="NomDepart" name="NomDepart" />
 	<input type="hidden"  id="TypelocalStorage" name="TypelocalStorage"  value= '<?php echo $course["TypeAttributionDossardAuto"] ?>'/>
 
 
-	<!-- Tableau information du coureurs à inscrire !-->
+	<!-- Tableau information dNomCourseu coureurs à inscrire !-->
 	<div id="InformationsCoureurs">
 
 		<table width="100%">
@@ -235,7 +233,7 @@ foreach ($files1  as $key => $Parcours)
 				</td>
 			</tr>
 		</table>
-		<div  id="divDepartForRunner" style="padding:30px;background:#EE0000;display:flex;flex-direction: column">
+		<div  id="divDepartForRunner" style="padding:30px;display:flex;flex-direction: column">
 
 		</div>
 		<div style="padding:30px;background:#EEEEEE;display:flex;flex-direction: column">
@@ -463,7 +461,7 @@ function ReadMysqlCoureur()
 	RowHeader.append(ColHeader);
 
 	FormValue = document.getElementById("FormulaireFindRacer");
-	FormValue.action="ReadInscriptionMysql.php"
+	FormValue.action="/../../../actions/action-search-register-On-Race.php"
 	console.log(FormValue);
 	$('FormulaireFindRacer').request({
 			onComplete: function(transport){
@@ -629,28 +627,54 @@ function  SelectDepart(evt)
 		document.getElementById("ButtonDeleteFormulaire").style.display  = "block" ;
 		document.getElementById("ButtonDeleteFormulaire").style.visibility = "visible" ;
 }
+
+// Fait apparait bouton de confirmation de supression
+function funConfirmResetCoureur()
+{
+	document.getElementById("lblInfoDeleteCoureur").style.display  = "block" ;
+		document.getElementById("lblInfoDeleteCoureur").style.visibility = "visible" ;
+}	
+// Supression coureur dans la base de donnée de la liste de départ
+function funDeleteCoureur()
+{
+	FormValue = document.getElementById("FormulaireCoureur");
+	FormValue.action="/../../../actions/action-cart-delete.php";
+	document.getElementById("lblInfoDeleteCoureur").style.display  = "none" ;
+		document.getElementById("lblInfoDeleteCoureur").style.visibility = "hidden" ;
+	$('FormulaireCoureur').request({
+			onComplete: function(transport){
+
+				val =transport.responseText.evalJSON();
+
+				console.log(val);
+
+				if (val == 1)
+				{
+
+					ResetCoureur();
+					ReadMysqlCoureur();
+				}
+
+			}
+	});
+}
+
 function SelectCoureurInscrit(e) {
 	
 	document.getElementById("DivListeCoureurInscrits").style.display  = "none" ;
 	document.getElementById("IDCoureur").value = e;
-	FindCoureurID();
-
-}
-// Recherche coureur sélectionné dans la lsite des coureurs inscrits
- function FindCoureurID()
- {
-	console.log("Function Find Coureur ID");
+	console.log("SelectCoureurInscrit: "+e)
 	if (document.getElementById("IDCoureur").value.length > 0)
 	{
-		FormValue = document.getElementById("FormIdRacer");
-		FormValue.action="ReadIDCoureur.php";
-
-		$('FormIdRacer').request({
+		console.log("Function id coureur ok");
+		FormValue = document.getElementById("FormulaireCoureur");
+		FormValue.action="/../../../actions/action-find-register-racer-with-id.php";
+		$('FormulaireCoureur').request({
 			onComplete: function(transport){
-
+				console.log(transport);
 				 val =transport.responseText.evalJSON();
 				 console.log("Function Find Coureur ID Find");
-				 console.log(val);
+				 
 
 		        for (var j = 0; j < val.length && j < 5;j++) 
 				{		
@@ -801,7 +825,7 @@ function  ListeDepartNoForm()
 	console.log("function ListeDepartNoForm")
 	liste_depart(document.getElementById("FormulaireCoureur",false));
 }
-/ Contrôle que le formulaire est remplie correctement
+// Contrôle que le formulaire est remplie correctement
 function check() 
 {
 	var coureur =  new Object();
@@ -874,15 +898,15 @@ function AddInscriptionOrModify()
 {
 	var FormCoureur =document.getElementById("FormulaireCoureur");
 	// modification inscription
-	FormCoureur.action="CibleUpdateAdmin.php";
+	FormCoureur.action="/../../../actions/action-register-update.php";
 		
 
 	$('FormulaireCoureur').request({
 			onComplete: function(transport){
-
+				console.log("Request update value");
+	 			 console.log(transport);
 				 val =transport.responseText.evalJSON();
-				 console.log(val);
-				 console.log("val6");
+			
 
 				if (val == -9999)
 				{
@@ -916,7 +940,9 @@ function AddInscriptionOrModify()
 						console.log("local storage global");
 						localStorage.setItem( <?php echo json_encode($NOM_COURSE. $ANNEE_COURSE ); ?>  ,document.getElementById("num_dossard").value);
 					}
-
+					//
+					document.getElementById("FormulaireCoureur").style.display  = "none" ;	
+					document.getElementById("DivListeCoureurInscrits").style.display  = "block" ;
 					// Lecture base de donnée mysql 
 					ReadMysqlCoureur();
 					// Remise à zéro formulaire

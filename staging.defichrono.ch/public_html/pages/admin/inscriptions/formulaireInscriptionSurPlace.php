@@ -11,7 +11,7 @@
 <Fieldset>
 <div id="formulaire">
 <form method="get"  id="FormulaireLastID" name="FormulaireLastID"  >
-<input type="hidden" name="LastAdresseID" id="LastAdresseID"  value= '<?php echo $_GET["LastAdresseID"] ?>' />
+<input type="hidden" name="IDCoureur" id="IDCoureur"  />
 </form>
 <form method="get"  id="FormulaireCoureur" name="FormulaireCoureur"  >
 	<input type="hidden" name="NomCourse" id="NomCourse"  value= "<?php echo $NOM_COURSE.$ANNEE_COURSE ?>" />
@@ -21,11 +21,9 @@
 	<input type="hidden" name="OnLine" id="OnLine" />
 	<input type="hidden" name="Option" id="Option" />
 	<input type="hidden" name="Find" id="Find" />
-		<input type="hidden" name="email" id="email" />
+	<input type="hidden" name="email" id="email" />
 	<input type="hidden"  id="NomParcours" name="NomParcours" />
 	<input type="hidden"  id="NomDepart" name="NomDepart" />
-	<input type="hidden" name="IDCoureur" id="IDCoureur"  value= '<?php echo $_GET["IDCoureur"] ?>'  />
-	
 
 <!-- Tableau information du coureurs à inscrire !-->
 <div id="InformationsCoureurs">
@@ -291,11 +289,6 @@
 		<tr>
 			<td>
 				<input type="button" style="visibility:hidden;height:40px;font-size:160%;"  id="ButtonSendFormulaire"   class="ButtonResultat"  value="Ajouter cette inscription à mon pannier" onclick="check()" style= " width: 100px; height: 50px";>  </br>
-			</td>
-			<td>
-				<button  id= "ButtonDeleteFormulaire" type="button" style=" font-size :24px"  class="ButtonResultat" onclick="ResetCoureur()">
-						Reset
-				</button>
 			</td>
 		</tr>
 	</table>
@@ -630,9 +623,9 @@ function isMail(txtMail)
 // SI l'on a choisie la même adresse dans la page 2 
 function funSameAdresseWithLastID()
 {
-
+	
 	FormValue = document.getElementById("FormulaireLastID");
-	FormValue.action="ReadInscriptionsSurPlaceLastID.php"
+	FormValue.action="/actions/action-find-register-racer-with-id.php"
 	$('FormulaireLastID').request({
 		onComplete: function(transport){
 			val =transport.responseText.evalJSON();
@@ -661,11 +654,12 @@ function funSameAdresseWithLastID()
 // Si on a sélecter la même adresse que l'ancien coureur 
 </script>
 <?
- if ($_GET["LastAdresseID"] > 0)
+ if (isset($_GET["LastAdresseID"]) && $_GET["LastAdresseID"] > 0)
  {
 	?>
 		<script>
-		console.log("same adresse")			
+		document.getElementById("IDCoureur").value = <?= json_encode($_GET['LastAdresseID'] ?? '') ?>;
+		console.log("function same adresse")			
 		funSameAdresseWithLastID();
 		</script>
 	<?
@@ -779,64 +773,6 @@ function AddInscriptionOrModify()
 	}
 	FormCoureur.method="post" ;
 	FormCoureur.submit();
-}
-
-// Remettre vierge formulaire coureur
-function  ResetCoureur()
-{
-	document.getElementById("IDCoureur").value ="";
-	document.getElementById("nom").value ="";
-	document.getElementById("prenom").value ="";
-	document.getElementById("date").value  ="";
-	document.getElementById("adresse").value ="";
-	document.getElementById("email").value ="";
-	document.getElementById("email1").value ="";
-	document.getElementById("email2").value ="";
-	document.getElementById("zip").value ="";
-	document.getElementById("ville").value ="";
-	document.getElementById("club").value  ="";
-	document.getElementById("sexe").value  ="";
-	document.getElementById("NomDepart").value = "" ;
-	document.getElementById("NomParcours").value = "" ;
-	document.getElementById("NomCat").value = "" ;
-	document.getElementById("NumCat").value = "" ;	
-	
-	document.getElementById("NomEquipe").value = "" ;
-
-	document.getElementById("Paradisc1").value = "" ;
-	document.getElementById("Paradisc2").value = "" ;
-	document.getElementById("Paradisc3").value = "" ;
-	document.getElementById("Paradisc4").value = "" ;
-	document.getElementById("Paradisc5").value = "" ;
-	document.getElementById("Paradisc6").value = "" ;
-
-	document.getElementById("ParaRemarques").value = "" ;
-
-	inputHomme.classList.remove("ButtonResultatSelected");
-	inputHomme.classList.add("ButtonResultat");	
-
-	inputDame.classList.remove("ButtonResultatSelected");
-	inputDame.classList.add("ButtonResultat");	
-	
-	var tableDepart =	document.getElementById("TableDepartForRunner");
-		tableDepart.innerHTML = "";
-
-		var ColCoureurFind = document.getElementById("TableForRunnerFind");
-	ColCoureurFind.innerHTML = ""
-	
-	var lblinfo = document.getElementById("lblInformation"); 
-	lblinfo.style.visibility = "hidden" ;
-	lblinfo.style.display  = "none" ;
-	lblinfo.innerHTML = "";
-
-	document.getElementById("ButtonSendFormulaire").style.display  = "none" ;
-	document.getElementById("ButtonSendFormulaire").style.visibility = "hidden" ;
-	document.getElementById("ButtonDeleteFormulaire").style.display  = "none" ;
-	document.getElementById("ButtonDeleteFormulaire").style.visibility = "hidden" ;
-	document.getElementById("lblInfoDeleteCoureur").style.display  = "none" ;
-	document.getElementById("lblNbrEtape").style.display  = "none" ;
-	document.getElementById("lblInfoDeleteCoureur").style.visibility = "hidden" ;
-
 }
 
 // Selon coordonnée du corueur départ disponible sans vérificatino que le champs sexe est bien remplie
@@ -1369,42 +1305,6 @@ foreach ($files1  as $key => $Parcours)
 }
  
 ?>
- <script>
-
-
-
-// Fait apparait bouton de confirmation de supression
-function funConfirmResetCoureur()
-{
-	document.getElementById("lblInfoDeleteCoureur").style.display  = "block" ;
-		document.getElementById("lblInfoDeleteCoureur").style.visibility = "visible" ;
-}	
-// Supression coureur dans la base de donnée de la liste de départ
-function funDeleteCoureur()
-{
-	FormValue = document.getElementById("FormulaireCoureur");
-	FormValue.action="DeleteIDCoureur.php";
-	document.getElementById("lblInfoDeleteCoureur").style.display  = "none" ;
-		document.getElementById("lblInfoDeleteCoureur").style.visibility = "hidden" ;
-	$('FormulaireCoureur').request({
-			onComplete: function(transport){
-
-				val =transport.responseText.evalJSON();
-
-				console.log(val);
-
-				if (val == 1)
-				{
-
-					ResetCoureur();
-					
-				}
-
-			}
-	});
-}
-
-</script>
    
 </div>
 

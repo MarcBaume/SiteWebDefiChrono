@@ -1,73 +1,61 @@
 ﻿
 <?php
-// On se connecte à MySQL
-require_once __DIR__ . "/../includes/MysqlConnect.php";	
+require_once __DIR__ . "/../includes/MysqlConnect.php";
 require_once __DIR__ . "/../includes/functions.php";
-try
-{
-    $sql = "SELECT * FROM inscription
-            WHERE Nom LIKE :nom
-            AND Prenom LIKE :prenom";
 
-    $stmt = $pdo->prepare($sql);
+try {
 
-    $result = $stmt->execute([
+    $params = [
         ':nom'    => $_REQUEST['nom'] . '%',
         ':prenom' => $_REQUEST['prenom'] . '%'
-    ]);
+    ];
 
-    $array = array();
+    // Tables dans lesquelles effectuer la recherche
+    $tables = [ 'Membres','inscription', 'ListePersonnes'];
 
-    if ($result) {
-        $array = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        if (count($array) > 0)
-        {
-            print(json_encode($array));
-            exit;
+    $array = [];
+    $doublons = [];
+
+    foreach ($tables as $table) {
+
+        $sql = "SELECT * FROM `$table`
+                WHERE Nom LIKE :nom
+                AND Prenom LIKE :prenom";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+
+        $resultats = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($resultats as $personne) {
+
+            $personne['DateNaissance'] = substr($personne['DateNaissance'], 0, 4);
+   
+            // Création d'une clé unique basée sur les 3 champs
+            $cle = mb_strtolower(
+                trim($personne['Nom']) . '|' .
+                trim($personne['Prenom']) . '|' .
+                trim($personne['DateNaissance'])
+            );
+
+            // Ajout uniquement si la personne n'existe pas déjà
+            if (!isset($doublons[$cle])) {
+
+                $doublons[$cle] = true;
+                $array[] = $personne;
+
+            }
         }
     }
 
-    $sql = "SELECT * FROM ListePersonnes
-            WHERE Nom LIKE :nom
-            AND Prenom LIKE :prenom";
-
-    $stmt = $pdo->prepare($sql);
-
-    $result = $stmt->execute([
-        ':nom'    => $_REQUEST['nom'] . '%',
-        ':prenom' => $_REQUEST['prenom'] . '%'
-    ]);
-  
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
-
-    $array = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    if (count($array) > 0)
-    {
-        print(json_encode($array));
-    }
-
-      $sql = "SELECT * FROM Membres
-            WHERE Nom LIKE :nom
-            AND Prenom LIKE :prenom";
-
-    $stmt = $pdo->prepare($sql);
-
-    $result = $stmt->execute([
-        ':nom'    => $_REQUEST['nom'] . '%',
-        ':prenom' => $_REQUEST['prenom'] . '%'
-    ]);
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
-
-    $array = $stmt->fetchAll(PDO::FETCH_ASSOC);
- 
+    header('Content-Type: application/json; charset=utf-8');
     print(json_encode($array));
-    
+
 }
-catch (Exception $e)
-{
-    print(-1);
+catch (Exception $e) {
+
+    http_response_code(500);
+    print(json_encode(['error' => $e->getMessage()]));
+
 }
 ?>

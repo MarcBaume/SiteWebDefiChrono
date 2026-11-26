@@ -64,7 +64,7 @@ $ResultAddInsc = $stmt->execute([
 if ($ResultAddInsc) {
     // Récupération de l'identifiant de la dernière inscription
     $last_id = $pdo->lastInsertId();
-    header('Location: endInscriptionSurPlace.php?IdRace=' . $_POST['IdRaceSelected'] .
+    header('Location: ../pages/admin/inscriptions/endInscriptionSurPlace.php?IdRace=' . $_POST['IdRaceSelected'] .
         '&LastAdresseID=' . $last_id);
 
     exit;

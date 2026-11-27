@@ -47,15 +47,6 @@ try {
 
     // Création du compte lors de la première connexion
     if (!$user) {
-        //  $check = $pdo->prepare(
-        //     'SELECT ID FROM Login WHERE Login = :login LIMIT 1'
-        // );
-        // $check->execute(['login' => $login]);
-
-        // if ($check->fetch()) {
-        //     http_response_code(409);
-        //     exit('Ce nom d’utilisateur existe déjà. Contactez l’administrateur.');
-        // }
 
         $stmt = $pdo->prepare(
             'INSERT INTO LoginV2
@@ -83,6 +74,10 @@ try {
             'Niveau' => 3
         ];
     }
+    // Destination à conserver avant nettoyage
+    $destination = $_SESSION['destination_apres_login'] ?? [
+        'type' => 'member'
+    ];
 
     // Création de la session utilisateur définitive
     session_regenerate_id(true);
@@ -97,8 +92,14 @@ try {
     unset($_SESSION['oidc_pending']);
     $destination = $_SESSION['destination_apres_login'] ?? '/';
 
-    unset($_SESSION['destination_apres_login']);
-
+unset(
+    $_SESSION['destination_apres_login'],
+    $_SESSION['oidc_pending'],
+    $_SESSION['openid_connect_code_verifier'],
+    $_SESSION['openid_connect_state'],
+    $_SESSION['openid_connect_nonce'],
+    $_SESSION['oidc_en_cours']
+);
 
     if (($destination['type'] ?? '') === 'formulaire') 
     {

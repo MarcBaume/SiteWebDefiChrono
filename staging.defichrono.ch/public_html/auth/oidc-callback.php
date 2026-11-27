@@ -11,12 +11,11 @@ session_set_cookie_params([
     'samesite' => 'Lax'
 ]);
 session_start();
-error_log('OIDC CALLBACK SESSION: ' . session_id());
-error_log('OIDC CALLBACK COOKIE: ' .
-    (isset($_COOKIE[session_name()]) ? 'OUI' : 'NON')
-);
-error_log('OIDC CALLBACK VERIFIER: ' .
-    (isset($_SESSION['openid_connect_code_verifier']) ? 'PRESENT' : 'ABSENT')
+
+error_log(
+    'OIDC CALLBACK session=' . session_id() .
+    ' cookie=' . (isset($_COOKIE[session_name()]) ? 'OUI' : 'NON') .
+    ' verifier=' . (isset($_SESSION['openid_connect_code_verifier']) ? 'PRESENT' : 'ABSENT')
 );
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
 
@@ -49,19 +48,34 @@ try {
 
     $oidc->addScope(['openid', 'profile', 'email']);
     $oidc->setCodeChallengeMethod('S256');
-error_log('OIDC login session : ' . session_id());
+
+
+    if (!isset($_SESSION['openid_connect_code_verifier'])) {
+        throw new RuntimeException('Verifier PKCE absent de la session.');
+    }
+    
     if (!$oidc->authenticate()) {
         throw new RuntimeException('Authentification incomplète.');
     }
 
     $sub = $oidc->getVerifiedClaims('sub');
+    $login = $oidc->getVerifiedClaims('preferred_username');
 
     if (!is_string($sub) || $sub === '') {
         throw new RuntimeException('Identifiant Keycloak absent.');
     }
 
+    if (!is_string($login) || $login === '') {
+        throw new RuntimeException('Nom utilisateur Keycloak absent.');
+    }
+
     session_regenerate_id(true);
 
+    // L'authentification PKCE est terminée
+unset(
+    $_SESSION['openid_connect_code_verifier'],
+    $_SESSION['oidc_en_cours']
+);
     $_SESSION['oidc_pending'] = [
         'sub' => $sub,
         'email' => $oidc->getVerifiedClaims('email'),
@@ -74,7 +88,15 @@ exit;
 
 
 } catch (Throwable $e) {
-    error_log('Erreur OIDC : ' . $e->getMessage());
-    http_response_code(401);
-    exit('Impossible de terminer la connexion. Veuillez réessayer. </br> erreur :'.$e->getMessage());
+unset(
+    $_SESSION['oidc_pending'],
+    $_SESSION['oidc_en_cours'],
+    $_SESSION['destination_apres_login'],
+    $_SESSION['openid_connect_code_verifier']
+);
+
+session_write_close();
+
+http_response_code(401);
+exit('Impossible de terminer la connexion. Veuillez réessayer.');
 }

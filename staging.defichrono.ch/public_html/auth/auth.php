@@ -37,7 +37,7 @@ try {
     // Recherche d'un compte déjà lié à Keycloak
     $stmt = $pdo->prepare(
         'SELECT ID, Login, Niveau
-         FROM LoginV2
+         FROM Login
          WHERE KeycloakSub = :sub
          LIMIT 1'
     );
@@ -49,7 +49,7 @@ try {
     if (!$user) {
 
         $stmt = $pdo->prepare(
-            'INSERT INTO LoginV2
+            'INSERT INTO Login
             (Login, Password, Niveau, Status, Adresse,
              NomEntreprise, KeycloakSub, Email)
             VALUES

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-	require_once __DIR__ . "/../includes/Header.php";	
+
 session_set_cookie_params([
     'lifetime' => 0,
     'path' => '/',

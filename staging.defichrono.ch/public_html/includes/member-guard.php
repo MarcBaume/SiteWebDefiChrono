@@ -19,9 +19,3 @@ if (!isset($_SESSION['user']['login'])) {
     header('Location: /');
     exit;
 }
-
-// Vérification du niveau membre
-if ((int) $_SESSION['user']['niveau'] < 1 ) {
-    http_response_code(403);
-    exit('Accès refusé : vous ne disposez pas des droits nécessaires.');
-}

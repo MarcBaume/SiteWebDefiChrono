@@ -1,7 +1,4 @@
-﻿
-
-
-<?php
+﻿<?php
   // On se connecte à MySQL
 require_once __DIR__ . "/../includes/MysqlConnect.php";	
 require_once __DIR__ . "/../includes/functions.php";

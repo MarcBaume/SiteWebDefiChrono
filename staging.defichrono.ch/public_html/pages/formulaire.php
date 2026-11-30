@@ -215,7 +215,7 @@ function EquipeChang(valueText) {
 // Si on est connecté on affiche dans un menu avec les coureurs de la session
 if ( !isset($_SESSION["user"]))
 {
-	    header('Location: /auth/oidc-login.php?destination=formulaire&IdRace='.$IdRace.'&origine=formulaire');
+	    header('Location: https://defichrono.ch/auth/oidc-login.php?destination=formulaire&IdRace='.$IdRace.'&origine=formulaire');
 }
 if ( !isset($_GET["IdRace"]))
 {
@@ -655,10 +655,10 @@ if ( !isset($_GET["IdRace"]))
 			<input type="text" name="PrixDepart" id="PrixDepart" tabindex="510"  readonly  />CHF
 		</div>
 		<?php
-		$pathReglement = 'courses/'.$NOM_COURSE.$ANNEE_COURSE.'/info/Règlement.pdf';
+		$pathReglement = '../courses/'.$NOM_COURSE.$ANNEE_COURSE.'/info/Règlement.pdf';
 		if (!file_exists($pathReglement))
 		{
-			$pathReglement = 'Règlement.pdf';
+			$pathReglement = '../documents/Règlement.pdf';
 		}
 		if (strlen($course["SiteWebReglement"])> 0)
 		{

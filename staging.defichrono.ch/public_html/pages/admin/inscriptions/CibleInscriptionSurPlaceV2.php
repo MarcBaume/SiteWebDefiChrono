@@ -8,23 +8,7 @@ $ANNEE_COURSE = $Date['year'];
 $Month = $Date['month']; 
 $Day = $Date['day']; 
 $Status = 'sur place';
-function majuscules($inChaine)
-{
-    $inChaine = strtolower($inChaine);
-    // index du nom changer
-    $tiretIndex = strpos($inChaine, '-');
-    // Remplace le minus par un espace 
-    $inChaine = str_replace("-"," ",$inChaine);
-    // Mets en majuscule ddébut de chaque nom
-    $inChaine = ucwords($inChaine);
-    if ( $tiretIndex  > 0)
-    {
-    // Remets le tiret d'union 
-    $inChaine = substr_replace($inChaine,"-",$tiretIndex,1);
 
-    }
-	return $inChaine;
-}
 
   // On se connecte à MySQL
 	include("../../MysqlConnect.php");

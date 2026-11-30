@@ -12,9 +12,8 @@ try
 
     if (count($tableau) >= 2)
     {
-        $sql = 'SELECT * FROM inscription
-                WHERE course = :course
-                AND (
+        $sql = 'SELECT * FROM 
+                WHERE (
                     (Nom LIKE :nom1 AND Prenom LIKE :prenom1)
                     OR
                     (Nom LIKE :nom2 AND Prenom LIKE :prenom2)

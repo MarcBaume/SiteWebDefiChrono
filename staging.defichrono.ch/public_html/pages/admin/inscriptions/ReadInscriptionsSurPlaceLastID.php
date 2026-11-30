@@ -10,17 +10,20 @@ $Day = $Date['day'];
 
   // On se connecte à MySQL
 include("../../MysqlConnect.php");
-try
-{
-     mysqli_select_db($con ,'dxvv_jurachrono' );
-     $sql = 'SELECT * FROM inscription WHERE ID = "'.$_REQUEST['LastAdresseID'].'%"';
-     $result = mysqli_query($con,$sql);
-     $array = array();
-     if ( $result )
-     {
-          // Mise de chaque donnée dans tableau 
-          while($donnees = mysqli_fetch_assoc($result)) 
-          {
+<?php
+try {
+    $sql = 'SELECT * FROM inscription WHERE ID LIKE :id';
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        ':id' => ($_REQUEST['LastAdresseID'] ?? '') . '%'
+    ]);
+
+    $array = [];
+
+    while ($donnees = $stmt->fetch(PDO::FETCH_ASSOC)) {
+
                array_push($array, $donnees );
           }
 

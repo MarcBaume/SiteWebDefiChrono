@@ -103,13 +103,16 @@ function ChoiceRace(idRace)
 				
 				<?php
 				}?>
-			<div style="width:100% ;display: flex;justify-content: space-evenly;flex-wrap: wrap ">	
+			<div style="  width: 90%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;">	
 				<!-- info date et heure etc-->
-				<div style="display: flex;  flex-direction: column;justify-content: space-around;flex-wrap: wrap ">
+				<div style= "height:100%; display: flex;  flex-direction: column;justify-content: space-around;flex-wrap: wrap;margin:0px 0px 0px 5px;">
 					<div  style="display: flex;align-items: center">
 						<img style="margin:10px;height:30px" src="images/Defi_Calendar.svg"></img>
 						<div style="display: flex;
-									font-size: 22px;
+									font-size: clamp(18px, 3vw, 22px);
 									height:100%;
 									align-items: center;"><?php echo $timestamp?>
 						</div>
@@ -117,17 +120,18 @@ function ChoiceRace(idRace)
 					<div style="display: flex;align-items: center">
 						<img style="margin:10px;height:30px" src="images/Defi_loc_bleu.svg"></img>
 						<div style="display: flex;
-						font-size: 22px;
+						font-size: clamp(18px, 3vw, 22px);
 					height:100%;
 						align-items: center;"><?php echo $val ["Lieu"]?></div>
 					</div>
 				</div>
 				<!-- Informatipons course -->
-				<div style="display: flex;
-				font-size: 22px;
-					height:100%;
-						align-items: center;">
+			<div style="  width: 90%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">	
+							<div style= "height:100%; display: flex;  flex-direction: column;justify-content: space-around;flex-wrap: wrap;">
 					<?php echo $val ["PresentationAccueil"]?>
+</div>
 				</div>
 			</div>
 		</div>
@@ -232,7 +236,8 @@ function ChoiceRace(idRace)
 						
 						<?php
 						}?>
-					<div style="width:100% ;display: flex;justify-content: space-evenly;flex-wrap: wrap ">	
+
+					<div style="display: flex;justify-content: space-evenly;flex-wrap: wrap ">	
 						<!-- info date et heure etc-->
 						<div style="display: flex;  flex-direction: column;justify-content: space-around;flex-wrap: wrap ">
 							<div  style="display: flex;align-items: center">

@@ -8,6 +8,7 @@
 	$m = -1;
 	$NomDepartTampon = '';
 	$relais = 0;
+	$NbrEtape = 1;
 ?>
   <div id="Top1"></div>
         <a href="#Top1" id="GoToTop" class="GoToTop" style ="visibility :hidden ;z-index:3000;" >
@@ -258,7 +259,8 @@ if ( $course ["InscriptionWithPayment"] )
 <th width="10%"> </th>
 <?php
 }
-else if ($_GET["NbrEtape"]>1  )
+
+else if ($course["nbr_etape"]>1  )
 {?>
 <th width="10%">Nbr Etape</th>
 <?php

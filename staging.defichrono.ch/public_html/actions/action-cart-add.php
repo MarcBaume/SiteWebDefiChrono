@@ -56,7 +56,10 @@ try
     :prixSouvenir, :nbrEtape, :remarques)';
 
 $stmt = $pdo->prepare($sql);
-
+if ($_POST['Option'] == "Liste d'attente")
+{
+	$arDepart[2] = "Liste d'attente";
+}
 $ResultAddInsc =$stmt->execute([
     'nom'             => majuscules($_POST['nom']),
     'prenom'          => majuscules($_POST['prenom']),

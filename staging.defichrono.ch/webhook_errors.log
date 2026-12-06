@@ -1,0 +1,8 @@
+Array
+(
+    [date] => 2026-11-15 15:00:32
+    [message] => Call to undefined function mail()
+    [fichier] => /home/clients/a68344a3d6d53d7c99f34cfb8a3dedaa/sites/staging.defichrono.ch/public_html/webhook/PaiementWebhookPayrexx.php
+    [ligne] => 316
+)
+

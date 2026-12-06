@@ -1,4 +1,12 @@
-<script type="text/javascript">
+	<?php 
+	 session_start();
+	if (!isset($_SESSION["user"]'Login']) || strlen($_SESSION["User"]['Login']) <1)
+{
+	exit("Aucun utilistaeur connecté");
+	}?>
+
+
+<script>
 function getURL( ValueFind, IDElement) {
 
 	if (window.location.href.search(ValueFind)>-1)
@@ -24,10 +32,7 @@ function getURL( ValueFind, IDElement) {
  <div id="menu_vertical" class="menu_vertical">
   <table style="Width : 100%">
   <tr>
-	<?php 
-	 session_start();
-	if (isset($_SESSION['Login']) && strlen($_SESSION['Login']) > 1)
-{?>
+
 <td style="Width : 25%" onClick="ClickColProfil()"  >
 <span class="dot" id="<?php echo "RowProfil".$IdRace ?>">
 	<table style="Width : 100%">
@@ -70,7 +75,7 @@ function getURL( ValueFind, IDElement) {
 	<script>
 		getURL( "ListResultat","<?php echo "RowResult".$IdRace ?>" ) ;
 	</script>
-<?}
+<?php
 
 	if (isset($_SESSION['Course']))
 	{
@@ -100,7 +105,7 @@ function getURL( ValueFind, IDElement) {
 		getURL( "Pannier","<?php echo "Rowinsc".$IdRace ?>" ) ;
 	</script>
 
-<? 
+<?php 
 
 	}
 if  (isset($_SESSION['Login']))
@@ -122,7 +127,7 @@ if  (isset($_SESSION['Login']))
 		</span>
 
 	</td>
-<?	}
+<?php	}
 ?>
    </tr>
    </table>

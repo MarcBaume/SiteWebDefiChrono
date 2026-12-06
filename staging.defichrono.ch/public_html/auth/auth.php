@@ -36,7 +36,7 @@ $email = $pending['email'] ?? '';
 try {
     // Recherche d'un compte déjà lié à Keycloak
     $stmt = $pdo->prepare(
-        'SELECT ID, Login, Niveau
+        'SELECT ID, Login, Niveau,NomEntreprise
          FROM Login
          WHERE KeycloakSub = :sub
          LIMIT 1'
@@ -86,7 +86,8 @@ try {
         'id' => (int) $user['ID'],
         'login' => $user['Login'],
         'niveau' => (int) $user['Niveau'],
-        'keycloak_sub' => $sub
+        'keycloak_sub' => $sub,
+        'NomEntreprise' => $user['NomEntreprise']
     ];
 
     unset($_SESSION['oidc_pending']);

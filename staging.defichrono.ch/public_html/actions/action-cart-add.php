@@ -45,7 +45,7 @@ try
     `PrenomDisc3`, `NomDisc4`, `PrenomDisc4`, `NomDisc5`, `PrenomDisc5`,
     `NomDisc6`, `PrenomDisc6`, `Login`, `Prix`, `NomDisc1`, `PrenomDisc1`,
     `Payer`, `PayementOnLine`, `Partenaire`, `Informations`, `TypeEquipe`,
-    `PrixSouvenir`, `NbrEtape`, `Remarques`) 
+    `PrixSouvenir`, `NbrEtape`, `Remarques`,`tel`, `emergency-contact-name`, `emergency-contact-phone`) 
 	VALUES (
     :nom, :prenom, :adresse, :npa, :localite, :dateNaissance, :sexe,
     :club, :numCategorie, :mail, :parcours, :course, :nomDepart,
@@ -53,7 +53,7 @@ try
     :prenomDisc3, :nomDisc4, :prenomDisc4, :nomDisc5, :prenomDisc5,
     :nomDisc6, :prenomDisc6, :login, :prix, :nomDisc1, :prenomDisc1,
     :payer, :payementOnLine, :partenaire, :informations, :typeEquipe,
-    :prixSouvenir, :nbrEtape, :remarques)';
+    :prixSouvenir, :nbrEtape, :remarques, :tel, :emergency_contact_name, :emergency_contact_phone)';
 
 $stmt = $pdo->prepare($sql);
 if ($_POST['Option'] == "Liste d'attente")
@@ -97,7 +97,10 @@ $ResultAddInsc =$stmt->execute([
     'typeEquipe'      => $_POST['Equipe'],
     'prixSouvenir'    => $TailleTShirt,
     'nbrEtape'        => $_POST['Option'],
-    'remarques'       => $_POST['Remarques']
+    'remarques'       => $_POST['Remarques'],
+	'tel'			  => $_POST['phone'],
+'emergency_contact_name'  => $_POST['emergency-contact-name'],
+'emergency_contact_phone' => $_POST['emergency-contact-phone']
 ]);
 			
 	// Validation  Code Utiliser 

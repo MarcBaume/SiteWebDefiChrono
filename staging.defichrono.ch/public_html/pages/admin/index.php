@@ -17,14 +17,14 @@ function checkForm(action, idRace)
 	f.action = action;
 	f.submit();
 }
+
 </script>
 	<h3>
 
-	<?
-	echo "v1.0.0.1";
+	<?php
 	if ($_SESSION["user"]['niveau'] == 2 || $_SESSION["user"]['Niveau'] ==0)
 	{
-		echo 'Course de '. $_SESSION["user"]['login'];
+		echo 'Course de '. $_SESSION["user"]['login'] . ' / '. $_SESSION["user"]['NomEntreprise'];
 	}
 	else if ($_SESSION["user"]['niveau'] > 3)
 	{
@@ -43,7 +43,7 @@ function checkForm(action, idRace)
 	<th width="30%"> Lieu</th>
 	<th width="30%"> Actions</th>
 	<?php
-		if ($_SESSION["user"]['niveau'] == 2)
+		if ($_SESSION["user"]['niveau'] == 1)
 		{
 			$sql = 'SELECT * FROM Course ORDER BY Date DESC';
 			$stmt = $pdo->prepare($sql);
@@ -51,10 +51,10 @@ function checkForm(action, idRace)
 		}
 		else
 		{
-			$sql = 'SELECT * FROM Course WHERE Login = :login ORDER BY Date ASC';
+			$sql = 'SELECT * FROM Course WHERE KeyNomCourse = :KeyNomCourse ORDER BY Date ASC';
 			$stmt = $pdo->prepare($sql);
 			$stmt->execute(array(
-				':login' => $_SESSION["user"]['Login']
+				':KeyNomCourse' => $_SESSION["user"]['NomEntreprise']
 			));
 		}
 

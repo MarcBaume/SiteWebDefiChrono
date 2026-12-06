@@ -1,7 +1,4 @@
 <?php
-require_once __DIR__ . '/../../MysqlConnect2025.php';
-require_once __DIR__ . '/response.php';
-
 $headers = getallheaders();
 
 $authorization = $headers['Authorization'] ?? '';

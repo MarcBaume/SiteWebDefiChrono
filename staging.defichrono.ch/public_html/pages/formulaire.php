@@ -133,6 +133,8 @@ var NombreEtapeTotalChoisie = 0;
 var ZoneTarifsActif;
 var xEquipe = false;
 var JuraDefi = <?php echo json_encode($course["JuraDefi"]); ?>;
+var xEmergencyContact = <?php echo json_encode($course["emergency-contact"]); ?>;
+console.log("emergency contact:"+xEmergencyContact);
 var DateToday = <?php echo json_encode($today); ?>;
 var NombreEtapeTotal =  <?php echo json_encode($course["nbr_etape"]); ?>;
 
@@ -308,7 +310,18 @@ if ( !isset($_GET["IdRace"]))
 			<label for="NomParcours">Parcours : </label>
 			<select onchange ="liste_depart(this.form);"  id="NomParcours" name="NomParcours" ></select>
 		</div>
-
+		<div id="div-emergency-contact"  style="display:none;" >
+		<div class="input" id="info-phone">
+				<label for="phone" id="titlePhone">Numéro de téléphone*:</label>
+				<input type="text" name="phone" id="phone" tabindex="101"    />
+		</div>
+		<div class="input" id="emergency-contact" >
+				<label for="emergency-contact-name" id="title-emergency-contact-name">Nom Contact d'urgence*:</label>
+				<input type="text" name="emergency-contact-name" id="emergency-contact-name" tabindex="102"    />
+				<label for="emergency-contact-phone" id="title-emergency-contact-phone">téléphone Contact d'urgence*:</label>
+				<input type="text" name="emergency-contact-phone" id="emergency-contact-phone" tabindex="103"    />
+		</div>
+		</div>
 	<div  id="lblDepart" style="display : none;" class="input">
 		<label for="NomDepart">Catégorie : </label>
 		<select name="NomDepart" id="NomDepart" onchange="ChoiceDepart(this.form);"  ></select>
@@ -367,6 +380,7 @@ if ( !isset($_GET["IdRace"]))
 				</td>
 			</tr>
 		</table>
+
 		<div class="input" id="lblNomEquipe" style="display:none;">
 				<label for="NomEquipe" id="titleNomEquipe">Nom d'équipe*:</label>
 				<input type="text" name="NomEquipe" id="NomEquipe" tabindex="201"    />
@@ -1210,7 +1224,19 @@ function check() {
 		f1.nom.focus();
 		return false;
 	}
-	if (f1.prenom.value.length<3) {
+	// if (f1.emergency-contact-name.value.length<2 && xEmergencyContact) {
+	// 	f1.emergency-contact-name.focus();
+	// 	return false;
+	// }
+	// 	if (f1.emergency-contact-phone.value.length<3 && xEmergencyContact) {
+	// 		f1.emergency-contact-phone.focus();
+	// 	return false;
+	// }
+	// 	if (f1.phone.length<3 && xEmergencyContact) {
+	// 	f1.phone.focus();
+	// 	return false;
+	// }
+		if (f1.prenom.value.length<3 && xEmergencyContact) {
 		f1.prenom.style.backgroundColor = "red";
 		f1.prenom.focus();
 		return false;
@@ -1417,7 +1443,11 @@ function ChoixCoureurs(f)
 	{
 		liste_depart(f) 
 	}
-	
+		if (xEmergencyContact )
+	{
+
+		document.getElementById("div-emergency-contact").style.display = "block" ;
+	}
 				
 }
 function ChoiceDepart(f)
@@ -1991,12 +2021,12 @@ function liste_depart(f)
 			}
 			else
 			{
-				sel.style.style.display  = "none" ;
+				sel.style.display  = "none" ;
 			}
 		}
 		else
 		{
-			sel.style.style.display  = "none" ;
+			sel.style.display  = "none" ;
 			if (f.date.value.length>1)
 			{
 				lblinfo.style.display = "block" ;

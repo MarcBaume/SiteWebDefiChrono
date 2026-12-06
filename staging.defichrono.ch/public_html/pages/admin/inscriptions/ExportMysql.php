@@ -1,51 +1,50 @@
- <?php 
-    require_once __DIR__ . "/../../../includes/member-guard.php";	
-    require_once __DIR__ . "/../../../includes/MysqlConnect.php";	
-	session_start();
- $IdRace  = 0;
-    // Si une course est choisie
-    if (isset($_GET['IdRace']) || isset($_SESSION["IdRace"]))
-    {
-        if (isset($_GET['IdRace']))
-        {
-            $IdRace  = (int) $_GET['IdRace'];
-            $_SESSION["IdRace"] = $IdRace;
-        }
-        else
-        {
-           $IdRace  =  (int) $_SESSION["IdRace"];
-        }
-            // 1. Préparation de la requête avec un marqueur nommé
-        $stmt = $pdo->prepare('SELECT * FROM Course WHERE ID = :idRace');
+<?php
+require_once __DIR__ . "/../../../includes/member-guard.php";
+require_once __DIR__ . "/../../../includes/MysqlConnect.php";
 
-        // 2. Exécution en passant la variable sécurisée
-        $stmt->execute([':idRace' =>  $IdRace ]);
+session_start();
 
-        // 3. Récupération des résultats
-        $allCourses = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        // Si le tableau n'est pas vide
-        if (count($allCourses)> 0) 
-        {
-            foreach ($allCourses as $course) 
-            {
-                $DateCourse =  $course['Date'];
-                $Date =  date_parse($course['Date']);
-                $ANNEE_COURSE = $Date['year']; 
-                $Month = $Date['month']; 
-                $Day = $Date['day']; 
-                $NOM_COURSE = $course["Nom_Course"];
-                $Nbr_etape =  $course["nbr_etape"] ;
-                $Site = $course['Site'];
-                break;
-            }
-        }
-    // Suive de l'événemnt
+$IdRace = 0;
+$NOM_COURSE = '';
+$ANNEE_COURSE = 0;
+
+// Récupération de la course
+if (isset($_GET['IdRace']) || isset($_SESSION["IdRace"])) {
+
+    if (isset($_GET['IdRace'])) {
+        $IdRace = (int) $_GET['IdRace'];
+        $_SESSION["IdRace"] = $IdRace;
+    } else {
+        $IdRace = (int) $_SESSION["IdRace"];
     }
+
+    $stmt = $pdo->prepare(
+        'SELECT * FROM Course WHERE ID = :idRace'
+    );
+
+    $stmt->execute([':idRace' => $IdRace]);
+
+    $course = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$course) {
+        exit("Course introuvable.");
+    }
+
+    $Date = date_parse($course['Date']);
+
+    $ANNEE_COURSE = $Date['year'];
+    $NOM_COURSE = $course["Nom_Course"];
+}
+
+// Vérification
+if ($IdRace <= 0 || $NOM_COURSE === '' || $ANNEE_COURSE <= 0) {
+    exit("Aucune course sélectionnée.");
+}
 
 // Nom du fichier
 $filename = "Export" . $NOM_COURSE . $ANNEE_COURSE . ".csv";
 
-// Requête SQL avec filtre
+// Requête SQL
 $sql = '
     SELECT *
     FROM inscription
@@ -60,17 +59,25 @@ $stmt->execute([
 ]);
 
 // En-têtes HTTP
-header('Content-Type: text/csv; charset=windows-1252');
-header('Content-Disposition: attachment; filename="' . $filename . '"');
+header('Content-Type: text/csv; charset=UTF-8');
+header(
+    'Content-Disposition: attachment; filename="' .
+    preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename) . '"'
+);
+header('Cache-Control: no-store, no-cache, must-revalidate');
 
-// Ouverture de la sortie navigateur
+// Sortie CSV
 $output = fopen('php://output', 'w');
+
+// BOM UTF-8 pour Excel
+fwrite($output, "\xEF\xBB\xBF");
+
 // Récupération des colonnes
 $firstRow = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if ($firstRow) {
 
-    // En-têtes CSV
+    // En-têtes
     fputcsv($output, array_keys($firstRow), ';', '"', '');
 
     // Première ligne
@@ -78,12 +85,17 @@ if ($firstRow) {
 
     // Autres lignes
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        fputcsv($output, array_values($row), ';', '"', '');
+    foreach ($row as $key => $value) {
+        if ($value !== null && $value !== '') {
+             $row[$key] = '="' . $value . '"';
+        }
     }
+
+    fputcsv($output, array_values($row), ';', '"', '');
+}
 }
 
 fclose($output);
 exit;
 
 ?>
-	 

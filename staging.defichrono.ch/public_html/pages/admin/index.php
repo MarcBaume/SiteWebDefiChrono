@@ -43,7 +43,7 @@ function checkForm(action, idRace)
 	<th width="30%"> Lieu</th>
 	<th width="30%"> Actions</th>
 	<?php
-		if ($_SESSION["user"]['niveau'] == 1)
+		if ($_SESSION["user"]['NomEntreprise'] == "")
 		{
 			$sql = 'SELECT * FROM Course ORDER BY Date DESC';
 			$stmt = $pdo->prepare($sql);

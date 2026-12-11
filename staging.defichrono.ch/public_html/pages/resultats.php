@@ -155,8 +155,9 @@ else
 	$indexParcoursSelected = 1;
 	?>
 	<script>
-						console.log("Only one Parcours")
-						NameParcours = <?php echo json_encode($$arParcours[0])?>
+						console.log("Only one Parcours");
+						NameParcours = <?php echo json_encode($arParcours[0])?>;
+						console.log(NameParcours);
 
 	</script> 
 			<?php
@@ -3193,6 +3194,7 @@ padding-left:10px">
 		{
 			console.log("funAddTextCoureurRestantPointDePassage");
 			var StartPxl = TransformDistanceEnPxl(valueStart) + DecalageStartWidth;
+			console.log("test"+valueEnd +"|"+DecalageStartWidth +"|" );
 			var EndPxl = TransformDistanceEnPxl(valueEnd) + DecalageStartWidth;
 			console.log(StartPxl);
 			console.log(EndPxl);
@@ -3204,8 +3206,8 @@ padding-left:10px">
 			HeightPourCent =100 /( Parcours.info.ListLivePointDePassage[0].ListCoureursArrivee.length / Text)
 			console.log(HeightPourCent)
 
-			DistancenPxl = StartPxl + ((EndPxl -StartPxl) /2)
-
+			DistancenPxl = StartPxl + ((EndPxl -StartPxl) /2);
+			console.log(DistancenPxl +"|"+StartPxl +"|" + EndPxl);
 			var RectangleText = document.createElementNS("http://www.w3.org/2000/svg",'svg');
 			RectangleText.setAttribute('x', (DistancenPxl-15)+ 'px');
 			RectangleText.setAttribute('y', ((HeightLine - HeightPourCent)-30 )+'px');

@@ -29,39 +29,6 @@ function readJSONV2(file) {
 
 };
 
-function TransformDistanceEnPxl(Value)
-{
-	// Valeur = 1%
-	Value1PourCent =	TotalKM / 100;
-	// Calcule %  du Nombre de km
-	ValuePourCent =	( Value ) / Value1PourCent;
-	// Grandeur de la fenetre en poucent avec echelle max
-	return	ValuePourCent * (Width / 100);
-}
-
-function TransformElevationEnPxl (Value)
-{
-	
-	// Si Plus de 50 mètres de dénivellé
-	if (FeneterElevation > 50)
-	{
-	// Valeur = 1%
-	Value1PourCent =	FeneterElevation / 100;
-	// Calcule %  de l'élévation
-	ValuePourCent =	( Value - ElevationMin) / Value1PourCent;
-
-	}
-	else
-	{
-	// Valeur = 1%
-	Value1PourCent =	FeneterElevation / 10;
-	// Calcule %  de l'élévation
-	ValuePourCent =	( Value - ElevationMin) / Value1PourCent;
-	}
-
-	// Grandeur de la fenetre max
-	return	Height - (ValuePourCent * (Height / 100  ));
-}
 
 function convertNumToTime(number) {
 	

@@ -77,6 +77,18 @@ function funReadGPXFileResult(IDSVG, FileName,ColimgEtapePara, Etape,Parcours) {
             const Customers = TheDocument.documentElement;
             console.log("GPX chargé :", Customers);
             const GPXData = funProcessGPX( Customers);
+			// Initialisation des valeurs du parcours
+TotalKM = GPXData.stats.TotalKM;
+ElevationMin = GPXData.stats.ElevationMin;
+ElevationMax = GPXData.stats.ElevationMax;
+FeneterElevation = GPXData.stats.FeneterElevation;
+
+console.log("Statistiques utilisées pour le graphique :", {
+    TotalKM,
+    ElevationMin,
+    ElevationMax,
+    FeneterElevation
+});
 			console.log(GPXData);
 			FeneterElevation = GPXData.stats.FeneterElevation;
 			mapSvgOnlyGraph(IDSVG,Etape,Parcours, GPXData)
@@ -378,6 +390,39 @@ function ReadFileCoordonee() {
 		alert(evt.target.error.name);
 	};
 }
+function TransformDistanceEnPxl(Value)
+{
+	// Valeur = 1%
+	Value1PourCent =	TotalKM / 100;
+	// Calcule %  du Nombre de km
+	ValuePourCent =	( Value ) / Value1PourCent;
+	// Grandeur de la fenetre en poucent avec echelle max
+	return	ValuePourCent * (Width / 100);
+}
+
+function TransformElevationEnPxl (Value)
+{
+	
+	// Si Plus de 50 mètres de dénivellé
+	if (FeneterElevation > 50)
+	{
+	// Valeur = 1%
+	Value1PourCent =	FeneterElevation / 100;
+	// Calcule %  de l'élévation
+	ValuePourCent =	( Value - ElevationMin) / Value1PourCent;
+
+	}
+	else
+	{
+	// Valeur = 1%
+	Value1PourCent =	FeneterElevation / 10;
+	// Calcule %  de l'élévation
+	ValuePourCent =	( Value - ElevationMin) / Value1PourCent;
+	}
+
+	// Grandeur de la fenetre max
+	return	Height - (ValuePourCent * (Height / 100  ));
+}
 
 function DrawElevationGraph(points, svgId) {
 console.log("DrawElevationGraph"+ svgId);
@@ -467,16 +512,16 @@ console.log("DrawElevationGraph"+ svgId);
 					// Premier point
 					if (i ==1)
 					{
-						AddPointGraphique ( LastPoint, Point, GraphiqueSVG, true,false );
+						AddPointGraphique ( LastPoint, Point, GraphiqueSVG, true,false ,GPXData.stats.TotalKM, GPXData.stats.TotalELevation );
 					}
 					// Point finish
 					else if (i == GPXData.points.length-1 )
 					{
-						AddPointGraphique ( LastPoint, Point, GraphiqueSVG, false,true );
+						AddPointGraphique ( LastPoint, Point, GraphiqueSVG, false,true ,GPXData.stats.TotalKM, GPXData.stats.TotalELevation );
 					}
 					else 
 					{
-						AddPointGraphique ( LastPoint, Point, GraphiqueSVG, false,false );
+						AddPointGraphique ( LastPoint, Point, GraphiqueSVG, false,false ,GPXData.stats.TotalKM, GPXData.stats.TotalELevation );
 					}
 				}
 				LastPoint = Point;
@@ -837,9 +882,25 @@ var posXMax = -100000000000000;
 function AddPointGraphique(LastPoint,Point, GraphiqueSVG, xStart, xFinish)
 {
 		// Position de la ligne déniveller 
-	posX1 = TransformDistanceEnPxl(LastPoint.KM) + DecalageStartWidth;
-	posY1 = TransformElevationEnPxl(LastPoint.elevation) + DecalageStartHeight;
-	posX2 = TransformDistanceEnPxl(Point.KM) + DecalageStartWidth;
+	if (LastPoint.KM > 0)
+	{
+	posX1 = TransformDistanceEnPxl(LastPoint.KM  ) + DecalageStartWidth;
+	}
+	else
+	{
+	posX1 =DecalageStartWidth;
+	}
+
+	posY1 = TransformElevationEnPxl(LastPoint.elevation ) + DecalageStartHeight;
+		if (Point.KM > 0)
+	{
+			posX2 = TransformDistanceEnPxl(Point.KM, TotalKM) + DecalageStartWidth;
+	}
+	else
+	{
+	posX2 =   DecalageStartWidth;
+	}
+
 	Posy2 = TransformElevationEnPxl(Point.elevation) + DecalageStartHeight;
 	
 		/****** AJOUT LIGNE DU GRAPHIQUE ELEVATION****/

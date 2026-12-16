@@ -9,7 +9,7 @@ body
    margin: auto; /* Pour centrer notre page */
    margin-top: 0px; /* Pour �viter de coller avec le haut de la fen�tre du navigateur. Essayez d'enlever pour voir ! */
    margin-bottom: 20px;    /* Idem pour le bas du navigateur */
-   background:  white;
+   background:  #ECF2F8;
    font-size: 16px;
    font-family: Rubik,arial,"Times New Roman", Times, serif;
 }

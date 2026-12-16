@@ -1,410 +1,869 @@
 
-	var ArrayCoureurs = [];
-	var ArrayParcours = [];
-	var ICounterCoureurs = 0;
-	var TotalDiminution = 0;
-	var TotalELevation = 0;
-	var StartElevation = 0;
-	var ElevationMin = 10000;
-	var ElevationMax = 0;
-	var TotalKM = 0;
-	var Width  = 800;//133 screen.width -200; // 1300
-	var Height = (Width /100) *18;
-	var DecalageStartWidth = 50; // Valeur de décalage du commencement du graphique en horizontal
-	var DecalageStartHeight = 50; // Valeur de décalage du commencement du graphique en vertical
-	var indexPassage = 1;
-	var TextSelected; 
-	var LastPassage = new Object();
-	// Numéro du passage trouver pour ce point
-	var IDPassageFind = 0;
-	var uiCountKM = 0;
-	const data = [];
+//1. Définir le type au début de ton fichier JavaScript
+/**
+ * @typedef {Object} GPXPoint
+ * @property {number} lat
+ * @property {number} lon
+ * @property {number} ele
+ * @property {number} distance
+ */
 
-		// Ajout emplacement svg lors de la création du dom
-	function funAddSvg(IDSVG, FileName, ColimgEtapePara)
+/**
+ * @typedef {Object} GPXStats
+ * @property {number} TotalKM
+ * @property {number} TotalDiminution
+ * @property {number} TotalELevation
+ * @property {number} ElevationMin
+ * @property {number} ElevationMax
+ * @property {number} latMin
+ * @property {number} latMax
+ * @property {number} lonMin
+ * @property {number} lonMax
+ */
+
+/**
+ * @typedef {Object} GPXData
+ * @property {GPXPoint[]} points
+ * @property {GPXStats} stats
+ */
+
+
+var ArrayCoureurs = [];
+var ArrayParcours = [];
+var ICounterCoureurs = 0;
+var TotalDiminution = 0;
+var TotalELevation = 0;
+var StartElevation = 0;
+var ElevationMin = 10000;
+var ElevationMax = 0;
+var TotalKM = 0;
+var Width = 800;//133 screen.width -200; // 1300
+var Height = (Width / 100) * 18;
+var DecalageStartWidth = 50; // Valeur de décalage du commencement du graphique en horizontal
+var DecalageStartHeight = 50; // Valeur de décalage du commencement du graphique en vertical
+var indexPassage = 1;
+var TextSelected;
+var LastPassage = new Object();
+// Numéro du passage trouver pour ce point
+var IDPassageFind = 0;
+var uiCountKM = 0;
+const data = [];
+var FeneterElevation =0
+// Après que le dom est crée on place l'élement carte  
+function funReadGPXFileResult(IDSVG, FileName,ColimgEtapePara, Etape,Parcours) {
+
+	// Create a connection to the file.
+	var Connect = new XMLHttpRequest();
+	// Define which file to open and
+	// send the request.
+	//Connect.open("GET", "test2.xml", false);
+	Connect.open("GET", FileName, true);
+	Connect.setRequestHeader("Content-Type", "text/xml");
+
+    // Attendre la réponse du serveur
+    Connect.onload = function () {
+
+        if (Connect.status >= 200 && Connect.status < 300) {
+
+            // Récupération du document XML
+            var TheDocument = Connect.responseXML;
+
+            if (!TheDocument) {
+                console.error("Erreur de lecture du fichier GPX");
+                return;
+            }
+
+            // On récupère la racine du document
+            const Customers = TheDocument.documentElement;
+            console.log("GPX chargé :", Customers);
+            const GPXData = funProcessGPX( Customers);
+			console.log(GPXData);
+			FeneterElevation = GPXData.stats.FeneterElevation;
+			mapSvgOnlyGraph(IDSVG,Etape,Parcours, GPXData)
+        } else {
+            console.error(
+                "Erreur HTTP : " + Connect.status
+            );
+        }
+    };
+
+    Connect.onerror = function () {
+        console.error("Erreur réseau lors du chargement GPX");
+    };
+
+    // Lancement de la requête
+    Connect.send();
+
+}
+
+// Ajout emplacement svg lors de la création du dom
+
+function funAddSvg(IDSVG) {
+
+	console.log("funAddSvg:"+ IDSVG);
+    // Création du conteneur principal
+    const divGraph = document.createElement("div");
+    divGraph.id = IDSVG + "conteneurSVG";
+    divGraph.style.width = "100%";
+    divGraph.style.height = "300px";
+    divGraph.style.background = "lightblue";
+
+    // Dimensions du SVG
+    const svgWidth = Width + (DecalageStartWidth * 2);
+    const svgHeight = Height + (DecalageStartHeight * 2);
+
+    // Création du SVG
+    const GraphiqueSVG = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+    );
+
+    GraphiqueSVG.setAttribute("width", svgWidth);
+    GraphiqueSVG.setAttribute("height", svgHeight);
+    GraphiqueSVG.setAttribute(
+        "viewBox",
+        `0 0 ${svgWidth} ${svgHeight}`
+    );
+
+    GraphiqueSVG.setAttribute("id", IDSVG + "image1");
+
+    // Ajout du SVG dans le conteneur
+    divGraph.appendChild(GraphiqueSVG);
+	Conteneur = document.getElementById(IDSVG)
+    // Ajout du conteneur dans le DOM
+    Conteneur.appendChild(divGraph);
+	console.log("map svg")
+    return GraphiqueSVG;
+}
+
+// Après que le dom est crée on place l'élement carte  
+function funReadGPXFile(IDSVG, FileName, withMap) {
+
+	// Create a connection to the file.
+	var Connect = new XMLHttpRequest();
+	// Define which file to open and
+	// send the request.
+	//Connect.open("GET", "test2.xml", false);
+	Connect.open("GET", FileName, true);
+	Connect.setRequestHeader("Content-Type", "text/xml");
+
+    // Attendre la réponse du serveur
+    Connect.onload = function () {
+
+        if (Connect.status >= 200 && Connect.status < 300) {
+
+            // Récupération du document XML
+            var TheDocument = Connect.responseXML;
+
+            if (!TheDocument) {
+                console.error("Erreur de lecture du fichier GPX");
+                return;
+            }
+
+            // On récupère la racine du document
+            var Customers = TheDocument.documentElement;
+            console.log("GPX chargé :", Customers);
+            const gpxData = funProcessGPX( Customers);
+			if (withMap)
+			{
+			    // Création de la carte
+				if (gpxData.points.length > 0) {
+
+					funCreateDrawerMap(
+						GPXData,
+						IDSVG
+					);
+				}
+			}
+			DrawElevationGraph(gpxData.points, IDSVG + "image1");
+
+        } else {
+            console.error(
+                "Erreur HTTP : " + Connect.status
+            );
+        }
+    };
+
+    Connect.onerror = function () {
+        console.error("Erreur réseau lors du chargement GPX");
+    };
+
+    // Lancement de la requête
+    Connect.send();
+
+}
+
+function DisplayTableDetailRaceGPX(IDSVG, ColimgEtapePara)
+{
+	
+	TableTotal2 = document.createElement('Table');
+	TableTotal2.style.width ="100%";
+	tr1 = document.createElement('Tr');
+	
+	td1 = document.createElement('Td');
+	td1.style.width = "20%";
+	td1.innerHTML = "Total distance : ";
+	tr1.append(td1);
+	
+	td2 = document.createElement('Td');
+	td2.style.width = "15%";
+	td2.setAttribute("id", IDSVG+"TotalKM");
+	tr1.append(td2);
+	
+	td3 = document.createElement('Td');
+	td3.style.width = "20%";
+	td3.innerHTML = "Total D+ : ";
+	tr1.append(td3);
+	
+	td4 = document.createElement('Td');
+	td4.style.width = "15%";
+	td4.setAttribute("id", IDSVG+"ELevationTotal");
+	tr1.append(td4);
+	
+	td5 = document.createElement('Td');
+	td5.style.width = "20%";
+	td5.innerHTML = "Total D- : ";
+	tr1.append(td5);
+	
+	td6 = document.createElement('Td');
+	td6.style.width = "15%";
+	td6.setAttribute("id", IDSVG+"DiminutionTotal");
+	tr1.append(td6);
+	TableTotal2.append(tr1);
+	
+	tr2 = document.createElement('Tr');
+	
+	td11 = document.createElement('Td');
+	td11.style.width = "20%";
+	td11.innerHTML = "altitude Min : ";
+	tr2.append(td11);
+	
+	td12 = document.createElement('Td');
+	td12.style.width = "15%";
+	td12.setAttribute("id", IDSVG+"ElevationMin");
+	tr2.append(td12);
+	
+	td13 = document.createElement('Td');
+	td13.style.width = "20%";
+	td13.innerHTML = "altitude Max :";
+	tr2.append(td13);
+	
+	td14 = document.createElement('Td');
+	td14.style.width = "15%";
+	td14.setAttribute("id", IDSVG+"ElevationMax");
+	tr2.append(td14);
+	TableTotal2.append(tr2);
+	
+	//ColimgEtapePara.append(TableTotal2);
+	
+}
+
+/** FUNCTION DESSINER LA LIGNE DE DISTANCE *************/
+function AddLigneVertical(value, GraphiqueSVG) {
+console.log("function add vertical" +value);
+	var DistancenPxl = TransformDistanceEnPxl(value) + DecalageStartWidth;
+	/*** AFFICHAGE TEXT AU DöBUT DE LA LIGNE *****/
+	var HeightLine = Height + DecalageStartHeight;
+	var newText = document.createElementNS("http://www.w3.org/2000/svg", 'text');
+	newText.setAttributeNS(null, "x", (DistancenPxl - 10) + 'px');
+	newText.setAttributeNS(null, "y", (HeightLine + 20) + 'px');
+	newText.setAttributeNS(null, "font-size", "12");
+
+	var textNode = document.createTextNode(Math.round(value));
+	newText.appendChild(textNode);
+	GraphiqueSVG.appendChild(newText);
+
+	var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg", 'line');
+	maLigne1.setAttribute('x1', DistancenPxl + 'px');
+	maLigne1.setAttribute('y1', (HeightLine - 10) + 'px');
+	maLigne1.setAttribute('x2', DistancenPxl + 'px');
+	maLigne1.setAttribute('y2', (HeightLine + 10) + 'px');
+	maLigne1.setAttribute('stroke', '#000000');
+	maLigne1.setAttribute("style", "opacity:0.2");
+	maLigne1.setAttribute('stroke-width', 1);
+	maLigne1.setAttribute('stroke-linecap', 'round');
+	GraphiqueSVG.appendChild(maLigne1);
+}
+/** FUNCTION DESSINER LA LIGNE   ELEVATION D+ *************/
+function AddLigneElevation(value, GraphiqueSVG) {
+console.log("function add elev");
+	var ELevationPxl = TransformElevationEnPxl(value) + DecalageStartHeight;
+	/*** AFFICHAGE TEXT AU DöBUT DE LA LIGNE *****/
+	var newText = document.createElementNS("http://www.w3.org/2000/svg", 'text');
+	newText.setAttributeNS(null, "x", '10px');
+	newText.setAttributeNS(null, "y", (ELevationPxl) + 'px');
+	newText.setAttributeNS(null, "font-size", "12");
+
+	var textNode = document.createTextNode(Math.round(value));
+	newText.appendChild(textNode);
+	GraphiqueSVG.appendChild(newText);
+
+	var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg", 'line');
+
+	maLigne1.setAttribute('x1', (DecalageStartWidth - 10) + 'px');
+	maLigne1.setAttribute('y1', ELevationPxl + 'px');
+	maLigne1.setAttribute('x2', (Width + DecalageStartWidth) + 'px');
+	maLigne1.setAttribute('y2', ELevationPxl + 'px');
+
+	maLigne1.setAttribute('stroke', '#000000');
+	maLigne1.setAttribute("style", "opacity:0.2");
+	maLigne1.setAttribute('stroke-width', 1);
+
+	maLigne1.setAttribute('stroke-linecap', 'round');
+	GraphiqueSVG.appendChild(maLigne1);
+}
+
+/** FUNCTION DESSINER LA LIGNE DE DISTANCE *************/
+function AddLigneVerticalPointDePassage( value, GraphiqueSVG ,Text)
+{
+	console.log("function add vertical point");
+	var DistancenPxl = TransformDistanceEnPxl(value) + DecalageStartWidth;
+
+		/*** AFFICHAGE TEXT AU DöBUT DE LA LIGNE *****/
+	var HeightLine = Height + DecalageStartHeight;
+	var newText = document.createElementNS("http://www.w3.org/2000/svg",'text');
+	newText.setAttributeNS(null,"x", (DistancenPxl-20 ) +'px');     
+	newText.setAttributeNS(null,"y", (Height-100) +'px'); 
+	newText.setAttributeNS(null,"font-size","12");
+	
+	var textNode = document.createTextNode(Text);
+	newText.appendChild(textNode);
+	GraphiqueSVG.appendChild(newText);
+
+	var HeightLine = Height + DecalageStartHeight;
+	var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg",'line');
+	maLigne1.setAttribute('x1', DistancenPxl + 'px');
+	maLigne1.setAttribute('y1', (HeightLine) + 'px');
+	maLigne1.setAttribute('x2', DistancenPxl + 'px');
+	maLigne1.setAttribute('y2',  (Height -90) +'px');
+	maLigne1.setAttribute('stroke','#000000');
+	maLigne1.setAttribute("style","opacity:1");
+	maLigne1.setAttribute('stroke-width',1);
+	maLigne1.setAttribute('stroke-linecap','round');
+	GraphiqueSVG.appendChild(maLigne1);
+
+}
+
+function ReadFileCoordonee() {
+	var ArrayPassage = [];
+	var Table = document.getElementById("TablePointPassage");
+	const reader = new FileReader();
+
+	reader.onload = (event) => {
+		const file = event.target.result;
+		const allLines = file.split(/\r\n|\n/);
+		// Reading line by line 
+		allLines.map((line) => {
+
+
+			row = Table.insertRow(0);
+			// Insert new cells (<td> elements) at the 1st and 2nd position of the "new" <tr> element:
+			var cell1 = row.insertCell(0);
+			var cell2 = row.insertCell(1);
+			var cell3 = row.insertCell(2);
+			// Add some text to the new cells:
+			cell1.innerHTML = Linesplit[0];
+			cell2.innerHTML = Linesplit[1];
+			cell3.innerHTML = Linesplit[2];
+			var Passage = new Object();
+			var Linesplit = line.split(";");
+			Passage.Nom = Linesplit[0];
+			Passage.Lat = Linesplit[1];
+			Passage.Lon = Linesplit[2];
+			ArrayPassage.push(Passage);
+		});
+	};
+
+	reader.onerror = (evt) => {
+		alert(evt.target.error.name);
+	};
+}
+
+function DrawElevationGraph(points, svgId) {
+console.log("DrawElevationGraph"+ svgId);
+
+    const svg = d3.select("#" + svgId);
+
+    // Nettoyage du graphique précédent
+    svg.selectAll("*").remove();
+
+    const margin = {
+        top: 30,
+        right: 30,
+        bottom: 40,
+        left: 60
+    };
+
+    const width = Width + DecalageStartWidth * 2;
+    const height = Height + DecalageStartHeight * 2;
+
+    svg
+        .attr("width", width)
+        .attr("height", height)
+        .attr("viewBox", `0 0 ${width} ${height}`);
+
+    // Echelle horizontale : distance en km
+    const xScale = d3.scaleLinear()
+        .domain([0, d3.max(points, d => d.KM)])
+        .range([margin.left, width - margin.right]);
+
+    // Echelle verticale : altitude en mètres
+    const yScale = d3.scaleLinear()
+        .domain([
+            d3.min(points, d => +d.elevation),
+            d3.max(points, d => +d.elevation)
+        ])
+        .range([height - margin.bottom, margin.top]);
+
+    // Génération de la courbe
+    const line = d3.line()
+        .x(d => xScale(d.KM))
+        .y(d => yScale(+d.elevation))
+        .curve(d3.curveMonotoneX);
+
+    // Tracé du profil
+    svg.append("path")
+        .datum(points)
+        .attr("fill", "none")
+        .attr("stroke", "#2680fb")
+        .attr("stroke-width", 2)
+        .attr("d", line);
+
+    // Axe horizontal
+    svg.append("g")
+        .attr("transform",
+            `translate(0,${height - margin.bottom})`)
+        .call(d3.axisBottom(xScale));
+
+    // Axe vertical
+    svg.append("g")
+        .attr("transform",
+            `translate(${margin.left},0)`)
+        .call(d3.axisLeft(yScale));
+}
+
+	function mapSvgOnlyGraph(IDSVG,Etape,Parcours, GPXData, GraphiqueSVG)
 	{
-		console.log("funAddSvg");
+		console.log("Functionmapsvg");
+					console.log(GPXData);
+		GraphiqueSVG= funAddSvg(IDSVG);
 
 		indexPassage = 1;
-		TableTotal = document.createElement('Table');
-		TableTotal.style.width ="80%";
-		TableTotal.setAttribute("id", IDSVG+"ImageMap");
 
-		tr1 = document.createElement('Tr');
-		td1 = document.createElement('Td');
+			//____________________________________________________________________________________________
+			//																															*
+			//	CREATION AFFICHAGE SELON LE TABLEAU DE POINT LU DANS LE FICHIER GPX 
+			//
 		
-		
-		divMap = document.createElement('div');
-		divMap.style.height ="300px";
-		divMap.setAttribute("id", IDSVG+"my_osm_widget_map");
-
-		// Ajout élément graphique
-		td1.append(divMap);
-		tr1.append(td1);
-		TableTotal.append(tr1);
-		
-		tr2 = document.createElement('Tr');
-		td2 = document.createElement('Td');
-		
-		// Grphique de denivellé
-		
-		divGraph = document.createElement('div');
-		divGraph.style.height ="300px";
-		divGraph.setAttribute("id", IDSVG+"conteneurSVG");
-		divGraph.style.height = (Height + (DecalageStartHeight*2))+'px';
-		divGraph.style.background = "lightblue";
-
-
-		// Ajout élément graphique
-		td2.append(divGraph);
-		tr2.append(td2);
-		TableTotal.append(tr2);
-		ColimgEtapePara.append(TableTotal);
-
-		
-		console.log("Create element")
-		/*** ZONE DE DESSIN **/
-		var GraphiqueSVG = document.createElementNS("http://www.w3.org/2000/svg",'svg');
-
-		svgWidth =Width + (DecalageStartWidth*2) ;
-				svgHeight = Height + (DecalageStartHeight*2);
-				GraphiqueSVG.setAttribute("viewBox", "0 0 "+ svgWidth+" "+svgHeight); 
-		GraphiqueSVG.id = IDSVG+'image1';
-		GraphiqueSVG.name = IDSVG+'image1';
-		divGraph.appendChild(GraphiqueSVG);
-
-
-	}
-	// Après que le dom est crée on place l'élement carte  
-	function funCreateDrawerMap(IDSVG, FileName)
-	{
-		
-		//READ FCIHIER GPX 	
-		var CountPassage = 0;
-		// Create a connection to the file.
-		var Connect = new XMLHttpRequest();
-		// Define which file to open and
-		// send the request.
-		//Connect.open("GET", "test2.xml", false);
-		Connect.open("GET", FileName, false);
-		Connect.setRequestHeader("Content-Type", "text/xml");
-		Connect.send(null);
-		// Place the response in an XML document.
-		var TheDocument = Connect.responseXML;
-		// Place the root node in an element.
-		var Customers = TheDocument.childNodes[0];
-
-		// Retrieve each customer in turn.
-		var LastPoint = null;
-		TotalKM = 0;
-		TotalDiminution = 0;
-		TotalELevation = 0;
-		StartElevation = 0;
-		ElevationMin = 10000;
-		ElevationMax = 0;
-		let latMin = 10000;
-		let latMax = -10000;
-		let lonMin = 10000;
-		let lonMax = -10000;
-		
-		var ArrayPoint = [];
-		var NombreKMH = 9.2;
-		var HeureDepart = 5;
-		var JourDepart = 4;
-		var MoisDepart = 'Juillet';
-
-
-		for (var i = 0; i < Customers.children.length; i++)
-		{
-		var Trk = Customers.children[i];
-		// Balise TRK 
-			if (Trk.tagName == "trk" )
+			// 			Lecture de chaque point sur le fichier et transformation 
+			//			en valeur en Pourcent pour affichage
+			//			au meme format de chaque fichier GPX
+			LastPoint = null;
+			for (var i = 0; i < GPXData.points.length; i++)
 			{
-				for (var j = 0; j < Trk.children.length; j++)
+				var Point = GPXData.points[i];
+				if ( LastPoint != null )
 				{
-					var TrkSeg = Trk.children[j];
-				//console.log(TrkSeg);
-					for (var m = 0; m < TrkSeg.children.length; m++)
+					// Premier point
+					if (i ==1)
 					{
-						// ** Modifier comparer a read gpx du tour du jura
-				
-						var x = TrkSeg.children[m].getElementsByTagName("ele")[0];
-							if (x!= undefined)
-							{
-							var y = x.childNodes[0];
-							var elevation = y.nodeValue;
-						
-							//****** CALCUL ELEVATION MINIMUM ******/
-							if (parseFloat(elevation) < ElevationMin)
-							{
-								ElevationMin = elevation;							
-							}
-							// ****** CALCUL ELEVATION MAX *******/
-							
-							if (parseFloat(elevation) > ElevationMax)
-							{
-								ElevationMax = elevation;
-							}
-				
-							var lat =  TrkSeg.children[m].attributes.getNamedItem("lat").value ;
-							var lon =  TrkSeg.children[m].attributes.getNamedItem("lon").value ;
-
-							/*** CALCUL DISTANCE ENTRE DEUX POINT SANS DENIVELATION **/
-							var point = new Object();
-							if (LastPoint != null)
-							{
-								var KM =	distance(LastPoint.Lat , LastPoint.Lon,lat,lon);
-								point.elevation = elevation;
-								
-								TotalKM = TotalKM+ KM;
-								DiffElevation = 0;
-								DiffDiminution = 0;
-								if (parseFloat(point.elevation) > parseFloat(LastPoint.elevation))
-								{
-									DiffElevation = parseFloat(point.elevation) - parseFloat(LastPoint.elevation);
-								}
-								else
-								{
-									DiffDiminution = (parseFloat(LastPoint.elevation) - parseFloat(point.elevation))*-1;
-								}
-								point.TotalDiminution = parseFloat(LastPoint.TotalDiminution) + parseFloat(DiffDiminution);
-								point.TotalELevation = parseFloat(LastPoint.TotalELevation) + parseFloat(DiffElevation);
-								TotalELevation = point.TotalELevation;
-								TotalDiminution =  point.TotalDiminution;
-								point.Lat = lat;
-								point.Lon = lon;
-								point.KM = TotalKM;
-
-							}
-							else // ****** KM 0 ********
-							{
-								point.elevation = elevation;
-								point.TotalELevation = 0;
-								point.TotalDiminution = 0;
-								point.Lat = lat;
-								point.Lon = lon;
-								point.KM = 0;
-								StartElevation = elevation;
-
-
-							}
-							// AJout du ponit au tableau
-							point.index = ArrayPoint.length;
-
-							// Pour définir le centre de la carte 
-							if (point.Lat < latMin)
-							{
-								console.log(point.Lat + " "+latMin);
-								latMin = point.Lat;
-								
-							}
-							if (point.Lat > latMax)
-							{
-								latMax = point.Lat;
-							}
-
-							if (point.Lon < lonMin)
-							{
-								lonMin = point.Lon;
-							}
-							if (point.Lon > lonMax)
-							{
-								lonMax = point.Lon;
-							}
-
-							ArrayPoint.push(point);
-							
-							///* Mise en mémoire de la position pour le prochaine calcul **)
-							LastPoint = point;
-						}
+						AddPointGraphique ( LastPoint, Point, GraphiqueSVG, true,false );
+					}
+					// Point finish
+					else if (i == GPXData.points.length-1 )
+					{
+						AddPointGraphique ( LastPoint, Point, GraphiqueSVG, false,true );
+					}
+					else 
+					{
+						AddPointGraphique ( LastPoint, Point, GraphiqueSVG, false,false );
 					}
 				}
+				LastPoint = Point;
+			}	
 
-				FeneterElevation = (ElevationMax - ElevationMin);		
-			}
-		}
-		LastPoint = null;
-		/*____________________________________________________________________________________________
-		*																															*
-			CREATION AFFICHAGE SELON LE TABLEAU DE POINT LU DANS LE FICHIER GPX 
-		_____________________________________________________________________________________*/	
-		let MedLat = ((Number(latMax)- Number(latMin )) / 2)  ;
-		let MedLon = ((Number(lonMax) - Number(lonMin)) / 2);
+			// AJOUT LIGNE Vertical Coordonnée Y DENIVELATION 
 
-		MedLat = Number(MedLat)+ Number(latMin);
-		MedLon = Number(MedLon)+ Number(lonMin);
-		console.log(IDSVG+'my_osm_widget_map');
-		//**** CREATION DÙNE CARTE ****/
-		idMap = document.getElementById(IDSVG+'my_osm_widget_map');
-		idMap.textContent = '';
-		var mymap = L.map(IDSVG+'my_osm_widget_map', { /* use the same name as your <div id=""> */
-		center: [MedLat, MedLon], 
-		zoom: 15, /* define the zoom level */
-		zoomControl: true, /* false = no zoom control buttons displayed */
-		scrollWheelZoom: false /* false = scrolling zoom on the map is locked */
-		});
+			intElevation = parseInt(ElevationMin / 100)
+			// Ligne tous les 100 mètres
+			ValueElevationArrondi = intElevation * 100;
 
-		L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-		maxZoom: 30, /* zoom limit of the map */
-		attribution: ' <a href="http://openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mymap);
-
-
-		/********* LEcture de chaque point sur le fichier et transformation 
-		en valeur en Pourcent pour affichage
-		au meme format de chaque fichier GPX *******/
-		for (var i = 0; i < ArrayPoint.length; i++)
-		{
-			var Point = ArrayPoint[i];
-			if ( LastPoint != null )
+			while (ValueElevationArrondi < ElevationMax )
 			{
-				// Premier point
-				if (i ==1)
+				AddLigneElevation(ValueElevationArrondi, GraphiqueSVG );	
+				
+				ValueElevationArrondi = ValueElevationArrondi +100;
+			}
+
+			// AJOUT LIGNE Horizontal Coordonnée X KM 
+			TotalKM = GPXData.stats.TotalKM;
+			if (TotalKM >50)
+			{
+				//Ajout Thick ligne tous les 10 km 
+				NbrPart = parseInt(TotalKM/10);
+				partKM = TotalKM / (TotalKM/10);
+			}
+			else if (TotalKM >25)
+			{
+				// Ajout Thick ligne tous les 5 km
+				NbrPart = parseInt(TotalKM/5);
+				partKM = TotalKM / (TotalKM/5);
+			}
+			else 
+			{
+				// Ajout Thick ligne tous les km 
+				NbrPart = parseInt(TotalKM/1);
+				partKM = TotalKM / (TotalKM/1);
+			}
+			console.log(partKM);
+			// Ajout des ligne vertical du km
+			for (var i = 0; i < NbrPart +1; i++)
+			{
+				AddLigneVertical(partKM * i+1,  GraphiqueSVG );	
+			}
+
+			console.log(Etape)
+			// Ajout des ligne vertical des point passage
+			for (var i = 0; i < Etape.info.ListLivePointDePassage.length ; i++)
+			{
+				AddLigneVerticalPointDePassage(Etape.info.ListLivePointDePassage[i].Distance,  GraphiqueSVG ,Etape.info.ListLivePointDePassage[i].Name ) ;	
+			}
+			console.log(Parcours)
+			// Ajout nombre de coureur restant a passer dans le point de passage sur le graphique
+			// Reprise du dernier point de passage moins le point de passage avant dernier
+			if (Parcours != undefined &&   Parcours.info != undefined && Parcours.info.ListLivePointDePassage != undefined )
+			{
+				console.log("Parcours info list point de passage");
+				console.log(Parcours.info.ListLivePointDePassage);
+				for (var i = 0; i < Parcours.info.ListLivePointDePassage.length ; i++)
 				{
-					AddPoint ( LastPoint, Point, mymap, IDSVG+'image1', true,false );
-				}
-				// Point finish
-				else if (i == ArrayPoint.length-1 )
-				{
-					AddPoint ( LastPoint, Point, mymap, IDSVG+'image1', false,true );
-				}
-				else 
-				{
-					AddPoint ( LastPoint, Point, mymap, IDSVG+'image1', false,false );
+					// afin de mettre le texte au mileux du texte on va calculer le mileux selon la catégorie
+					var DistanceEndPoint = parseFloat(Parcours.info.ListLivePointDePassage[i].Distance ) ;
+					if (i == 0)
+					{
+						DistanceStartPoint = 0.0;
+					}
+					else
+					{
+						DistanceStartPoint = parseFloat(Parcours.info.ListLivePointDePassage[i-1].Distance);
+					}
+					console.log("DistanceEndPoint :" + DistanceEndPoint);
+					console.log("DistanceStartPoint :" + DistanceStartPoint);
+					console.log(Parcours.info.ListLivePointDePassage);
+					AddTextCoureurRestantPointDePassage( DistanceStartPoint, DistanceEndPoint,  GraphiqueSVG , Parcours.info.ListLivePointDePassage[i].ListCoureursRestant.length,Parcours);	
 				}
 			}
-			LastPoint = Point;
-		}	
-
-		/*********** AJOUT LIGNE Vertical Coordonnée Y DENIVELATION *************/
-
-		intElevation = parseInt(ElevationMin / 100)
-		// Ligne tous les 100 mètres
-		ValueElevationArrondi = intElevation * 100;
-
-		while (ValueElevationArrondi < ElevationMax )
-		{
-			AddLigneElevation(ValueElevationArrondi, GraphiqueSVG );	
-			
-			ValueElevationArrondi = ValueElevationArrondi +100;
 		}
 
-		/************* AJOUT LIGNE Horizontal Coordonnée X KM **************/
-		if (TotalKM >50)
-		{
-		/*** Ajout Thick ligne tous les 10 km ***/
-		NbrPart = parseInt(TotalKM/10);
-		partKM = TotalKM / (TotalKM/10);
-		}
-		else if (TotalKM >25)
-		{
-		/*** Ajout Thick ligne tous les 5 km ***/
-		NbrPart = parseInt(TotalKM/5);
-		partKM = TotalKM / (TotalKM/5);
-		}
-		else 
-		{
-		/*** Ajout Thick ligne tous les km ***/
-		NbrPart = parseInt(TotalKM/1);
-		partKM = TotalKM / (TotalKM/1);
-		}
-		for (var i = 0; i < NbrPart +1; i++)
-		{
-			AddLigneVertical(partKM * i,  GraphiqueSVG );	
-		}
+function funProcessGPX( Customers) {
 
-	}
+    /** @type {GPXData} */
+    const GPXData = {
+        points: [],
+        stats: {
+            TotalKM: 0,
+            TotalDiminution: 0,
+            TotalELevation: 0,
+            ElevationMin: Infinity,
+            ElevationMax: -Infinity,
+            latMin: Infinity,
+            latMax: -Infinity,
+            lonMin: Infinity,
+            lonMax: -Infinity,
+            StartElevation: 0,
+            FeneterElevation: 0
+        }
+    };
 
-	//UNCTION AJOUT DE POINT SUR LES DESSINS ****/
-	function AddPoint(LastPoint, Point ,mymap , GraphiqueSVG, xStart, xFinish)
-	{
-			// Position de la ligne déniveller 
-		posX1 = TransformDistanceEnPxl(LastPoint.KM) + DecalageStartWidth;
-		posY1 =	TransformElevationEnPxl(LastPoint.elevation) + DecalageStartHeight;
-		posX2 =	TransformDistanceEnPxl(Point.KM) + DecalageStartWidth;
-		Posy2 =	TransformElevationEnPxl(Point.elevation) + DecalageStartHeight;
+    let LastPoint = null;
+
+    // Parcours des éléments GPX
+    for (let i = 0; i < Customers.children.length; i++) {
+				console.log(Customers.children[i]);
+        const Trk = Customers.children[i];
+
+        if (Trk.tagName.toLowerCase() !== "trk") {
+            continue;
+        }
+
+        for (let j = 0; j < Trk.children.length; j++) {
+
+            const TrkSeg = Trk.children[j];
+
+            for (let m = 0; m < TrkSeg.children.length; m++) {
+
+                const TrkPoint = TrkSeg.children[m];
+
+                const eleNode = TrkPoint.getElementsByTagName("ele")[0];
+
+                // Ignorer les points sans altitude ou coordonnées
+                if (!eleNode || !eleNode.textContent) {
+                    continue;
+                }
+
+                const elevation = parseFloat(eleNode.textContent);
+
+                const lat = parseFloat(TrkPoint.getAttribute("lat"));
+                const lon = parseFloat(TrkPoint.getAttribute("lon"));
+
+                if (!Number.isFinite(elevation) ||
+                    !Number.isFinite(lat) ||
+                    !Number.isFinite(lon)) {
+                    continue;
+                }
+
+                // Calcul des altitudes minimum et maximum
+                GPXData.stats.ElevationMin =
+                    Math.min(GPXData.stats.ElevationMin, elevation);
+
+                GPXData.stats.ElevationMax =
+                    Math.max(GPXData.stats.ElevationMax, elevation);
+
+                // Création du point
+                const point = {
+                    elevation: elevation,
+                    Lat: lat,
+                    Lon: lon,
+                    KM: 0,
+                    TotalELevation: 0,
+                    TotalDiminution: 0,
+                    index: GPXData.points.length
+                };
+
+                // Premier point du parcours
+                if (LastPoint === null) {
+
+                    GPXData.stats.StartElevation = elevation;
+
+                } else {
+
+                    // Distance entre deux points
+                    const KM = distance(
+                        LastPoint.Lat,
+                        LastPoint.Lon,
+                        lat,
+                        lon
+                    );
+
+                    GPXData.stats.TotalKM += KM;
+
+                    // Calcul du dénivelé
+                    const DiffElevation = Math.max(
+                        0,
+                        elevation - LastPoint.elevation
+                    );
+
+                    const DiffDiminution = Math.max(
+                        0,
+                        LastPoint.elevation - elevation
+                    );
+
+                    point.TotalELevation =
+                        LastPoint.TotalELevation + DiffElevation;
+
+                    point.TotalDiminution =
+                        LastPoint.TotalDiminution + DiffDiminution;
+
+                    point.KM = GPXData.stats.TotalKM;
+                    GPXData.stats.TotalELevation =
+                        point.TotalELevation;
+
+                    GPXData.stats.TotalDiminution =
+                        point.TotalDiminution;
+                }
+
+                // Limites géographiques
+                GPXData.stats.latMin =
+                    Math.min(GPXData.stats.latMin, lat);
+
+                GPXData.stats.latMax =
+                    Math.max(GPXData.stats.latMax, lat);
+
+                GPXData.stats.lonMin =
+                    Math.min(GPXData.stats.lonMin, lon);
+
+                GPXData.stats.lonMax =
+                    Math.max(GPXData.stats.lonMax, lon);
+
+                // Ajout du point
+                GPXData.points.push(point);
+
+                LastPoint = point;
+            }
+        }
+    }
+
+    // Amplitude altimétrique
+    if (GPXData.points.length > 0) {
+        GPXData.stats.FeneterElevation =
+            GPXData.stats.ElevationMax -
+            GPXData.stats.ElevationMin;
+    }
+	console.log("GpxData");
+	console.log(GPXData);
+    return GPXData;
+}
+
+
+function funCreateDrawerMap(GPXData, IDSVG) {
+
+    // Vérification des données
+    if (!GPXData || !GPXData.points || GPXData.points.length < 2) {
+        console.error("Données GPX insuffisantes pour afficher la carte");
+        return;
+    }
+
+    const Points = GPXData.points;
+    const Stats = GPXData.stats;
+
+    // Récupération du graphique SVG
+    const GraphiqueSVG = document.getElementById(IDSVG + "image1");
+
+    if (!GraphiqueSVG) {
+        console.error("SVG introuvable :", IDSVG + "image1");
+        return;
+    }
+
+    // Récupération du conteneur de la carte
+    const idMap = document.getElementById(IDSVG + "my_osm_widget_map");
+
+    if (!idMap) {
+        console.error("Conteneur de carte introuvable :", IDSVG);
+        return;
+    }
+
+    // Calcul du centre de la carte
+    const MedLat = (Stats.latMin + Stats.latMax) / 2;
+    const MedLon = (Stats.lonMin + Stats.lonMax) / 2;
+
+    // Nettoyage du conteneur avant création
+    idMap.textContent = "";
+
+    // Création de la carte Leaflet
+    const mymap = L.map(idMap, {
+        center: [MedLat, MedLon],
+        zoom: 15,
+        zoomControl: true,
+        scrollWheelZoom: false
+    });
+
+    // Fond OpenStreetMap
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 30,
+        attribution: '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(mymap);
+
+    // Dessin du parcours
+    let LastPoint = null;
+
+    for (let i = 0; i < Points.length; i++) {
+
+        const Point = Points[i];
+
+        if (LastPoint !== null) {
+
+            const xStart = (i === 1);
+            const xFinish = (i === Points.length - 1);
+
+            AddPoint(
+                LastPoint,
+                Point,
+                mymap,
+                GraphiqueSVG,
+                xStart,
+                xFinish
+            );
+        }
+
+        LastPoint = Point;
+    }
+
+    // Lignes horizontales du profil altimétrique
+    const ElevationMin = Stats.ElevationMin;
+    const ElevationMax = Stats.ElevationMax;
+
+    let ValueElevationArrondi =
+        Math.floor(ElevationMin / 100) * 100;
+
+    while (ValueElevationArrondi < ElevationMax) {
+
+        AddLigneElevation(
+            ValueElevationArrondi,
+            GraphiqueSVG
+        );
+
+        ValueElevationArrondi += 100;
+    }
+
+    // Lignes verticales correspondant aux kilomètres
+    const TotalKM = Stats.TotalKM;
+
+    let IntervalleKM;
+
+    if (TotalKM > 50) {
+        IntervalleKM = 10;
+    }
+    else if (TotalKM > 25) {
+        IntervalleKM = 5;
+    }
+    else {
+        IntervalleKM = 1;
+    }
+
+    const NbrPart = Math.floor(TotalKM / IntervalleKM);
+
+    for (let i = 0; i <= NbrPart; i++) {
+
+        AddLigneVertical(
+            IntervalleKM * i,
+            GraphiqueSVG
+        );
+    }
+
+    // Ajustement automatique du cadrage
+    const bounds = L.latLngBounds(
+        [Stats.latMin, Stats.lonMin],
+        [Stats.latMax, Stats.lonMax]
+    );
+
+    mymap.fitBounds(bounds, { padding: [20, 20] });
+
+    return mymap;
+}
+var posXMax = -100000000000000;
+		var posXMin = 100000000000000;
+		var posYMax = -100000000000000;
+		var posYMin = 100000000000000;
+function AddPointGraphique(LastPoint,Point, GraphiqueSVG, xStart, xFinish)
+{
 		// Position de la ligne déniveller 
-		var obj1 = new Object()
-		obj1.x = TransformDistanceEnPxl(LastPoint.KM) + DecalageStartWidth;
-		obj1.y = TransformElevationEnPxl(LastPoint.elevation) + DecalageStartHeight;
-		data.push(obj1)
-		// AJOUT LIGNE ENTRE POINT PRECEDENT ET POINT SUIVANT  SUR LA CARTE
-		var polylinePoints = [
-			[LastPoint.Lat, LastPoint.Lon],
-			[Point.Lat, Point.Lon]
-		];    
-		
-		// Couleur ligne parcours
-		var color; 
-		var r = Math.floor(38);
-		var g = Math.floor(ValuePourCent*2.5);
-		var b = Math.floor(251);
-		if (xStart)
-		{
-			// Ajout Marker à position trouver
-			var greenIcon = new L.Icon({
-				iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
-				shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-				iconSize: [25, 41],
-				iconAnchor: [12, 41],
-				popupAnchor: [1, -34],
-				shadowSize: [41, 41]
-			});
-			L.marker([Point.Lat, Point.Lon], {icon: greenIcon}).addTo(mymap);
-		}
-		if (xFinish)
-		{
-			// Ajout Marker à position trouver
-			var greenIcon = new L.Icon({
-				iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-				shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-				iconSize: [25, 41],
-				iconAnchor: [12, 41],
-				popupAnchor: [1, -34],
-				shadowSize: [41, 41]
-			});
-			L.marker([Point.Lat, Point.Lon], {icon: greenIcon}).addTo(mymap);
-		}
-		// Si on affiche un km
-		if (Math.floor(LastPoint.KM)!= uiCountKM)
-		{
-			uiCountKM = Math.floor(LastPoint.KM);
-			// Ajout Marker à position trouver
-			L.circleMarker([Point.Lat, Point.Lon], {
-			color: 'white',
-			opacity: 1,
-			weight: 3,
-			fillColor: "#1388da",
-			fill: true,
-			fillOpacity: 1,
-			radius: 8
-		}).addTo(mymap);
-		
-		var myIcon = L.divIcon(
-			{
-				className: 'my-div-icon',
-				html: uiCountKM,
-				iconAnchor: [2, 5]
-			}
-		);
-		L.marker([Point.Lat -0.0005, Point.Lon-0.0005],
-		{
-			icon: myIcon
-		}).addTo(mymap);
-
-
-		color= "rgb(200,200,200)"; 
-		var polyline = L.polyline(polylinePoints, {color: color}).addTo(mymap);
-
-			polyline.addEventListener('click dblclick', function(e) {
-			document.getElementById("Lat").value = LastPoint.Lat ;
-			document.getElementById("Len").value = LastPoint.Lon;
-			document.getElementById("ele").value = LastPoint.elevation;
-			document.getElementById("dist").value = LastPoint.KM;
-		});
-
+	posX1 = TransformDistanceEnPxl(LastPoint.KM) + DecalageStartWidth;
+	posY1 = TransformElevationEnPxl(LastPoint.elevation) + DecalageStartHeight;
+	posX2 = TransformDistanceEnPxl(Point.KM) + DecalageStartWidth;
+	Posy2 = TransformElevationEnPxl(Point.elevation) + DecalageStartHeight;
+	
 		/****** AJOUT LIGNE DU GRAPHIQUE ELEVATION****/
 		var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg",'line');
-		
+
+		// POsition Maximal et minimum
+		if (posX1 > posXMax)
+		{
+			posXMax = posX1;
+		}
+		if (posX1 < posXMin)
+		{
+			posXMin = posX1;
+		}
+
+		if (posY1 > posYMax)
+		{
+			posYMax = posY1;
+		}
+		if (posY1 < posYMin)
+		{
+			posYMin = posY1;
+		}
+
 		maLigne1.setAttribute('id', 'LineElevation'+ Point.index );
 		maLigne1.setAttribute('x1', posX1+ 'px');
 		maLigne1.setAttribute('y1', posY1 + 'px');
@@ -414,45 +873,8 @@
 		maLigne1.setAttribute('stroke-width',3);
 		maLigne1.setAttribute('stroke-linecap','round');
 		
-		const svg = d3.select("#"+GraphiqueSVG);
-		const margin = 40;
-		const width = +svg.attr("width") - margin * 2;
-		const height = +svg.attr("height") - margin * 2;
-		console.log(width);
-		const g = svg.append("g")
-					.attr("transform", `translate(${margin},${margin})`);
+		GraphiqueSVG.appendChild(maLigne1);
 
-		// 2. Échelles (pour convertir les données en pixels)
-		const xScale = d3.scaleLinear()
-			.domain([0, 250])
-			.range([0, width]);
-
-		const yScale = d3.scaleLinear()
-			.domain([0, 100])
-			.range([height, 0]);
-
-		// 3. Générateur de ligne avec LISSAGE (curveMonotoneX)
-		const line = d3.line()
-			.x(d => xScale(d.x))
-			.y(d => yScale(d.y))
-			.curve(d3.curveMonotoneX); // <--- L'astuce est ici
-
-		// 4. Tracer la ligne
-		g.append("path")
-			.datum(data)
-			.attr("class", "line")
-			.attr("d", line);
-
-		// 5. Optionnel : Ajouter les points réels pour voir la précision
-		g.selectAll(".dot")
-			.data(data)
-			.enter().append("circle")
-			.attr("class", "dot")
-			.attr("cx", d => xScale(d.x))
-			.attr("cy", d => yScale(d.y))
-			.attr("r", 4);
-			
-		//GraphiqueSVG.appendChild(maLigne1);
 		/* Evénement ligne elevation */
 		document.getElementById('LineElevation'+ Point.index).addEventListener('click', function(e) 
 		{
@@ -463,105 +885,170 @@
 			document.getElementById("ele").value = LastPoint.elevation;
 			document.getElementById("dist").value = LastPoint.KM;
 		});
-		var a = document.createElement("a");
-		a.setAttribute("download", fileName);
-		a.setAttribute("href", imgURI);
-		a.setAttribute("target", '_blank');
-		a.dispatchEvent(evt);
-	}
- 
-	/** FUNCTION DESSINER LA LIGNE DE DISTANCE *************/
-	function AddLigneVertical( value, GraphiqueSVG )
-	{
-			
-		var DistancenPxl = TransformDistanceEnPxl(value) + DecalageStartWidth;
-		/*** AFFICHAGE TEXT AU DöBUT DE LA LIGNE *****/
-		var HeightLine = Height + DecalageStartHeight;
-		var newText = document.createElementNS("http://www.w3.org/2000/svg",'text');
-		newText.setAttributeNS(null,"x", (DistancenPxl -10) +'px');     
-		newText.setAttributeNS(null,"y", (HeightLine+20) +'px'); 
-		newText.setAttributeNS(null,"font-size","12");
-		
-		var textNode = document.createTextNode(Math.round(value));
-		newText.appendChild(textNode);
-		GraphiqueSVG.appendChild(newText);
-
-
-		var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg",'line');
-		maLigne1.setAttribute('x1', DistancenPxl + 'px');
-		maLigne1.setAttribute('y1', (HeightLine -10) + 'px');
-		maLigne1.setAttribute('x2', DistancenPxl + 'px');
-		maLigne1.setAttribute('y2',  (HeightLine+10) +'px');
-		maLigne1.setAttribute('stroke','#000000');
-		maLigne1.setAttribute("style","opacity:0.2");
-		maLigne1.setAttribute('stroke-width',1);
-		maLigne1.setAttribute('stroke-linecap','round');
-		GraphiqueSVG.appendChild(maLigne1);
-	}
-	/** FUNCTION DESSINER LA LIGNE   ELEVATION D+ *************/
-	function AddLigneElevation( value, GraphiqueSVG )
-	{
-			
-		var ELevationPxl = TransformElevationEnPxl(value) + DecalageStartHeight;
-			/*** AFFICHAGE TEXT AU DöBUT DE LA LIGNE *****/
-		var newText = document.createElementNS("http://www.w3.org/2000/svg",'text');
-		newText.setAttributeNS(null,"x",'10px');     
-		newText.setAttributeNS(null,"y",(ELevationPxl) +'px'); 
-		newText.setAttributeNS(null,"font-size","12");
-		
-		var textNode = document.createTextNode(Math.round(value));
-		newText.appendChild(textNode);
-		GraphiqueSVG.appendChild(newText);
-
-		var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg",'line');
-
-		maLigne1.setAttribute('x1',  (DecalageStartWidth - 10) +'px');
-		maLigne1.setAttribute('y1', ELevationPxl+ 'px');
-		maLigne1.setAttribute('x2', (Width + DecalageStartWidth)+'px');
-		maLigne1.setAttribute('y2',  ELevationPxl +'px');
-
-		maLigne1.setAttribute('stroke','#000000');
-		maLigne1.setAttribute("style","opacity:0.2");
-		maLigne1.setAttribute('stroke-width',1);
-
-		maLigne1.setAttribute('stroke-linecap','round');
-		GraphiqueSVG.appendChild(maLigne1);
-	}
-
-	function ReadFileCoordonee()
-	{
-		var ArrayPassage = [];
-		var Table = document.getElementById("TablePointPassage");
-		const reader = new FileReader(); 
-
-		reader.onload = (event) => { 
-		const file = event.target.result; 
-		const allLines = file.split(/\r\n|\n/); 
-		// Reading line by line 
-		allLines.map((line) => { 
-		
-	
-					Table.insertRow(0);
-					// Insert new cells (<td> elements) at the 1st and 2nd position of the "new" <tr> element:
-					var cell1 = row.insertCell(0);
-					var cell2 = row.insertCell(1);
-					var cell3 = row.insertCell(2);
-					// Add some text to the new cells:
-					cell1.innerHTML = Linesplit[0];
-					cell2.innerHTML = Linesplit[1];
-					cell3.innerHTML =Linesplit[2];	
-					var Passage= new Object();
-				var Linesplit =	line.split(";");
-						Passage.Nom= Linesplit[0];
-						Passage.Lat = Linesplit[1];
-						Passage.Lon = Linesplit[2];
-						ArrayPassage.push(Passage);
-		}); 
-		}; 
-
-		reader.onerror = (evt) => { 
-		alert(evt.target.error.name); 
-		}; 				
-
-	}
 }
+//UNCTION AJOUT DE POINT SUR LES DESSINS ****/
+function AddPoint(LastPoint, Point, mymap, GraphiqueSVG, xStart, xFinish) 
+{
+	// Position de la ligne déniveller 
+	posX1 = TransformDistanceEnPxl(LastPoint.KM) + DecalageStartWidth;
+	posY1 = TransformElevationEnPxl(LastPoint.elevation) + DecalageStartHeight;
+	posX2 = TransformDistanceEnPxl(Point.KM) + DecalageStartWidth;
+	Posy2 = TransformElevationEnPxl(Point.elevation) + DecalageStartHeight;
+	// Position de la ligne déniveller 
+	var obj1 = new Object()
+	obj1.x = TransformDistanceEnPxl(LastPoint.KM) + DecalageStartWidth;
+	obj1.y = TransformElevationEnPxl(LastPoint.elevation) + DecalageStartHeight;
+	data.push(obj1)
+	// AJOUT LIGNE ENTRE POINT PRECEDENT ET POINT SUIVANT  SUR LA CARTE
+	var polylinePoints = [
+		[LastPoint.Lat, LastPoint.Lon],
+		[Point.Lat, Point.Lon]
+	];
+
+	// Couleur ligne parcours
+	var color;
+	var r = Math.floor(38);
+	var g = Math.floor(ValuePourCent * 2.5);
+	var b = Math.floor(251);
+	if (xStart) 
+	{
+		// Ajout Marker à position trouver
+		var greenIcon = new L.Icon({
+			iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+			shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+			iconSize: [25, 41],
+			iconAnchor: [12, 41],
+			popupAnchor: [1, -34],
+			shadowSize: [41, 41]
+		});
+		L.marker([Point.Lat, Point.Lon], { icon: greenIcon }).addTo(mymap);
+	}
+	if (xFinish) 
+	{
+		// Ajout Marker à position trouver
+		var greenIcon = new L.Icon({
+			iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+			shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+			iconSize: [25, 41],
+			iconAnchor: [12, 41],
+			popupAnchor: [1, -34],
+			shadowSize: [41, 41]
+		});
+		L.marker([Point.Lat, Point.Lon], { icon: greenIcon }).addTo(mymap);
+	}
+	// Si on affiche un km
+	if (Math.floor(LastPoint.KM) != uiCountKM) 
+	{
+		uiCountKM = Math.floor(LastPoint.KM);
+		// Ajout Marker à position trouver
+		L.circleMarker([Point.Lat, Point.Lon], {
+			color: 'white',
+			opacity: 1,
+			weight: 3,
+			fillColor: "#1388da",
+			fill: true,
+			fillOpacity: 1,
+			radius: 8
+		}).addTo(mymap);
+
+	var myIcon = L.divIcon(
+		{
+			className: 'my-div-icon',
+			html: uiCountKM,
+			iconAnchor: [2, 5]
+		}
+	);
+	L.marker([Point.Lat - 0.0005, Point.Lon - 0.0005],
+		{
+			icon: myIcon
+		}).addTo(mymap);
+
+
+	color = "rgb(200,200,200)";
+
+	/****** AJOUT LIGNE DU GRAPHIQUE ELEVATION****/
+	var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg", 'line');
+
+	maLigne1.setAttribute('id', 'LineElevation' + Point.index);
+	maLigne1.setAttribute('x1', posX1 + 'px');
+	maLigne1.setAttribute('y1', posY1 + 'px');
+	maLigne1.setAttribute('x2', posX2 + 'px');
+	maLigne1.setAttribute('y2', Posy2 + 'px');
+	maLigne1.setAttribute('stroke', '#2680fb');
+	maLigne1.setAttribute('stroke-width', 3);
+	maLigne1.setAttribute('stroke-linecap', 'round');
+	GraphiqueSVG.appendChild(maLigne1)
+}
+
+
+}
+
+	// Ajout texte entre chaque point passage
+	function AddTextCoureurRestantPointDePassage( valueStart, valueEnd, GraphiqueSVG ,Text, Parcours)
+	{
+		if (Text > 0)
+		{
+			console.log("funAddTextCoureurRestantPointDePassage");
+			var StartPxl = TransformDistanceEnPxl(valueStart) + DecalageStartWidth;
+			var EndPxl = TransformDistanceEnPxl(valueEnd) + DecalageStartWidth;
+			console.log(StartPxl);
+			console.log(EndPxl);
+			
+			var HeightLine = Height + DecalageStartHeight;
+		
+			// 100 % des coureurs = Height-100;
+			// 
+			HeightPourCent =100 /( Parcours.info.ListLivePointDePassage[0].ListCoureursArrivee.length / Text)
+			console.log(HeightPourCent)
+
+			DistancenPxl = StartPxl + ((EndPxl -StartPxl) /2)
+
+			var RectangleText = document.createElementNS("http://www.w3.org/2000/svg",'svg');
+			RectangleText.setAttribute('x', (DistancenPxl-15)+ 'px');
+			RectangleText.setAttribute('y', ((HeightLine - HeightPourCent)-30 )+'px');
+			RectangleText.setAttribute('width',  '60px');
+			RectangleText.setAttribute('height', '60px');
+			RectangleText.setAttribute('fill','#3D6CA4');
+
+			const circle = document.createElementNS('http://www.w3.org/2000/svg', "rect");
+circle.setAttribute("x", "0");
+circle.setAttribute("y", "0");
+circle.setAttribute("width", "40");
+circle.setAttribute("height", "30");
+circle.setAttribute("fill", "steelblue");
+
+			var useSVG = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+			useSVG.setAttribute('href','Coureurs.png');
+			useSVG.setAttribute('fill','#3D6CA4');
+			useSVG.setAttribute('x','35');
+			useSVG.setAttribute('y','0');
+			useSVG.setAttribute('width','30');
+			useSVG.setAttribute('height','30');
+
+			var RectangleNbrCoureur = document.createElementNS("http://www.w3.org/2000/svg",'rect');
+			RectangleNbrCoureur.setAttribute('x', (StartPxl )+ 'px');
+			RectangleNbrCoureur.setAttribute('y', (HeightLine - HeightPourCent)+ 'px');
+			RectangleNbrCoureur.setAttribute('width', (EndPxl - StartPxl)+ 'px');
+			RectangleNbrCoureur.setAttribute('height',  (HeightPourCent) +'px');
+			RectangleNbrCoureur.setAttribute('fill','#3D6CA4');
+			RectangleNbrCoureur.setAttribute("style","opacity:0.3");
+			RectangleNbrCoureur.setAttribute('stroke-width',1);
+			RectangleNbrCoureur.setAttribute('stroke-linecap','round');
+			GraphiqueSVG.appendChild(RectangleNbrCoureur);
+
+	var newText = document.createElementNS("http://www.w3.org/2000/svg",'text');
+			newText.setAttributeNS(null,"x",  '5px');    
+			newText.setAttributeNS(null,"y", '20px');
+			newText.setAttributeNS(null,"font-size","14");
+	newText.setAttribute('fill','#FFFFFF');
+			var textNode = document.createTextNode(Text);
+			newText.appendChild(textNode);
+
+			RectangleText.appendChild(useSVG);
+			RectangleText.appendChild(circle);
+			RectangleText.appendChild(newText);
+			
+			GraphiqueSVG.appendChild(RectangleText);
+		
+		}
+	}

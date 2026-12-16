@@ -9,7 +9,7 @@ body
    margin: auto; /* Pour centrer notre page */
    margin-top: 0px; /* Pour �viter de coller avec le haut de la fen�tre du navigateur. Essayez d'enlever pour voir ! */
    margin-bottom: 20px;    /* Idem pour le bas du navigateur */
-   background:  white;
+   background:  #ECF2F8;
    font-size: 16px;
    font-family: Rubik,arial,"Times New Roman", Times, serif;
 }
@@ -167,13 +167,13 @@ a.Anchor {
  display: block;
  padding: 4px 8px;
  height: 1%;
- color: #00b4ff;
+ color: #A9C2DF;
  margin: 0;
- border-right: 1px solid #00b4ff;
+ border-right: 1px solid #A9C2DF;
  text-decoration: none;
 }
 
-.menu_vertical li a:hover { background-color: #FFFFFF; 
+.menu_vertical li a:hover { background-color: #A9C2DF; 
 color:black;}
 
 select {
@@ -204,7 +204,7 @@ background: #3D6CA4;
   border: 0px;
   border-style: solid;
   border-radius: 10px 10px 0px 0px;
-background:   #cacaca;
+background:   #CBDAEC;
   border-color: #3D6CA4;
   border-top-left-radius: 10px;
   border-top-right-radius: 10px;
@@ -218,7 +218,7 @@ color : #000;
 	font-size: 20px;
 	margin-top: 20px;
 	margin-bottom: 5px;
-background: #00b4ff;
+background: #A9C2DF;
 }
 .title2
 {
@@ -722,10 +722,10 @@ background-color: #EBEBEB;
   padding: 10px;
   /*background: rgba(36, 174,232, 0.25);  Une couleur de fond pour le corps */
  }
-
  p 
  {
   padding: 10px;
+  background: rgba(36, 174,232, 0.25);  /*Une couleur de fond pour le corps */
  }
  .imgCenter
  {

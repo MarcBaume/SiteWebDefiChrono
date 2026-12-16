@@ -91,7 +91,7 @@ function ChoiceRace(idRace)
 				</div>
 			</div>
 			<!-- Content -->
-			<div  style="display: flex;" >
+			<div  style="display: flex; background: white ;" >
 				<?php if (file_exists($chemin."/couvertureAccueil.jpg"))
 				{?>
 				<img style="width:200px;height:200px;margin:10px; border-radius : 10px" src="<?php echo  $chemin.'/couvertureAccueil.jpg'?>"></img>
@@ -224,7 +224,7 @@ function ChoiceRace(idRace)
 						</div>
 					</div>
 					<!-- Content -->
-					<div  style="display: flex;" >
+					<div  style="display: flex; background: white ;" >
 						<?php if (file_exists($chemin."/couvertureAccueil.jpg"))
 						{?>
 						<img style="width:200px;height:200px;margin:10px; border-radius : 10px" src='<?php echo  $chemin."/couvertureAccueil.jpg"?>'></img>

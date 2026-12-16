@@ -1,6 +1,10 @@
 <?php
 	require_once __DIR__ . "/../includes/Header.php";
 	?>
+		<script src="../js/maps.js" ></script>
+		<script>
+		console.log(typeof funReadGPXFileResult);
+		</script>
 	<div id="Top1"></div>
         <a href="#Top1" id="GoToTop" class="GoToTop" style ="visibility :hidden ;z-index:3000;" >
     <i class="fa fa-arrow-up" style= "font-size: 50px;margin:2px;"></i>
@@ -9,6 +13,7 @@
 <?php	
 		require_once __DIR__ . "/../includes/dataRaceSelected.php";
 		require_once __DIR__ . "/../includes/menuPages.php";
+
 		$Parcours = ""  ;
 		$Depart = "" ;
 	if (isset($_GET['Parcours']))
@@ -337,7 +342,10 @@ if ($indexParcoursSelected != null && $indexDepartSelected != null && $indexDepa
 }?>
 <div id="ViewAllEtapes">
 </div>
-</div>
+<script>
+	console.log("Graph");
+</script>
+
 <div id="ViewGraphique">
 </div>
 <!--<div   class="menu_vertical" style="margin-bottom:5px;" id="Allpointpassage">
@@ -356,7 +364,7 @@ padding-left:10px">
 		<input type="text" id="InputSearch" style="font-size:24px;padding:5px;"  onkeydown="if(event.key === 'Enter') { event.preventDefault(); return false; }" onkeyup="valider()" placeholder="Nom / prénom / dossard recherché..."\>
 	
 </div>
-<dib>
+<div>
 	<p id="Informations" style="display:none"></p>
 
 </div>
@@ -1231,7 +1239,7 @@ padding-left:10px">
 			ColimgEtapePara1.width = "80%";
 			ColimgEtapePara1.append(DivimgEtapePara);
 			RowsTableEtape1.append(ColimgEtapePara1);
-			ViewGraphique.append(RowsTableEtape1);
+			//ViewGraphique.append(RowsTableEtape1);
 
 			var LastPoint = true;
 			var DivAllPoint= document.getElementById('Allpointpassage');
@@ -1294,7 +1302,9 @@ padding-left:10px">
 
 			if (file_exists($chemin)) {
 			?>
-				mapSvg('Test', PathFolderDepart +"//Etape"+ NumEtape+ "//images/Etape.xml", DivimgEtapePara,Etape,Parcours);
+
+			funReadGPXFileResult('ViewGraphique', PathFolderDepart +"//Etape"+ NumEtape+ "//images/Etape.xml", Etape,Parcours);
+	
 				<?php
 			}?>
 		}
@@ -2724,569 +2734,9 @@ padding-left:10px">
  
 		}
 
-		function TableResume(IDSVG, ColimgEtapePara)
-		{
-			
-			TableTotal2 = document.createElement('Table');
-			TableTotal2.style.width ="100%";
-			tr1 = document.createElement('Tr');
-			
-			td1 = document.createElement('Td');
-			td1.style.width = "20%";
-			td1.innerHTML = "Total distance : ";
-			tr1.append(td1);
-			
-			td2 = document.createElement('Td');
-			td2.style.width = "15%";
-			td2.setAttribute("id", IDSVG+"TotalKM");
-			tr1.append(td2);
-			
-			td3 = document.createElement('Td');
-			td3.style.width = "20%";
-			td3.innerHTML = "Total D+ : ";
-			tr1.append(td3);
-			
-			td4 = document.createElement('Td');
-			td4.style.width = "15%";
-			td4.setAttribute("id", IDSVG+"ELevationTotal");
-			tr1.append(td4);
-			
-			td5 = document.createElement('Td');
-			td5.style.width = "20%";
-			td5.innerHTML = "Total D- : ";
-			tr1.append(td5);
-			
-			td6 = document.createElement('Td');
-			td6.style.width = "15%";
-			td6.setAttribute("id", IDSVG+"DiminutionTotal");
-			tr1.append(td6);
-			TableTotal2.append(tr1);
-			
-			tr2 = document.createElement('Tr');
-			
-			td11 = document.createElement('Td');
-			td11.style.width = "20%";
-			td11.innerHTML = "altitude Min : ";
-			tr2.append(td11);
-			
-			td12 = document.createElement('Td');
-			td12.style.width = "15%";
-			td12.setAttribute("id", IDSVG+"ElevationMin");
-			tr2.append(td12);
-			
-			td13 = document.createElement('Td');
-			td13.style.width = "20%";
-			td13.innerHTML = "altitude Max :";
-			tr2.append(td13);
-			
-			td14 = document.createElement('Td');
-			td14.style.width = "15%";
-			td14.setAttribute("id", IDSVG+"ElevationMax");
-			tr2.append(td14);
-			TableTotal2.append(tr2);
-			
-			//ColimgEtapePara.append(TableTotal2);
-			
-		}
-
-		function mapSvg(IDSVG, FileName, ColimgEtapePara,Etape,Parcours)
-		{
-            console.log("Functionmapsvg")
-			indexPassage = 1;
-			TableTotal = document.createElement('Table');
-			TableTotal.style.width ="80%";
-			TableTotal.setAttribute("id", IDSVG+"ImageMap");
-
-			let box = document.querySelector('div');
-			Width = box.offsetWidth - 200;
-
-			tr2 = document.createElement('Tr');
-			td2 = document.createElement('Td');
-			
-			divGraph = document.createElement('div');
-			divGraph.style.height ="300px";
-			divGraph.setAttribute("id", IDSVG+"conteneurSVG");
-			
-			td2.append(divGraph);
-			tr2.append(td2);
-			TableTotal.append(tr2);
-			
-			ColimgEtapePara.append(TableTotal);
-			TableResume(IDSVG, ColimgEtapePara);
-			AddSvg(IDSVG, FileName,Etape, Parcours);
-		}
-
-		// Ajout Graphique dénivellé verticale
-		function AddSvg(IDSVG, FileName,Etape, Parcours)
-		{
-			//Création  ZONE DE DESSIN 
-
-			var GraphiqueSVG = document.createElementNS("http://www.w3.org/2000/svg",'svg');
-
-			GraphiqueSVG.style.width = (Width + (DecalageStartWidth*2) ) +'px';
-			GraphiqueSVG.style.height = (Height + (DecalageStartHeight*2))+'px';
-			svgWidth =Width + (DecalageStartWidth*2) ;
-			svgHeight = Height + (DecalageStartHeight*2);
-			GraphiqueSVG.setAttribute("viewBox", "0 0 "+ svgWidth+" "+svgHeight); 
-			GraphiqueSVG.id = IDSVG+'image1';
-			
-			var conteneur = document.getElementById(IDSVG+"conteneurSVG");
-			console.log(IDSVG+"conteneurSVG");
-			conteneur.style.height = (Height + (DecalageStartHeight*2))+'px';
-			conteneur.appendChild(GraphiqueSVG);
 
 
-			//Lecture FCIHIER GPX 
-
-			var CountPassage = 0;
-			// Create a connection to the file.
-
-			var Connect = new XMLHttpRequest();
-			Connect.open("GET", FileName, false);
-			Connect.setRequestHeader("Content-Type", "text/xml");
-			Connect.send(null);
-		
-			// Place the response in an XML document.
-			var TheDocument = Connect.responseXML;
-
-			// Place the root node in an element.
-			var Customers = TheDocument.childNodes[0];
-
-			var LastPoint = null;
-			TotalKM = 0;
-			TotalDiminution = 0;
-			TotalELevation = 0;
-			StartElevation = 0;
-			ElevationMin = 10000;
-			ElevationMax = 0;
-			var ArrayPoint = [];
-			var NombreKMH = 9.2;
-			var HeureDepart = 5;
-			var JourDepart = 4;
-			var MoisDepart = 'Juillet';
-
-			// transforme le fichier GPX lu selon les balises xml
-
-			for (var i = 0; i < Customers.children.length; i++)
-			{
-				var Trk = Customers.children[i];
-				// Balise TRK 
-				if (Trk.tagName == "trk" )
-				{
-					for (var j = 0; j < Trk.children.length; j++)
-					{
-						var TrkSeg = Trk.children[j];
 	
-						for (var m = 0; m < TrkSeg.children.length; m++)
-						{
-							// ** Modifier comparer a read gpx du tour du jura
-					
-							var x = TrkSeg.children[m].getElementsByTagName("ele")[0];
-								if (x!= undefined)
-								{
-								var y = x.childNodes[0];
-								var elevation = y.nodeValue;
-							
-								//****** CALCUL ELEVATION MINIMUM ******/
-								if (parseFloat(elevation) < ElevationMin)
-								{
-									ElevationMin = elevation;							
-								}
-								// ****** CALCUL ELEVATION MAX *******/
-								
-								if (parseFloat(elevation) > ElevationMax)
-								{
-									ElevationMax = elevation;
-								}
-					
-								var lat =  TrkSeg.children[m].attributes.getNamedItem("lat").value ;
-								var lon =  TrkSeg.children[m].attributes.getNamedItem("lon").value ;
-
-								/*** CALCUL DISTANCE ENTRE DEUX POINT SANS DENIVELATION **/
-								var point = new Object();
-								if (LastPoint != null)
-								{
-									var KM =	distance(LastPoint.Lat , LastPoint.Lon,lat,lon);
-									point.elevation = elevation;
-									
-									TotalKM = TotalKM+ KM;
-									DiffElevation = 0;
-									DiffDiminution = 0;
-									if (parseFloat(point.elevation) > parseFloat(LastPoint.elevation))
-									{
-										DiffElevation = parseFloat(point.elevation) - parseFloat(LastPoint.elevation);
-									}
-									else
-									{
-										DiffDiminution = (parseFloat(LastPoint.elevation) - parseFloat(point.elevation))*-1;
-									}
-									point.TotalDiminution = parseFloat(LastPoint.TotalDiminution) + parseFloat(DiffDiminution);
-									point.TotalELevation = parseFloat(LastPoint.TotalELevation) + parseFloat(DiffElevation);
-									TotalELevation = point.TotalELevation;
-									TotalDiminution =  point.TotalDiminution;
-									point.Lat = lat;
-									point.Lon = lon;
-									point.KM = TotalKM;
-
-								}
-								else // ****** KM 0 ********
-								{
-									point.elevation = elevation;
-									point.TotalELevation = 0;
-									point.TotalDiminution = 0;
-									point.Lat = lat;
-									point.Lon = lon;
-									point.KM = 0;
-									StartElevation = elevation;
-									
-								}
-								// AJout du ponit au tableau
-								point.index = ArrayPoint.length;
-								ArrayPoint.push(point);
-								
-								///* Mise en mémoire de la position pour le prochaine calcul **)
-								LastPoint = point;
-							}
-						}
-					}
-
-					FeneterElevation = (ElevationMax - ElevationMin);
-				}
-			}
-			LastPoint = null;
-			//____________________________________________________________________________________________
-			//																															*
-			//	CREATION AFFICHAGE SELON LE TABLEAU DE POINT LU DANS LE FICHIER GPX 
-			//
-		
-			// 			Lecture de chaque point sur le fichier et transformation 
-			//			en valeur en Pourcent pour affichage
-			//			au meme format de chaque fichier GPX
-			
-			for (var i = 0; i < ArrayPoint.length; i++)
-			{
-				var Point = ArrayPoint[i];
-				if ( LastPoint != null )
-				{
-					// Premier point
-					if (i ==1)
-					{
-						AddPoint ( LastPoint, Point, GraphiqueSVG, true,false );
-					}
-					// Point finish
-					else if (i == ArrayPoint.length-1 )
-					{
-						AddPoint ( LastPoint, Point, GraphiqueSVG, false,true );
-					}
-					else 
-					{
-						AddPoint ( LastPoint, Point, GraphiqueSVG, false,false );
-					}
-				}
-				LastPoint = Point;
-			}	
-
-			// AJOUT LIGNE Vertical Coordonnée Y DENIVELATION 
-
-			intElevation = parseInt(ElevationMin / 100)
-			// Ligne tous les 100 mètres
-			ValueElevationArrondi = intElevation * 100;
-
-			while (ValueElevationArrondi < ElevationMax )
-			{
-				AddLigneElevation(ValueElevationArrondi, GraphiqueSVG );	
-				
-				ValueElevationArrondi = ValueElevationArrondi +100;
-			}
-
-			// AJOUT LIGNE Horizontal Coordonnée X KM 
-
-			if (TotalKM >50)
-			{
-				//Ajout Thick ligne tous les 10 km 
-				NbrPart = parseInt(TotalKM/10);
-				partKM = TotalKM / (TotalKM/10);
-			}
-			else if (TotalKM >25)
-			{
-				// Ajout Thick ligne tous les 5 km
-				NbrPart = parseInt(TotalKM/5);
-				partKM = TotalKM / (TotalKM/5);
-			}
-			else 
-			{
-				// Ajout Thick ligne tous les km 
-				NbrPart = parseInt(TotalKM/1);
-				partKM = TotalKM / (TotalKM/1);
-			}
-
-			// Ajout des ligne vertical du km
-			for (var i = 0; i < NbrPart +1; i++)
-			{
-				AddLigneVertical(partKM * i,  GraphiqueSVG );	
-			}
-
-			console.log(Etape)
-			// Ajout des ligne vertical des point passage
-			for (var i = 0; i < Etape.ListPointPassage.ListItem.length ; i++)
-			{
-				AddLigneVerticalPointDePassage(Etape.ListPointPassage.ListItem[i].Distance._Value,  GraphiqueSVG ,Etape.ListPointPassage.ListItem[i].Nom._Value ) ;	
-			}
-
-			// Ajout nombre de coureur restant a passer dans le point de passage sur le graphique
-			// Reprise du dernier point de passage moins le point de passage avant dernier
-			if (Parcours != undefined &&   Parcours.info != undefined && Parcours.info.ListLivePointDePassage != undefined )
-			{
-				console.log("Parcours info list point de passage");
-				console.log(Parcours.info.ListLivePointDePassage);
-				for (var i = 0; i < Parcours.info.ListLivePointDePassage.length ; i++)
-				{
-					// afin de mettre le texte au mileux du texte on va calculer le mileux selon la catégorie
-					var DistanceEndPoint = parseFloat(Parcours.info.ListLivePointDePassage[i].Distance ) ;
-					if (i == 0)
-					{
-						DistanceStartPoint = 0.0;
-					}
-					else
-					{
-						DistanceStartPoint = parseFloat(Parcours.info.ListLivePointDePassage[i-1].Distance);
-					}
-					console.log("DistanceEndPoint :" + DistanceEndPoint);
-					console.log("DistanceStartPoint :" + DistanceStartPoint);
-					console.log(Parcours.info.ListLivePointDePassage);
-					AddTextCoureurRestantPointDePassage( DistanceStartPoint, DistanceEndPoint,  GraphiqueSVG , Parcours.info.ListLivePointDePassage[i].ListCoureursRestant.length,Parcours);	
-				}
-			}
-		}
-
-		var TextSelected; 
-		var LastPassage = new Object();
-		// Numéro du passage trouver pour ce point
-		var IDPassageFind = 0;
-		var uiCountKM = 0;
-		var posXMax = -100000000000000;
-		var posXMin = 100000000000000;
-		var posYMax = -100000000000000;
-		var posYMin = 100000000000000;
-		var DecalageStartWidth = 0;
-		var Height = 0;
-		var DecalageStartHeight = 0;
-	/***** FUNCTION AJOUT DE POINT SUR LES DESSINS ****/
-	function AddPoint(LastPoint, Point  , GraphiqueSVG, xStart, xFinish)
-	{
-		// Position de la ligne déniveller 
-		posX1 = TransformDistanceEnPxl(LastPoint.KM) + DecalageStartWidth;
-		posY1 =	TransformElevationEnPxl(LastPoint.elevation) + DecalageStartHeight;
-		posX2 =	TransformDistanceEnPxl(Point.KM) + DecalageStartWidth;
-		Posy2 =	TransformElevationEnPxl(Point.elevation) + DecalageStartHeight;
-		
-
-		/****** AJOUT LIGNE DU GRAPHIQUE ELEVATION****/
-		var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg",'line');
-
-		// POsition Maximal et minimum
-		if (posX1 > posXMax)
-		{
-			posXMax = posX1;
-		}
-		if (posX1 < posXMin)
-		{
-			posXMin = posX1;
-		}
-
-		if (posY1 > posYMax)
-		{
-			posYMax = posY1;
-		}
-		if (posY1 < posYMin)
-		{
-			posYMin = posY1;
-		}
-
-		maLigne1.setAttribute('id', 'LineElevation'+ Point.index );
-		maLigne1.setAttribute('x1', posX1+ 'px');
-		maLigne1.setAttribute('y1', posY1 + 'px');
-		maLigne1.setAttribute('x2', posX2 +'px');
-		maLigne1.setAttribute('y2', Posy2 +'px');
-		maLigne1.setAttribute('stroke','#2680fb');
-		maLigne1.setAttribute('stroke-width',3);
-		maLigne1.setAttribute('stroke-linecap','round');
-		
-		GraphiqueSVG.appendChild(maLigne1);
-
-		/* Evénement ligne elevation */
-		document.getElementById('LineElevation'+ Point.index).addEventListener('click', function(e) 
-		{
-			e.currentTarget.setAttribute('stroke', '#ff00cc');
-			e.currentTarget.setAttribute('stroke-width', 10);
-			document.getElementById("Lat").value = LastPoint.Lat ;
-			document.getElementById("Len").value = LastPoint.Lon;
-			document.getElementById("ele").value = LastPoint.elevation;
-			document.getElementById("dist").value = LastPoint.KM;
-		});
-		
-		
-	}
-
-	/** FUNCTION DESSINER LA LIGNE DE DISTANCE *************/
-	function AddLigneVertical( value, GraphiqueSVG )
-	{
-			
-		var DistancenPxl = TransformDistanceEnPxl(value) + DecalageStartWidth;
-		/*** AFFICHAGE TEXT AU DöBUT DE LA LIGNE *****/
-		var HeightLine = Height + DecalageStartHeight;
-		var newText = document.createElementNS("http://www.w3.org/2000/svg",'text');
-		newText.setAttributeNS(null,"x", (DistancenPxl -10) +'px');     
-		newText.setAttributeNS(null,"y", (HeightLine+20) +'px'); 
-		newText.setAttributeNS(null,"font-size","12");
-		
-		var textNode = document.createTextNode(Math.round(value));
-		newText.appendChild(textNode);
-		GraphiqueSVG.appendChild(newText);
-
-
-		var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg",'line');
-		maLigne1.setAttribute('x1', DistancenPxl + 'px');
-		maLigne1.setAttribute('y1', (HeightLine -10) + 'px');
-		maLigne1.setAttribute('x2', DistancenPxl + 'px');
-		maLigne1.setAttribute('y2',  (HeightLine+10) +'px');
-		maLigne1.setAttribute('stroke','#000000');
-		maLigne1.setAttribute("style","opacity:0.2");
-		maLigne1.setAttribute('stroke-width',1);
-		maLigne1.setAttribute('stroke-linecap','round');
-		GraphiqueSVG.appendChild(maLigne1);
-	}
-
-	/** FUNCTION DESSINER LA LIGNE DE DISTANCE *************/
-	function AddLigneVerticalPointDePassage( value, GraphiqueSVG ,Text)
-	{
-		var DistancenPxl = TransformDistanceEnPxl(value) + DecalageStartWidth;
-
-			/*** AFFICHAGE TEXT AU DöBUT DE LA LIGNE *****/
-		var HeightLine = Height + DecalageStartHeight;
-		var newText = document.createElementNS("http://www.w3.org/2000/svg",'text');
-		newText.setAttributeNS(null,"x", (DistancenPxl-20 ) +'px');     
-		newText.setAttributeNS(null,"y", (Height-100) +'px'); 
-		newText.setAttributeNS(null,"font-size","12");
-		
-		var textNode = document.createTextNode(Text);
-		newText.appendChild(textNode);
-		GraphiqueSVG.appendChild(newText);
-	
-		var HeightLine = Height + DecalageStartHeight;
-		var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg",'line');
-		maLigne1.setAttribute('x1', DistancenPxl + 'px');
-		maLigne1.setAttribute('y1', (HeightLine) + 'px');
-		maLigne1.setAttribute('x2', DistancenPxl + 'px');
-		maLigne1.setAttribute('y2',  (Height -90) +'px');
-		maLigne1.setAttribute('stroke','#000000');
-		maLigne1.setAttribute("style","opacity:1");
-		maLigne1.setAttribute('stroke-width',1);
-		maLigne1.setAttribute('stroke-linecap','round');
-		GraphiqueSVG.appendChild(maLigne1);
-
-	}
-
-	// Ajout texte entre chaque point passage
-	function AddTextCoureurRestantPointDePassage( valueStart, valueEnd, GraphiqueSVG ,Text, Parcours)
-	{
-		if (Text > 0)
-		{
-			console.log("funAddTextCoureurRestantPointDePassage");
-			var StartPxl = TransformDistanceEnPxl(valueStart) + DecalageStartWidth;
-			console.log("test"+valueEnd +"|"+DecalageStartWidth +"|" );
-			var EndPxl = TransformDistanceEnPxl(valueEnd) + DecalageStartWidth;
-			console.log(StartPxl);
-			console.log(EndPxl);
-			
-			var HeightLine = Height + DecalageStartHeight;
-		
-			// 100 % des coureurs = Height-100;
-			// 
-			HeightPourCent =100 /( Parcours.info.ListLivePointDePassage[0].ListCoureursArrivee.length / Text)
-			console.log(HeightPourCent)
-
-			DistancenPxl = StartPxl + ((EndPxl -StartPxl) /2);
-			console.log(DistancenPxl +"|"+StartPxl +"|" + EndPxl);
-			var RectangleText = document.createElementNS("http://www.w3.org/2000/svg",'svg');
-			RectangleText.setAttribute('x', (DistancenPxl-15)+ 'px');
-			RectangleText.setAttribute('y', ((HeightLine - HeightPourCent)-30 )+'px');
-			RectangleText.setAttribute('width',  '60px');
-			RectangleText.setAttribute('height', '60px');
-			RectangleText.setAttribute('fill','#3D6CA4');
-
-			const circle = document.createElementNS('http://www.w3.org/2000/svg', "rect");
-circle.setAttribute("x", "0");
-circle.setAttribute("y", "0");
-circle.setAttribute("width", "40");
-circle.setAttribute("height", "30");
-circle.setAttribute("fill", "steelblue");
-
-			var useSVG = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-			useSVG.setAttribute('href','Coureurs.png');
-			useSVG.setAttribute('fill','#3D6CA4');
-			useSVG.setAttribute('x','35');
-			useSVG.setAttribute('y','0');
-			useSVG.setAttribute('width','30');
-			useSVG.setAttribute('height','30');
-
-			var RectangleNbrCoureur = document.createElementNS("http://www.w3.org/2000/svg",'rect');
-			RectangleNbrCoureur.setAttribute('x', (StartPxl )+ 'px');
-			RectangleNbrCoureur.setAttribute('y', (HeightLine - HeightPourCent)+ 'px');
-			RectangleNbrCoureur.setAttribute('width', (EndPxl - StartPxl)+ 'px');
-			RectangleNbrCoureur.setAttribute('height',  (HeightPourCent) +'px');
-			RectangleNbrCoureur.setAttribute('fill','#3D6CA4');
-			RectangleNbrCoureur.setAttribute("style","opacity:0.3");
-			RectangleNbrCoureur.setAttribute('stroke-width',1);
-			RectangleNbrCoureur.setAttribute('stroke-linecap','round');
-			GraphiqueSVG.appendChild(RectangleNbrCoureur);
-
-	var newText = document.createElementNS("http://www.w3.org/2000/svg",'text');
-			newText.setAttributeNS(null,"x",  '5px');    
-			newText.setAttributeNS(null,"y", '20px');
-			newText.setAttributeNS(null,"font-size","14");
-	newText.setAttribute('fill','#FFFFFF');
-			var textNode = document.createTextNode(Text);
-			newText.appendChild(textNode);
-
-			RectangleText.appendChild(useSVG);
-			RectangleText.appendChild(circle);
-			RectangleText.appendChild(newText);
-			
-			GraphiqueSVG.appendChild(RectangleText);
-		
-		}
-	}
-
-	/** FUNCTION DESSINER LA LIGNE   ELEVATION D+ *************/
-	function AddLigneElevation( value, GraphiqueSVG )
-	{
-		var ELevationPxl = TransformElevationEnPxl(value) + DecalageStartHeight;
-			/*** AFFICHAGE TEXT AU DöBUT DE LA LIGNE *****/
-		var newText = document.createElementNS("http://www.w3.org/2000/svg",'text');
-		newText.setAttributeNS(null,"x",'10px');     
-		newText.setAttributeNS(null,"y",(ELevationPxl) +'px'); 
-		newText.setAttributeNS(null,"font-size","12");
-		
-		var textNode = document.createTextNode(Math.round(value));
-		newText.appendChild(textNode);
-		GraphiqueSVG.appendChild(newText);
-		
-		var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg",'line');
-		maLigne1.setAttribute('x1',  (DecalageStartWidth - 50) +'px');
-		maLigne1.setAttribute('y1', ELevationPxl+ 'px');
-		maLigne1.setAttribute('x2', (Width + DecalageStartWidth)+'px');
-		maLigne1.setAttribute('y2',  ELevationPxl +'px');
-
-		maLigne1.setAttribute('stroke','#000000');
-		maLigne1.setAttribute("style","opacity:0.2");
-		maLigne1.setAttribute('stroke-width',1);
-
-		maLigne1.setAttribute('stroke-linecap','round');
-		GraphiqueSVG.appendChild(maLigne1);
-	}
-
-
 	function valider()
 	{
 		var table = document.getElementsByClassName("TableauResulat");
@@ -3349,21 +2799,6 @@ circle.setAttribute("fill", "steelblue");
 		}
 	}
 
-	
-function AddMember()
-{
-	$('formChoiceMember').request({
-			onComplete: function(transport){
-				 val =transport.responseText.evalJSON();
-
-				console.log(val);
-				if (val == "1")
-				{
-					location.reload();
-				}
-				}
-			});
-}
 
 </script>
 <?php

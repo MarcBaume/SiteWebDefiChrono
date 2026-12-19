@@ -906,3 +906,23 @@ padding : 3px;
     text-decoration : none;
     padding : 4px;
 }
+
+/* Tableaux sur smartphone */
+@media screen and (max-width: 600px) {
+    table {
+        font-size: 12px;
+    }
+
+    table td {
+        padding: 5px 3px;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Tablettes */
+@media screen and (min-width: 601px) 
+and (max-width: 1024px) {
+    [id$="conteneurSVG"] {
+        width: 100%;
+    }
+}

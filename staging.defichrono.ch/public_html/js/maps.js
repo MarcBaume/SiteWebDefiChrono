@@ -50,7 +50,7 @@ var uiCountKM = 0;
 const data = [];
 var FeneterElevation =0
 // Après que le dom est crée on place l'élement carte  
-function funReadGPXFileResult(IDSVG, FileName,ColimgEtapePara, Etape,Parcours) {
+function funReadGPXFileResult(IDSVG, FileName, Etape,Parcours) {
 
 	// Create a connection to the file.
 	var Connect = new XMLHttpRequest();
@@ -115,10 +115,10 @@ function funAddSvg(IDSVG) {
 	console.log("funAddSvg:"+ IDSVG);
     // Création du conteneur principal
     const divGraph = document.createElement("div");
-    divGraph.id = IDSVG + "conteneurSVG";
-    divGraph.style.width = "100%";
-    divGraph.style.height = "300px";
-    divGraph.style.background = "lightblue";
+divGraph.style.width = "100%";
+divGraph.style.height = "auto";
+divGraph.style.background = "white";
+divGraph.style.overflow = "hidden";
 
     // Dimensions du SVG
     const svgWidth = Width + (DecalageStartWidth * 2);
@@ -130,13 +130,21 @@ function funAddSvg(IDSVG) {
         "svg"
     );
 
-    GraphiqueSVG.setAttribute("width", svgWidth);
-    GraphiqueSVG.setAttribute("height", svgHeight);
-    GraphiqueSVG.setAttribute(
-        "viewBox",
-        `0 0 ${svgWidth} ${svgHeight}`
-    );
+GraphiqueSVG.setAttribute("width", "100%");
+GraphiqueSVG.setAttribute("height", svgHeight);
+GraphiqueSVG.setAttribute(
+    "viewBox",
+    `0 0 ${svgWidth} ${svgHeight}`
+);
 
+GraphiqueSVG.setAttribute(
+    "preserveAspectRatio",
+    "xMidYMid meet"
+);
+
+GraphiqueSVG.style.display = "block";
+GraphiqueSVG.style.width = "100%";
+GraphiqueSVG.style.height = "auto";
     GraphiqueSVG.setAttribute("id", IDSVG + "image1");
 
     // Ajout du SVG dans le conteneur
@@ -464,7 +472,7 @@ console.log("DrawElevationGraph"+ svgId);
     const line = d3.line()
         .x(d => xScale(d.KM))
         .y(d => yScale(+d.elevation))
-        .curve(d3.curveMonotoneX);
+    .curve(d3.curveCatmullRom.alpha(0.5));
 
     // Tracé du profil
     svg.append("path")
@@ -487,7 +495,7 @@ console.log("DrawElevationGraph"+ svgId);
         .call(d3.axisLeft(yScale));
 }
 
-	function mapSvgOnlyGraph(IDSVG,Etape,Parcours, GPXData, GraphiqueSVG)
+	function mapSvgOnlyGraph(IDSVG,Etape,Parcours, GPXData)
 	{
 		console.log("Functionmapsvg");
 					console.log(GPXData);
@@ -566,13 +574,14 @@ console.log("DrawElevationGraph"+ svgId);
 			{
 				AddLigneVertical(partKM * i+1,  GraphiqueSVG );	
 			}
-
-			console.log(Etape)
+			console.log("Etape: ");
+			console.log(Etape);
 			// Ajout des ligne vertical des point passage
-			for (var i = 0; i < Etape.info.ListLivePointDePassage.length ; i++)
+			for (var i = 0; i < Etape.ListPointPassage.ListItem.length ; i++)
 			{
-				AddLigneVerticalPointDePassage(Etape.info.ListLivePointDePassage[i].Distance,  GraphiqueSVG ,Etape.info.ListLivePointDePassage[i].Name ) ;	
+				AddLigneVerticalPointDePassage(Etape.ListPointPassage.ListItem[i].Distance,  GraphiqueSVG ,Etape.ListPointPassage.ListItem[i].Name ) ;	
 			}
+			console.log("Parcours: ");
 			console.log(Parcours)
 			// Ajout nombre de coureur restant a passer dans le point de passage sur le graphique
 			// Reprise du dernier point de passage moins le point de passage avant dernier
@@ -595,7 +604,7 @@ console.log("DrawElevationGraph"+ svgId);
 					console.log("DistanceEndPoint :" + DistanceEndPoint);
 					console.log("DistanceStartPoint :" + DistanceStartPoint);
 					console.log(Parcours.info.ListLivePointDePassage);
-					AddTextCoureurRestantPointDePassage( DistanceStartPoint, DistanceEndPoint,  GraphiqueSVG , Parcours.info.ListLivePointDePassage[i].ListCoureursRestant.length,Parcours);	
+					AddTextCoureurRestantPointDePassage( DistanceStartPoint, DistanceEndPoint,  GraphiqueSVG , Parcours.info.ListLivePointDePassage[i].Name,Parcours.info.ListLivePointDePassage[i].ListCoureursRestant.length,Parcours);	
 				}
 			}
 		}
@@ -1045,9 +1054,9 @@ function AddPoint(LastPoint, Point, mymap, GraphiqueSVG, xStart, xFinish)
 }
 
 	// Ajout texte entre chaque point passage
-	function AddTextCoureurRestantPointDePassage( valueStart, valueEnd, GraphiqueSVG ,Text, Parcours)
+	function AddTextCoureurRestantPointDePassage( valueStart, valueEnd, GraphiqueSVG ,name,CoureurRestant, Parcours)
 	{
-		if (Text > 0)
+		if (CoureurRestant > 0)
 		{
 			console.log("funAddTextCoureurRestantPointDePassage");
 			var StartPxl = TransformDistanceEnPxl(valueStart) + DecalageStartWidth;
@@ -1059,7 +1068,7 @@ function AddPoint(LastPoint, Point, mymap, GraphiqueSVG, xStart, xFinish)
 		
 			// 100 % des coureurs = Height-100;
 			// 
-			HeightPourCent =100 /( Parcours.info.ListLivePointDePassage[0].ListCoureursArrivee.length / Text)
+			HeightPourCent =100 /( Parcours.info.ListLivePointDePassage[0].ListCoureursArrivee.length / CoureurRestant)
 			console.log(HeightPourCent)
 
 			DistancenPxl = StartPxl + ((EndPxl -StartPxl) /2)
@@ -1077,9 +1086,23 @@ circle.setAttribute("y", "0");
 circle.setAttribute("width", "40");
 circle.setAttribute("height", "30");
 circle.setAttribute("fill", "steelblue");
-
+			console.log("name :"+name);
 			var useSVG = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-			useSVG.setAttribute('href','Coureurs.png');
+			if (name == "Roller")
+			{
+				console.log("RollerImg");
+				useSVG.setAttribute('href','../images/Defi_Roller.svg');
+			}
+			if (name == "Course à pied")
+			{
+				console.log("CapImg");
+				useSVG.setAttribute('href','../images/Defi_Coureur.svg');
+			}
+			if (name == "Natation")
+			{
+					console.log("NatationImg");
+				useSVG.setAttribute('href','../images/Defi_Nageur.svg');
+			}
 			useSVG.setAttribute('fill','#3D6CA4');
 			useSVG.setAttribute('x','35');
 			useSVG.setAttribute('y','0');
@@ -1102,7 +1125,7 @@ circle.setAttribute("fill", "steelblue");
 			newText.setAttributeNS(null,"y", '20px');
 			newText.setAttributeNS(null,"font-size","14");
 	newText.setAttribute('fill','#FFFFFF');
-			var textNode = document.createTextNode(Text);
+			var textNode = document.createTextNode(CoureurRestant);
 			newText.appendChild(textNode);
 
 			RectangleText.appendChild(useSVG);

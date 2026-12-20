@@ -1,8 +1,7 @@
 <?php
-    require_once __DIR__ . "/../../../includes/member-guard.php";	
-	require_once __DIR__ . "/../../../includes/registerManager-header.php";	
-    require_once __DIR__ . "/../../../includes/MysqlConnect.php";	
-	require_once __DIR__ . "/../../../includes/dataRaceSelected.php";
+	require_once __DIR__ . "/../../includes/registerManager-header.php";	
+    require_once __DIR__ . "/../../includes/MysqlConnect.php";	
+	require_once __DIR__ . "/../../includes/dataRaceSelected.php";
 ?>
 <script>
 

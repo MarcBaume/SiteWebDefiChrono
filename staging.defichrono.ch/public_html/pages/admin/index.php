@@ -86,7 +86,7 @@ function checkForm(action, idRace)
 			<td>
 				
 				<button type ="button" style="float:right;margin-right :10px;" 
-				onClick="checkForm('inscriptions/formulaireInscriptionSurPlace.php','<?php echo $val["ID"] ?>')" 
+				onClick="checkForm('../registerOnSite/formulaireInscriptionSurPlace.php','<?php echo $val["ID"] ?>')" 
 				title="inscription" data-toggle="tooltip" data-placement="top">
 					<span class="dot">
 							<i class="fa fa-wpforms"  style= "font-size: 24px;margin:8px;margin-left:10px;color: #4095f5;"></i>

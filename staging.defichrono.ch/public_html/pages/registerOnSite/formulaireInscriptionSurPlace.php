@@ -1,9 +1,7 @@
 <?php
-    require_once __DIR__ . "/../../../includes/member-guard.php";	
-	require_once __DIR__ . "/../../../includes/registerManager-header.php";	
-    require_once __DIR__ . "/../../../includes/MysqlConnect.php";	
-	require_once __DIR__ . "/../../../includes/dataRaceSelected.php";
-
+	require_once __DIR__ . "/../../includes/registerManager-header.php";	
+    require_once __DIR__ . "/../../includes/MysqlConnect.php";	
+	require_once __DIR__ . "/../../includes/dataRaceSelected.php";
 ?>
 </script>
 
@@ -42,7 +40,11 @@
 				<td></td><td></td>
 			</tr>
 			<tr style="background:#C0C0C0;">
-				<td style="padding: 10px;padding-left: 20px;">Année de Naissance:</td><td id="td_date"  style="padding:5px; Background:lightblue;">	<input  style="width: 70px;" onchange ="liste_depart(this.form,true);" type="text"  name="date" id="date"  /><i>Exemple : 1988</i></td>
+				<td style="padding: 10px;padding-left: 20px;">Année de Naissance:</td><td id="td_date"  style="padding:5px; Background:lightblue;">	
+				<input type="text" name="date" id="date" placeholder="ex. 1988"
+       inputmode="numeric" maxlength="4" style="width:100px;"
+       onchange="liste_depart(this.form,true);">
+				</td>
 			</tr>
 			<tr style="height: 10px;"> 
 				<td></td><td></td>
@@ -53,8 +55,8 @@
                 </td>
             </tr>
 			<tr style="background:#C0C0C0;">
-				<td>
-					<label style="vertical-alignement: center" id="lblSexe" >Sexe * :</label>
+				<td style="padding: 10px;padding-left: 20px;">
+					Genre * :
 					
 					<input type="hidden" name="sexe" id="sexe"  onchange ="liste_depart(this.form,false);"  />
 				</td>
@@ -73,22 +75,24 @@
 			</tr>
 
 			<tr style="background:#C0C0C0;">
-				<td style="padding: 10px;padding-left: 20px;">Adresse  :</td><td id="td_adresse" style="padding:5px; Background:lightblue;">	 <input type="text" name="adresse" id="adresse"  /></td>
-			</tr>
-			<tr style="height: 10px;"> 
-				<td></td><td></td>
-			</tr>
-
-			<tr style="background:#C0C0C0;">
-				<td style="padding: 10px;padding-left: 20px;">NPA , Localité  & pays:</td><td  id="td_zip"  style="padding:5px; Background:lightblue;">
-				 <input style="width: 70px;" type="text" name="zip" id="zip" /> <input type="text" name="ville" id="ville"/><input type="text" name="pays" id="pays"/>	</td>
-			</tr>
+			<td style="padding:10px; padding-left:20px;">Adresse :</td>
+			<td id="td_adresse" style="padding:5px; background:lightblue;">
+				<input type="hidden" name="adresse" id="adresse" value="">
+				<div class="ligne-npa">
+				<input type="text" name="zip"   id="zip"   placeholder="NPA" inputmode="numeric">
+				<input type="text" name="ville" id="ville" placeholder="Localité">
+				<input type="text" name="pays"  id="pays"  placeholder="Pays">
+				</div>
+			</td>
+</tr>
 			<tr style="height: 10px;"> 
 				<td></td><td></td>
 			</tr>
 			<tr>
 					<!-- Emplacement des localité  trouvé  avec le npa-->
-				<Td colspan="2" id="TableLocaliteFind"> </td>
+				 <td colspan="2">
+    <div class="btn-group" id="TableLocaliteFind"></div>
+  </td>
 			</tr>
 
 
@@ -113,12 +117,14 @@
 			<tr style="height: 10px;"> 
 				<td></td><td></td>
 			</tr>
-			<tr style="background:#C0C0C0;">
+			<tr>
 				<!-- Emplacement des départs trouvé -->
-                <Td colspan="2" >
-					<table  id="TableDepartForRunner" >
-					</table>
-                </td>
+                <td colspan="3"> 
+					<div  class="btn-group" id="TableDepartForRunner" >
+					</div>
+
+				</td>
+               
             </tr>
 		</table>
 		<tr >
@@ -288,7 +294,7 @@
 	<table style="width:80%">
 		<tr>
 			<td>
-				<input type="button" style="visibility:hidden;height:40px;font-size:160%;"  id="ButtonSendFormulaire"   class="ButtonResultat"  value="Ajouter cette inscription à mon pannier" onclick="check()" style= " width: 100px; height: 50px";>  </br>
+				<input type="button" style="visibility:hidden;height:40px;font-size:160%;"  id="ButtonSendFormulaire"   class="ButtonResultat"  value="Valider mon inscription" onclick="check()" style= " width: 100px; height: 50px";>  </br>
 			</td>
 		</tr>
 	</table>
@@ -305,8 +311,8 @@
 	<div id="HaveAChoiceTarif"style="display:none">
 
 </div>
-	<p id="lblInformation" style="visibility:hidden; display:none;padding:5px; border-style: solid; border-color: black; font-size:160%;background:#fa8a8a "></p>	
-	 <div style="display :none;" ><label for="nom">Prix:</label> <input type="text" name="PrixDepart" id="PrixDepart" tabindex="510"  readonly  />CHF
+<p id="lblInformation" style="display:none;"></p>
+ <div style="display :none;" ><label for="nom">Prix:</label> <input type="text" name="PrixDepart" id="PrixDepart" tabindex="510"  readonly  />CHF
 	</div>
 
 </div>
@@ -386,40 +392,35 @@ function SearchLocalite(e){
 			}
 			 else
 			{
-		        for (var j = 0; j < val.length && j < 5;j++) 
-				{
-					
-					var Localite = new Object();
-					Localite = val[j];
+					for (var j = 0; j < val.length && j < 5; j++) {
+				var Localite = val[j];
 
-					if (j == 0)
+				// La première localité est proposée par défaut
+				if (j == 0) {
+					document.getElementById("ville").value = Localite.Localite;
+				}
+
+				var bouton = document.createElement("button");
+				bouton.type = "button";                          // sinon le formulaire est envoyé
+				bouton.classList.add("ButtonResultat");
+				if (j == 0) bouton.classList.add("ButtonResultatSelected"); // la 1re est déjà sélectionnée
+				bouton.dataset.localite = Localite.Localite;     // le nom est stocké directement sur le bouton
+				bouton.innerHTML = "<b>" + Localite.Localite + "</b>";
+
+				bouton.addEventListener("click", function () {
+					document.querySelectorAll("#TableLocaliteFind .ButtonResultat")
+							.forEach(function (b) { b.classList.remove("ButtonResultatSelected"); });
+					this.classList.add("ButtonResultatSelected");
+					document.getElementById("ville").value = this.dataset.localite;
+					if ( document.getElementById("zip").value.length == 4)
 					{
-						ville = document.getElementById("ville");
-						ville.value = Localite.Localite;
+						document.getElementById("pays").value = "Suisse";
 					}
-					
 
-					RowsLocalite = document.createElement('tr');
-					RowsLocalite.style.background ="#00b4ff";
-					RowsLocalite.dataset.value = j ;
-				
-					RowsLocalite.addEventListener("click", function() { SelectLocalite(this.dataset.value); } );
-				
-					colLoc1 = document.createElement('td');
-					colLoc1.style.color = "white";
-					colLoc1.style.fontSize = "24px";
-					colLoc1.innerHTML = "";
-					RowsLocalite.append(colLoc1);
+				});
 
-					colLoc = document.createElement('td');
-					colLoc.style.color = "white";
-					colLoc.style.fontSize = "24px";
-					colLoc.innerHTML = Localite.Localite;
-					RowsLocalite.append(colLoc);
-				
-					TableLoc.append(RowsLocalite);
-
-				};
+				TableLoc.append(bouton);
+				}
 			}
 			
 		}
@@ -429,11 +430,12 @@ function SearchLocalite(e){
 function SearchDatabase(e) {
 
 	console.log("function Search database");
-	ColCoureurFind = document.getElementById("TableForRunnerFind");
-	table1 = document.createElement('Table');
+	var zone = document.getElementById("TableForRunnerFind");
+	zone.innerHTML = "";
 
-	ColCoureurFind.innerHTML = ""
-	ColCoureurFind.append(table1);
+	var groupe = document.createElement("div");
+	groupe.classList.add("btn-group");          // ou un div simple si vous n'avez pas .btn-group
+	zone.append(groupe);
 	
 	FormValue = document.getElementById("FormulaireCoureur");
 	FormValue.action="/../../../actions/action-search-racer.php"
@@ -445,59 +447,29 @@ function SearchDatabase(e) {
 				 console.log(val);
 		        for (var j = 0; j < val.length && j < 5;j++) 
 				{
-				
-					var Coureur = new Object();
-					 Coureur = val[j];
+					var Coureur = val[j];
+					var bouton = document.createElement("button");
+					bouton.type = "button";                       // important : sinon il soumet le formulaire
+					bouton.classList.add("ButtonResultat");
+					bouton.classList.add(Coureur.sexe == "D" ? "coureur-dame" : "coureur-homme");
+					bouton.dataset.value = j;
+					bouton.innerHTML =
+					"<b>" + Coureur.Nom + " " + Coureur.Prenom + "</b>" +
+					"<small> " + Coureur.DateNaissance + " · " + Coureur.localite + "</small>";
 
-					RowsCoureur = document.createElement('tr');
-					if (Coureur.sexe == "D")
-					{
-						RowsCoureur.style.background ="pink";
-					}
-					else
-					{
-						RowsCoureur.style.background ="Lightblue";
-						
-					}
-					RowsCoureur.dataset.value = j ;
-					RowsCoureur.addEventListener("click", function() { SelectCoureur(this.dataset.value); } );
-					table1.append(RowsCoureur);
+					bouton.addEventListener("click", function () {
+					// 1. Retirer la sélection de tous les boutons coureurs
+					document.querySelectorAll("#TableForRunnerFind .ButtonResultat")
+							.forEach(function (b) { b.classList.remove("ButtonResultatSelected"); });
 
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "24px";
-					col1.style.padding = "5px";
-					col1.innerHTML = "<input type='button' style='height:40px;width:200px'\>";
-					RowsCoureur.append(col1);
+					// 2. Marquer le bouton cliqué
+					this.classList.add("ButtonResultatSelected");
 
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "24px";
-					col1.style.padding = "5px";
-					col1.innerHTML = Coureur.Nom;
-					RowsCoureur.append(col1);
-
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "24px";
-					col1.style.padding = "5px";
-					col1.innerHTML = Coureur.Prenom;
-					RowsCoureur.append(col1);
-
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "12px";
-					col1.style.padding = "5px";
-					col1.innerHTML = Coureur.DateNaissance;
-					RowsCoureur.append(col1);
-					
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "12px";
-					col1.style.padding = "5px";
-					col1.innerHTML = Coureur.localite;
-					RowsCoureur.append(col1);
-				};
+					// 3. Remplir le formulaire
+					SelectCoureur(this.dataset.value);
+					});
+					groupe.append(bouton);
+				}		
 			
 			}
 });
@@ -519,6 +491,11 @@ function SelectCoureur(e) {
 		document.getElementById("email2").value =arCoureurEmail[1] ;	
 	}
 	document.getElementById("zip").value = Coureur.npa ;
+	if ( document.getElementById("zip").value.length == 4)
+	{
+		document.getElementById("pays").value = "Suisse";
+	}
+
 	document.getElementById("ville").value = Coureur.localite ;
 	document.getElementById("club").value = Coureur.club ;
 	if (Coureur.sexe == "D")
@@ -667,99 +644,61 @@ function funSameAdresseWithLastID()
 
 ?>
 <script>
+	// Affiche un message d'erreur dans lblInformation et met en évidence le champ concerné
+function afficherErreur(message, champ) {
+  var lblinfo = document.getElementById("lblInformation");
+  lblinfo.textContent = message;
+  lblinfo.style.visibility = "visible";
+  lblinfo.style.display = "block";
+
+  if (champ) {
+    champ.style.background = "#fa8a8a";
+    // Les champs cachés (sexe, départ) ne peuvent pas recevoir le focus
+    if (champ.type != "hidden") champ.focus();
+    champ.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  return false;
+}
+
+// Cache le message
+function cacherErreur() {
+  var lblinfo = document.getElementById("lblInformation");
+  lblinfo.textContent = "";
+  lblinfo.style.visibility = "hidden";
+  lblinfo.style.display = "none";
+}
 // Contrôle que le formulaire est remplie correctement
 function check() 
 {
 	var coureur =  new Object();
     f1 =  document.getElementById("FormulaireCoureur");
+	 // Remettre tous les champs en blanc avant de vérifier
+  [f1.nom, f1.prenom, f1.date, f1.zip, f1.ville].forEach(function (c) { c.style.background = "white"; });
+
 	
-	if (f1.nom.value.length<3) {
-		f1.nom.style.background = "red";
-		f1.nom.focus();
-		return false;
-	}
-	else
-	{
-		f1.nom.style.background = "white";
-	}
+  if (f1.nom.value.trim().length < 2)
+    return afficherErreur("Merci d'indiquer votre nom.", f1.nom);
 
-	coureur.nom = f1.nom.value;
+  if (f1.prenom.value.trim().length < 2)
+    return afficherErreur("Merci d'indiquer votre prénom.", f1.prenom);
 
-	if (f1.prenom.value.length<3)
-	{
-		f1.prenom.style.background = "red";
-		f1.prenom.focus();
-		return false;
-	}
-	else
-	{
-		f1.prenom.style.background = "white";
-	}
+  if (f1.date.value.length != 4)
+    return afficherErreur("Merci d'indiquer votre année de naissance (ex : 1988).", f1.date);
 
-	coureur.prenom = f1.prenom.value;
-	coureur.email = f1.email.value;
+  if (f1.sexe.value.length < 1)
+    return afficherErreur("Merci de sélectionner votre genre.", document.getElementById("SexeHomme"));
 
-	if (f1.zip.value.length<4) {
-		f1.zip.style.background = "red";
-		f1.zip.focus();
-		return false;
-	}
-	else
-	{
-		f1.prenom.style.background = "white";
-	}
+  if (f1.zip.value.trim().length < 4)
+    return afficherErreur("Merci d'indiquer votre NPA.", f1.zip);
 
-	coureur.adresse = f1.adresse.value;
-	coureur.zip = f1.zip.value;
+  if (f1.ville.value.trim().length < 2)
+    return afficherErreur("Merci d'indiquer votre localité.", f1.ville);
 
-	if (f1.ville.value.length<3) {
-		f1.ville.style.background = "red";
-		f1.ville.focus();
-		return false;
-	}
-	else
-	{
-		f1.ville.style.background = "white";
-	}
+  if (f1.NomDepart.value.length < 1 || f1.NomParcours.value.length < 1)
+    return afficherErreur("Merci de choisir votre parcours.", document.getElementById("TableDepartForRunner"));
 
-	coureur.ville = f1.ville.value;
+  AddInscriptionOrModify();
 
-
-		if (f1.NomDepart.value.length<1) {
-		alert("Merci d'indiquer votre dÃ©part");
-		f1.nom_depart.focus();
-		return false;
-	}
-
-	coureur.NomDepart = f1.NomDepart.value;
-
-	if (f1.NomParcours.value.length<1) {
-		alert("Merci d'indiquer le type de votre parcours");
-		f1.NomParcours.focus();
-		return false;
-	}
-
-	coureur.NomParcours = f1.NomParcours.value;
-
-
-		if (f1.date.value.length!=4) {
-			alert("Merci d'indiquer votre date de naissane ex: 1988");
-		f1.date.focus();
-		return false;
-	}
-
-	coureur.date = f1.date.value;
-
-
-		if (f1.sexe.value.length<1) {
-		alert("Merci d'indiquer votre sexe");
-		f1.sexe.focus();
-		return false;
-	}
-	
-	coureur.sexe = f1.sexe.value;
-	var FormCoureur =document.getElementById("FormulaireCoureur");
-	AddInscriptionOrModify();
 }
 
 // Ajout inscriptiuon ou modifie inscription existante
@@ -778,21 +717,19 @@ function AddInscriptionOrModify()
 // Selon coordonnée du corueur départ disponible sans vérificatino que le champs sexe est bien remplie
 function  ListeDepartNoForm()
 {
-	liste_depart(document.getElementById("FormulaireCoureur",false));
+	liste_depart(document.getElementById("FormulaireCoureur"), false);
 }
 
 // Sélection départ dans le formulaire
 function  SelectDepart(evt)
 {	
 
-	var ButtonParcours	= document.getElementsByName("buttonParcours");
-	for(var i = 0; i < ButtonParcours.length; i++) 
-	{
-	
-		ButtonParcours[i].classList.add("ButtonResultat");
- 		ButtonParcours[i].classList.remove("ButtonResultatSelected");
-
-	}
+	var ButtonParcours = document.getElementsByName("buttonParcours");
+for (var i = 0; i < ButtonParcours.length; i++) {
+  ButtonParcours[i].classList.remove("ButtonResultatSelected");
+    ButtonParcours[i].classList.add("ButtonResultat");
+}
+document.getElementById(evt).classList.add("ButtonResultatSelected");
 	
 
 	document.getElementById(evt).classList.remove("ButtonResultat");
@@ -1019,8 +956,6 @@ function  SelectDepart(evt)
 		// Affichage bouton envoie formulaire
 		document.getElementById("ButtonSendFormulaire").style.display  = "block" ;
 		document.getElementById("ButtonSendFormulaire").style.visibility = "visible" ;
-		document.getElementById("ButtonDeleteFormulaire").style.display  = "block" ;
-		document.getElementById("ButtonDeleteFormulaire").style.visibility = "visible" ;
 }
 
 
@@ -1034,7 +969,7 @@ function addValue(Text , Value)
 // Recherche les départ compatible pour la personnne inscrite
 function liste_depart(f,CheckSexe) 
 {
-
+ 	var lblinfo = document.getElementById("lblInformation");
 
 	// Rendre invisible les différents champs lors de l'initialisation 
 	document.getElementById("lblNomEquipe").style.display  = "none" ;
@@ -1069,14 +1004,11 @@ function liste_depart(f,CheckSexe)
 		if (f.sexe.value.length > 0 && f.sexe.value == "D" || f.sexe.value == "H")
 		{
 			sexe = f.sexe.value;
-			document.getElementById('lblSexe').style.background = "transparent";
+		//	document.getElementById('lblSexe').style.background = "transparent";
 
 			// Tableau depart possible pour ces indication
-			var tableDepart =	document.getElementById("TableDepartForRunner");
-				tableDepart.innerHTML = "";
-
-			var RowDepart = document.createElement("tr");
-				tableDepart.append(RowDepart);
+			var tableDepart = document.getElementById("TableDepartForRunner");
+			tableDepart.innerHTML = "";
 
 			// Scan chaque départ
 			for(var iParcours=0; iParcours<ArrayParcours.length; ++iParcours) 
@@ -1101,23 +1033,29 @@ function liste_depart(f,CheckSexe)
 						if ((sexe== Cat.SexeCategorie._Value || Cat.SexeCategorie._Value == "M") &&  (  parseInt(f.date.value) >= Cat.debutAnnee._Value ) && (parseInt(f.date.value)<=  Cat.finAnnee._Value ))
 						{
 
-							var ColDepart = document.createElement("td");
-							RowDepart.append(ColDepart);
+							MemDataSet = iDepart + ";" + iCategorie + ";" + DepartObj.Nom + ";" + Cat.NomCategorie._Value
+										+ ";" + Cat.NumCategorie._Value + ";" + ArrayParcours[iParcours].nom + ";" + iParcours;
 
 							var buttonParcours = document.createElement("button");
 							buttonParcours.type = "button";
+							buttonParcours.name = "buttonParcours";
+							buttonParcours.id = MemDataSet;
+							buttonParcours.dataset.value = MemDataSet;
 							buttonParcours.classList.add("ButtonResultat");
-							buttonParcours.name = "buttonParcours"; 
-							MemDataSet =  iDepart +";"+iCategorie + ";"+ DepartObj.Nom + ";"+ Cat.NomCategorie._Value+ ";" + Cat.NumCategorie._Value + ";"+ ArrayParcours[iParcours].nom  + ";"+ iParcours;
-							buttonParcours.id = iDepart +";"+iCategorie + ";"+ DepartObj.Nom + ";"+ Cat.NomCategorie._Value+ ";" + Cat.NumCategorie._Value + ";"+ ArrayParcours[iParcours].nom  + ";"+ iParcours;
-							// Text infomratif sur le bouton
-							buttonParcours.innerHTML = ArrayParcours[iParcours].nom   + " " +Cat.NomCategorie._Value+" "+Cat.debutAnnee._Value+" - "+Cat.finAnnee._Value;
-							// Infomration du départ donnée au bouton 
-							buttonParcours.dataset.value = iDepart +";"+iCategorie + ";"+ DepartObj.Nom + ";"+ Cat.NomCategorie._Value+ ";" + Cat.NumCategorie._Value + ";"+ ArrayParcours[iParcours].nom  + ";"+ iParcours;
+							var nomParcours = ArrayParcours[iParcours].nom.substring(1);
+							var nomDepart   = DepartObj.Nom.substring(1);
 
-							buttonParcours.addEventListener("click", function() { SelectDepart(this.dataset.value); } );
-							ColDepart.append(buttonParcours);
+							// Le départ n'est affiché que s'il est différent du parcours
+							var titre = (nomParcours.toLowerCase() != nomDepart.toLowerCase()) ? nomParcours + " – " + nomDepart : nomParcours;
+
+							buttonParcours.innerHTML =
+								"<b>" + titre + "</b>"
+							+ "<small>" + Cat.NomCategorie._Value + " · " + Cat.debutAnnee._Value + " - " + Cat.finAnnee._Value + "</small>";
+				
+							buttonParcours.addEventListener("click", function () { SelectDepart(this.dataset.value); });
+							tableDepart.append(buttonParcours);
 							ICounterCat++;
+
 						}
 					}
 				}
@@ -1134,7 +1072,7 @@ function liste_depart(f,CheckSexe)
 				document.getElementById('NomParcours').style.backgroundColor="#fa8a8a";
 				lblinfo.style.visibility = "visible" ;
 				lblinfo.style.display  = "block" ;
-				lblinfo.value= "";
+				lblinfo.textContent= "Aucune catégorie existe sur ce parcours pour cette année de naissance";
 				
 			// ajoute le noeud texte au nouveau div crÃ©Ã©
 			//	Div.value = "Aucune catÃ©gorie existe sur ce parcours pour cette annÃ©e de naissance";
@@ -1152,7 +1090,7 @@ function liste_depart(f,CheckSexe)
 				lblinfo.style.display  = "none" ;
 				document.getElementById('date').style.backgroundColor="white";
 				document.getElementById('NomParcours').style.backgroundColor="white";
-				lblinfo.value= "Aucune catégorie existe sur ce parcours pour cette année de naissance";
+				lblinfo.textContent= "Aucune catégorie existe sur ce parcours pour cette année de naissance";
 			}
 		}
 		else if (!CheckSexe)
@@ -1162,7 +1100,11 @@ function liste_depart(f,CheckSexe)
 		}
 		else
 		{
-			document.getElementById('lblSexe').style.background = "red";
+		//	document.getElementById('lblSexe').style.background = "red"
+		
+				lblinfo.style.visibility = "visible" ;
+				lblinfo.style.display  = "block" ;
+				lblinfo.textContent= "Aucune catégorie existe sur ce parcours pour cette année de naissance";
 		}
 	}
 	else
@@ -1184,7 +1126,7 @@ function liste_depart(f,CheckSexe)
 
 <?php
 // Afficher la liste des Parcours  Dossier dans la course ;
-$pathfolder = '../../../courses/'.$NOM_COURSE.$ANNEE_COURSE;
+$pathfolder = '../../courses/'.$NOM_COURSE.$ANNEE_COURSE;
 // CrÃ©ation de la liste de toutes les Dossier = Parcours 
 $files1 = scandir($pathfolder);
 // Liste des ficbiers 
@@ -1210,7 +1152,7 @@ foreach ($files1  as $key => $Parcours)
         <?php
             //<!--- Liste des DÃ©part !---->
             // Afficher la liste des Parcours  Dossier dans la course ;
-            $pathfolderParcours = '../../../courses/'.$NOM_COURSE.$ANNEE_COURSE. '/'.$Parcours;
+            $pathfolderParcours = '../../courses/'.$NOM_COURSE.$ANNEE_COURSE. '/'.$Parcours;
             // CrÃ©ation de la liste de toutes les Dossier = Depart 
             $filesDepart = scandir($pathfolderParcours);
 

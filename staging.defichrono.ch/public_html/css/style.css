@@ -4,8 +4,7 @@
 body
 {
 	width:100%;
-/*	max-width :1024px;*/
-	min-width : 750px;
+  min-width: 750px ;
    margin: auto; /* Pour centrer notre page */
    margin-top: 0px; /* Pour �viter de coller avec le haut de la fen�tre du navigateur. Essayez d'enlever pour voir ! */
    margin-bottom: 20px;    /* Idem pour le bas du navigateur */
@@ -13,6 +12,7 @@ body
    font-size: 16px;
    font-family: Rubik,arial,"Times New Roman", Times, serif;
 }
+*, *::before, *::after { box-sizing: border-box; }
 td
 {
   font-size: 20px;
@@ -397,7 +397,69 @@ width:100%;
   width :85%;
   background-color: #FFFFFF  ;
 }
-.ButtonResultat :hover { background-color: #BCDDFD;}
+
+/* Conteneur : les boutons empilés les uns sous les autres */
+.btn-group {
+  display: flex;
+  flex-direction: column;   /* empile verticalement */
+  gap: 8px;                 /* espace entre les boutons */
+  width: 100%;
+  max-width: 500px;         /* optionnel : évite des boutons trop larges sur PC */
+  margin: 0 auto;
+}
+#lblInformation {
+  padding: 12px 15px;
+  margin: 10px 0;
+  border-left: 6px solid #d9534f;
+  border-radius: 5px;
+  background: #fde2e2;
+  color: #7a1f1f;
+  font-size: 18px;
+}
+/* Chaque bouton : même largeur, même hauteur */
+.btn-group .ButtonResultat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  height: 70px;             /* hauteur identique pour tous */
+  min-height: 0;            /* annule le min-height:80px de .ButtonResultat */
+  margin: 0;                /* annule le margin:10px de .ButtonResultat */
+  padding: 8px 15px;
+  font-size: 18px;          /* annule le font-size:180% */
+  text-align: left;
+  overflow: hidden;
+}
+
+/* Texte trop long : coupé avec "…" au lieu d'agrandir le bouton */
+.btn-group .ButtonResultat b,
+.btn-group .ButtonResultat small {
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.btn-group .ButtonResultat small { font-size: 13px; opacity: .8; }
+
+#SexeHomme, #SexeDame {
+  width: 80px;
+  height: 70px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 5px 10px 5px 0;
+  font-size: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Icône blanche quand le bouton est sélectionné */
+#SexeHomme.ButtonResultatSelected i,
+#SexeDame.ButtonResultatSelected i { color: #fff; }
+
 .ButtonResultat{
  padding: 20px;
  font-size:180%;
@@ -435,6 +497,7 @@ background-color: lightgray;
 cursor: auto;
 opacity: 0.3;
 }
+
 .ButtonResultatSelected{
   font-size: 20px;
   text-align: Center;
@@ -446,11 +509,15 @@ opacity: 0.3;
   min-width:120px;
   padding-left: 10px;
   padding-right: 10px;
- min-height: 80px;
+  min-height: 80px;
   color : #BCDDFD;
   background-color: #3D6CA4 ;
 
 }
+
+.coureur-dame  { border-left: 6px solid pink; }
+.coureur-homme { border-left: 6px solid lightblue; }
+
 .dotMember :hover { background-color: #BCDDFD;}
 .dotMember  {
   cursor: pointer;
@@ -915,7 +982,7 @@ padding : 3px;
 
     table td {
         padding: 5px 3px;
-        overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
 }
 

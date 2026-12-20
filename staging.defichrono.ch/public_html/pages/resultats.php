@@ -1302,7 +1302,7 @@ padding-left:10px">
 
 			if (file_exists($chemin)) {
 			?>
-
+			
 			funReadGPXFileResult('ViewGraphique', PathFolderDepart +"//Etape"+ NumEtape+ "//images/Etape.xml", Etape,Parcours);
 	
 				<?php

@@ -12,7 +12,7 @@ require_once __DIR__ . "/MysqlConnect.php";
 <!DOCTYPE html>
 <html>
 <head>
-<title>Zone membres Défi Chrono</title>
+<title>Inscription Défi Chrono</title>
 	<meta charset="utf-8">
 	<meta name="robots" content="noindex, nofollow">
 			<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Rubik">

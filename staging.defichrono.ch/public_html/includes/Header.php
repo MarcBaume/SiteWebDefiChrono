@@ -18,8 +18,8 @@ setlocale(LC_TIME, 'fr_FR.utf8','fra');// OK
  /*************************** CONNECTION AVEC LA BASE DE DONNEES ***********************************/
 require_once __DIR__ . "/MysqlConnect.php";
 require_once   "functions.php";
-?>
-
+ $cssPath = __DIR__ . '/../css/style.css'; ?>
+<link rel="stylesheet" href="/css/style.css?v=<?= filemtime($cssPath) ?>">
 <!DOCTYPE html>
 <html>
 <head>
@@ -31,7 +31,9 @@ require_once   "functions.php";
 	<meta name="viewport" content="width=device-width, maximum-scale=1.0, user-scalable=yes">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
-	<link rel="stylesheet" title="defaut" href="../css/style.css" type="text/css"/>
+	<?php $css = '../css/style.css'; ?>
+	<link rel="stylesheet" href="<?= $css ?>?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . $css) ?>">
+	<link rel="stylesheet" title="defaut" href="" type="text/css"/>
 	<meta http-equiv="cache-control" content="no-cache"> <!-- tells browser not to cache -->
 	<meta http-equiv="expires" content="0"> <!-- says that the cache expires 'now' -->
 	<meta http-equiv="pragma" content="no-cache"> <!-- says not to use cached stuff, if there is any -->

@@ -556,6 +556,70 @@ opacity: 0.3;
   background-color: #3D6CA4  ;
 }
 
+.tableau-inscrits {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;          /* espace entre les lignes */
+  font-size: 14px;
+}
+
+/* En-tête */
+.tableau-inscrits th {
+  text-align: left;
+  padding: 8px 10px;
+  background: #3D6CA4;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Lignes */
+.tableau-inscrits td {
+  padding: 8px 10px;
+  height: 70px;
+  background: #fff;
+  color: #000;
+  vertical-align: middle;
+  border-top: 1px solid #3D6CA4;
+  border-bottom: 1px solid #3D6CA4;
+}
+
+.tableau-inscrits td:last-child { border-right: 1px solid #3D6CA4; border-radius: 0 8px 8px 0; }
+.ligne-inscrit { cursor: pointer; }
+
+/* Couleur dame / homme : bord gauche de la 1re cellule */
+.ligne-inscrit td:first-child { border-radius: 8px 0 0 8px; }
+.ligne-inscrit.coureur-dame  td:first-child { border-left: 6px solid #DB02EB; }
+.ligne-inscrit.coureur-homme td:first-child { border-left: 6px solid #3D6CA4; }
+
+/* Colonnes particulières */
+.tableau-inscrits .col-dossard { width: 70px; text-align: center; font-size: 22px; font-weight: bold; }
+.tableau-inscrits .dossard-ok       { background: lightgreen; }
+.tableau-inscrits .dossard-manquant { background: orange; }
+.tableau-inscrits .col-nom    { font-size: 20px; }
+.tableau-inscrits .col-nom .equipe { font-size: 13px; font-style: italic; opacity: .8; }
+.tableau-inscrits .col-prix   { text-align: right; white-space: nowrap; }
+.tableau-inscrits .col-edit   { width: 50px; text-align: center; font-size: 24px; color: #3D6CA4; }
+
+/* Survol et sélection */
+.ligne-inscrit:hover td { background: #BCDDFD; }
+.ligne-inscrit.is-selected td { background: #3D6CA4; color: #fff; }
+.ligne-inscrit.is-selected .col-edit { color: #fff; }
+/* La pastille dossard garde sa couleur même sélectionnée */
+.ligne-inscrit.is-selected .dossard-ok       { background: lightgreen; color: #000; }
+.ligne-inscrit.is-selected .dossard-manquant { background: orange;     color: #000; }
+.boldText{
+    font-weight: bold;
+}
+.paiement { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 13px; white-space: nowrap; }
+.paiement-ok      { background: #C8F0C8; color: #1B5E20; }
+.paiement-attente { background: #D9534F; color: #fff; font-weight: bold; }
+.paiement-autre   { background: #EEE;    color: #555; }
+
+/* Toute la ligne en rouge clair quand le paiement est en attente */
+.ligne-inscrit.ligne-attente td { background: #FDECEC; }
+.ligne-inscrit.ligne-attente td:first-child { border-left-color: #D9534F; }
+.ligne-inscrit.ligne-attente:hover td { background: #F9D6D6; }
 
 .dotMemberV2 :hover { background-color: #BCDDFD;}
 .dotMemberV2  {

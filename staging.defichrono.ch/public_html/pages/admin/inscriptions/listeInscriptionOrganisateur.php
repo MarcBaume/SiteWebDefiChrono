@@ -150,12 +150,6 @@ foreach ($files1  as $key => $Parcours)
 	</tr>
 </table>
 <Fieldset>
-<div id="formulaire">
-
-		<p id="lblInformation" 
-		style="visibility:hidden; display:none;padding:5px; border-style: solid; border-color: black; font-size:160%;background:#fa8a8a "></p>	
-
-</div>	
 </div>
 <center>
 	<div id="formulaire">
@@ -347,6 +341,7 @@ foreach ($files1  as $key => $Parcours)
 			</td> 
 			<td>
 				<input type="text" name="Payer" id="Payer" tabindex="410"    />
+				<input type="text" name="Prix" id="Prix" readonly= "true" tabindex="410"    />
 			</td>
 		</tr>
 	
@@ -405,7 +400,7 @@ foreach ($files1  as $key => $Parcours)
 <p>
  Nombre athlètes trouvé: <a id="TotalFind"> </a>
 </p>
-<Table  style="width: 80%" id ="TableListCoureurs">
+<table  style="width: 80%" id ="TableListCoureurs">
 </table>
 		</center>
 </div>
@@ -415,6 +410,49 @@ foreach ($files1  as $key => $Parcours)
                 Liste des parcours de la course
 *********************************************************!---->
 <script>
+	
+// Remettre vierge le formulaire coureur
+function ResetCoureur()
+{
+  // Vider tous les champs
+  var champs = [
+    "IDCoureur", "num_dossard", "nom", "prenom", "date", "sexe",
+    "adresse", "zip", "ville", "pays", "email", "mail", "club",
+    "NomDepart", "NomParcours", "NomCat", "NumCat",
+    "NomEquipe", "TypeEquipe", "NbrEtape", "Payer", "Prix", "Remarques"
+  ];
+  for (var i = 1; i <= 6; i++) {
+    champs.push("NomDisc" + i, "PrenomDisc" + i);
+  }
+  champs.forEach(function (id) {
+    var champ = document.getElementById(id);
+    if (champ) champ.value = "";
+  });
+
+  // Désélectionner les boutons de genre
+  ["SexeHomme", "SexeDame"].forEach(function (id) {
+    var bouton = document.getElementById(id);
+    bouton.classList.remove("ButtonResultatSelected");
+    bouton.classList.add("ButtonResultat");
+  });
+
+  // Oublier le coureur et les départs précédents
+  CoureurFind = new Object();
+  document.getElementById("divDepartForRunner").innerHTML = "";
+
+  // Cacher le message, les boutons et le formulaire
+  document.getElementById("lblInformation").innerHTML = "";
+  ["lblInformation", "ButtonSendFormulaire", "ButtonDeleteFormulaire", "lblInfoDeleteCoureur"].forEach(function (id) {
+    var element = document.getElementById(id);
+    element.style.display = "none";
+    element.style.visibility = "hidden";
+  });
+  document.getElementById("FormulaireCoureur").style.display = "none";
+
+  // Réafficher la liste
+  document.getElementById("DivListeCoureurInscrits").style.display = "block";
+}
+
 	function updateValue()
 {
 	ReadMysqlCoureur();
@@ -422,163 +460,88 @@ foreach ($files1  as $key => $Parcours)
 // Inscription à l'événement de recherche
 	const textInputValue = document.getElementById('FindRacer');
 	textInputValue.addEventListener("input", updateValue);
- // Lecture de liste d'inscription des dix dernière personne inscrite
-function ReadMysqlCoureur()
-{
-	console.log("fonction ReadMysqlCoureur");
-	table1 = document.getElementById("TableListCoureurs");
-
-	table1.innerHTML = ""
-	RowHeader = document.createElement('tr');
-	table1.append(RowHeader);
-
-	ColHeader = document.createElement('th');
-	ColHeader.innerHTML = "N°"
-	RowHeader.append(ColHeader);
-
-	ColHeader = document.createElement('th');
-	ColHeader.innerHTML = "Nom"
-	RowHeader.append(ColHeader);
-
-	ColHeader = document.createElement('th');
-	ColHeader.innerHTML = "Année"
-	RowHeader.append(ColHeader);
-
-	ColHeader = document.createElement('th');
-	ColHeader.innerHTML = "Localité"
-	RowHeader.append(ColHeader);
-
-	ColHeader = document.createElement('th');
-	ColHeader.innerHTML = "Parcours"
-	RowHeader.append(ColHeader);
-
-	ColHeader = document.createElement('th');
-	ColHeader.innerHTML = "Depart"
-	RowHeader.append(ColHeader);
-
-	ColHeader = document.createElement('th');
-	ColHeader.innerHTML = "Paiement"
-	RowHeader.append(ColHeader);
-
-	FormValue = document.getElementById("FormulaireFindRacer");
-	FormValue.action="/../../../actions/action-search-register-On-Race.php"
-	console.log(FormValue);
-	$('FormulaireFindRacer').request({
-			onComplete: function(transport){
-				console.log(transport);
-				 val =transport.responseText.evalJSON();
-				 console.log(val);
-		        for (var j = 0; j < val.length && j < 100 ;j++) 
-				{
-				
-					var Coureur = new Object();
-					 Coureur = val[j];
-
-					RowsCoureur = document.createElement('tr');
-					RowsCoureur.style.background ="Lightblue";
-					RowsCoureur.style.height ="80px";
-					RowsCoureur.dataset.value = Coureur.ID ;
-					RowsCoureur.addEventListener("click", function() { SelectCoureurInscrit(this.dataset.value); } );
-					table1.append(RowsCoureur);
-
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "24px";
-					col1.style.padding = "5px";
-					col1.innerHTML = Coureur.NumDossard;
-					if (Coureur.NumDossard == "0")
-					{
-						col1.style.backgroundColor = "orange";
-					}
-					else
-					 {
-						col1.style.backgroundColor = "lightgreen";
-					 }
-					RowsCoureur.append(col1);
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "24px";
-					col1.style.padding = "5px";
-					col1.innerHTML = Coureur.Nom+ " "+  Coureur.Prenom;
-					if (Coureur.NomEquipe.length > 0)
-					{
-						col1.innerHTML = col1.innerHTML+ "</br>"+ Coureur.NomEquipe
-					}
-						
-					RowsCoureur.append(col1);
-
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "12px";
-					col1.style.padding = "5px";
-					col1.innerHTML = Coureur.DateNaissance;
-					RowsCoureur.append(col1);
-					
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "12px";
-					col1.style.padding = "5px";
-					col1.innerHTML = Coureur.localite;
-					RowsCoureur.append(col1);
-
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "12px";
-					col1.style.padding = "5px";
-					col1.innerHTML = Coureur.parcours;
-					RowsCoureur.append(col1);
-
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "12px";
-					col1.style.padding = "5px";;
-					col1.innerHTML = Coureur.NomDepart;
-					RowsCoureur.append(col1);
-
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "12px";
-					col1.style.padding = "5px";
-					col1.innerHTML = Coureur.Payer;
-					RowsCoureur.append(col1);
-			
-
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "12px";
-					col1.style.padding = "5px";;
-					col1.innerHTML =  Coureur.NombreCreditUtilise + "/"+ Coureur.NbrEtape ;
-					RowsCoureur.append(col1);
-					
-					
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "12px";
-					col1.style.padding = "5px";;
-					col1.innerHTML = Coureur.Prix;
-					RowsCoureur.append(col1);
-
-										col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "12px";
-					col1.style.padding = "5px";;
-					col1.innerHTML = Coureur.PrixSouvenir;
-					RowsCoureur.append(col1);
-
-					col1 = document.createElement('td');
-					col1.style.color = "black";
-					col1.style.fontSize = "12px";
-					col1.style.padding = "5px";
-					col1.dataset.value = Coureur.ID ;
-					col1.innerHTML ='	<i  style="font-size:24px;  margin:0px;"  class="fa fa-edit"></i>	';
-					RowsCoureur.append(col1);
-				};
-				document.getElementById("TotalFind").innerHTML = val.length ;
-		
-			}
-	});
+function esc(t) {
+  return String(t == null ? "" : t)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+// Lecture de la liste des inscrits
+function ReadMysqlCoureur()
+{
+  var table1 = document.getElementById("TableListCoureurs");
+  table1.classList.add("tableau-inscrits");
+  table1.innerHTML =
+      "<thead><tr>"
+    + "<th>N°</th><th>Nom</th><th>Année</th><th>Localité</th><th>Parcours</th><th>Départ</th>"
+    + "<th>Paiement</th><th>Étapes</th><th>Prix</th><th>Souvenir</th><th></th>"
+    + "</tr></thead>";
+  var tbody = document.createElement("tbody");
+  table1.append(tbody);
+
+  var FormValue = document.getElementById("FormulaireFindRacer");
+  FormValue.action = "/../../../actions/action-search-register-On-Race.php";
+
+  $('FormulaireFindRacer').request({
+    onComplete: function (transport) {
+      val = transport.responseText.evalJSON();
+      var nbH = 0, nbD = 0;
+
+      for (var j = 0; j < val.length && j < 100; j++) {
+        var Coureur = val[j];
+        var dame = (Coureur.sexe == "D");
+        if (dame) nbD++; else nbH++;
+
+        // Valeurs calculées
+        var sansDossard = (Coureur.NumDossard == "0" || Coureur.NumDossard == "" || Coureur.NumDossard == null);
+        var txtPaiement = String(Coureur.Payer || "").toLowerCase();
+		var classePaiement = "paiement-autre";
+		if (txtPaiement.indexOf("pay") == 0)     classePaiement = "paiement-ok";       // Payé
+		if (txtPaiement.indexOf("attente") >= 0) classePaiement = "paiement-attente";  // En attente
+
+        var nom = esc(Coureur.Nom) + " " + esc(Coureur.Prenom);
+        if (Coureur.NomEquipe && Coureur.NomEquipe.length > 0) {
+          nom += "<span class='equipe'>" + esc(Coureur.NomEquipe) + "</span>";
+        }
+
+        // Ligne
+        var ligne = document.createElement("tr");
+        ligne.classList.add("ligne-inscrit", dame ? "coureur-dame" : "coureur-homme");
+        ligne.dataset.value = Coureur.ID;
+
+        ligne.innerHTML =
+            "<td class='col-dossard'><span class='dossard " + (sansDossard ? "dossard-manquant" : "dossard-ok") + "'>"
+          +   (sansDossard ? "—" : esc(Coureur.NumDossard)) + "</span></td>"
+          + "<td class='col-nom'>" + nom + "</td>"
+          + "<td>" + esc(Coureur.DateNaissance) + "</td>"
+          + "<td>" + esc(Coureur.localite) + "</td>"
+          + "<td>" + esc(String(Coureur.parcours || "").substring(1)) + "</td>"
+          + "<td>" + esc(String(Coureur.NomDepart || "").substring(1)) + "</td>"
+        + "<td><span class='paiement " + classePaiement + "'>"
++   (classePaiement == "paiement-attente" ? "<i class='fa fa-clock-o'></i> " : "")
++   esc(Coureur.Payer) + "</span></td>"
+          + "<td class='col-petit'>" + esc(Coureur.NombreCreditUtilise) + "/" + esc(Coureur.NbrEtape) + "</td>"
+          + "<td class='col-prix'>" + esc(Coureur.Prix) + "</td>"
+          + "<td class='col-prix'>" + esc(Coureur.PrixSouvenir) + "</td>"
+          + "<td class='col-edit'><i class='fa fa-edit'></i></td>";
+
+        ligne.addEventListener("click", function () {
+          SelectCoureurInscrit(this.dataset.value);
+        });
+
+        tbody.append(ligne);
+      }
+
+      if (val.length == 0) {
+        tbody.innerHTML = "<tr><td colspan='12' style='text-align:center'>Aucun coureur trouvé</td></tr>";
+      }
+
+      	// Totaux
+      	document.getElementById("TotalFind").textContent =
+    	val.length > 100 ? "100 affichés sur " + val.length : val.length;
+
+    }
+  });
+}
 // Sélection départ dans le formulaire
 function  SelectDepart(evt)
 {	
@@ -648,9 +611,9 @@ function funDeleteCoureur()
 
 				console.log(val);
 
-				if (val == 1)
+				if (val == 10)
 				{
-
+					console.log("Reset");
 					ResetCoureur();
 					ReadMysqlCoureur();
 				}
@@ -714,7 +677,7 @@ function SelectCoureurInscrit(e) {
 					document.getElementById("Payer").value = CoureurFind.Payer ;
 					if (CoureurFind.Prix > 0)
 					{
-						document.getElementById("Payer").value = document.getElementById("Payer").value + " / " + CoureurFind.Prix +" CHF" ;
+						document.getElementById("Prix").value = CoureurFind.Prix  ;
 					}
 					document.getElementById("NomEquipe").value = CoureurFind.NomEquipe ;
 					document.getElementById("TypeEquipe").value = CoureurFind.TypeEquipe ;
@@ -823,7 +786,7 @@ function SelectSexe(Sexe)
 function  ListeDepartNoForm()
 {
 	console.log("function ListeDepartNoForm")
-	liste_depart(document.getElementById("FormulaireCoureur",false));
+	liste_depart(document.getElementById("FormulaireCoureur"),false);
 }
 // Contrôle que le formulaire est remplie correctement
 function check() 
@@ -1100,13 +1063,15 @@ function RelaisSelected(CatOBj,DepartObj ,Coureur)
 // Recherche les départ compatible pour la personnne inscrite
 function liste_depart(f,CheckSexe) 
 {
+		console.log(" fonction Liste Depart");
+var lblinfo = document.getElementById("lblInformation");
+  lblinfo.style.display = "none";
 
-	console.log(" fonction Liste Depart");
+
 	// Rendre invisible les différents champs lors de l'initialisation 
-	document.getElementById("Paradisc1").style.display  = "none" ;
-	document.getElementById("Paradisc2").style.display  = "none" ;
-	document.getElementById("Paradisc3").style.display  = "none" ;
-	document.getElementById("Paradisc4").style.display  = "none" ;
+  ["Paradisc1", "Paradisc2", "Paradisc3", "Paradisc4", "Paradisc5", "Paradisc6", "TableEquipe"].forEach(function (id) {
+    document.getElementById(id).style.display = "none";
+  });
 
 	var sel = document.getElementById("NomDepart");
 	var lbl = document.getElementById("lblDepart");
@@ -1210,8 +1175,7 @@ function liste_depart(f,CheckSexe)
 				}
 
 			}
-			
-			// SI il existe aucune catégorie
+						// SI il existe aucune catégorie
 			var lblinfo = document.getElementById("lblInformation"); 
 			if (ICounterCat == 0)
 			{

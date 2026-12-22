@@ -6,9 +6,10 @@
 	require_once __DIR__ . "/../../../includes/registerManager-menu.php";
 	$TotalInscriptionPhp = 0;	
 	$ArrayParcours = array();?>
-	<script>
-	  	var ArrayParcours = [];
-	</script>
+<script>
+	var ArrayParcours = [];
+
+</script>
 	<?php
 // <!---*************************************************
 //                 Liste des parcours de la course
@@ -410,7 +411,9 @@ foreach ($files1  as $key => $Parcours)
                 Liste des parcours de la course
 *********************************************************!---->
 <script>
-	
+		// true = un coureur a été sélectionné, la prochaine écriture remplace la recherche
+	var nouvelleRecherche = false;
+	const textInputValue = document.getElementById("FindRacer");
 // Remettre vierge le formulaire coureur
 function ResetCoureur()
 {
@@ -453,13 +456,19 @@ function ResetCoureur()
   document.getElementById("DivListeCoureurInscrits").style.display = "block";
 }
 
-	function updateValue()
+function selectionnerRecherche()
 {
-	ReadMysqlCoureur();
+  if (nouvelleRecherche) textInputValue.select();
 }
-// Inscription à l'événement de recherche
-	const textInputValue = document.getElementById('FindRacer');
-	textInputValue.addEventListener("input", updateValue);
+
+textInputValue.addEventListener("focus", selectionnerRecherche);
+textInputValue.addEventListener("click", selectionnerRecherche);
+
+textInputValue.addEventListener("input", function () {
+  nouvelleRecherche = false;
+  ReadMysqlCoureur();
+});
+
 function esc(t) {
   return String(t == null ? "" : t)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -468,6 +477,7 @@ function esc(t) {
 // Lecture de la liste des inscrits
 function ReadMysqlCoureur()
 {
+	textInputValue.focus();
   var table1 = document.getElementById("TableListCoureurs");
   table1.classList.add("tableau-inscrits");
   table1.innerHTML =
@@ -623,7 +633,7 @@ function funDeleteCoureur()
 }
 
 function SelectCoureurInscrit(e) {
-	
+	nouvelleRecherche = true;
 	document.getElementById("DivListeCoureurInscrits").style.display  = "none" ;
 	document.getElementById("IDCoureur").value = e;
 	console.log("SelectCoureurInscrit: "+e)
@@ -906,6 +916,7 @@ function AddInscriptionOrModify()
 					//
 					document.getElementById("FormulaireCoureur").style.display  = "none" ;	
 					document.getElementById("DivListeCoureurInscrits").style.display  = "block" ;
+
 					// Lecture base de donnée mysql 
 					ReadMysqlCoureur();
 					// Remise à zéro formulaire

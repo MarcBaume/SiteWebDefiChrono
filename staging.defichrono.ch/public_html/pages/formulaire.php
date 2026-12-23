@@ -1730,7 +1730,7 @@ function ChoiceDepart(f)
 								 }*/
 								else
 								{
-									var ageCoureur =  2026 - f.date.value;
+									var ageCoureur = <?php echo (int)$ANNEE_COURSE; ?> - parseInt(f.date.value);
 									if (tarifsActif.AgeMin == undefined)
 									{
 										e.options.add( new Option( tarifsActif.NomOption._Value + " - " + tarifsActif.tarif._Value + "CHF",tarifsActif.NomOption._Value + ";"+ tarifsActif.tarif._Value + ";"+ tarifsActif.OnLine.Value + ";" + tarifsActif.T_shirt._Value));

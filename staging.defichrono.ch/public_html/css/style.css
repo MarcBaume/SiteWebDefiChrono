@@ -17,6 +17,9 @@ td
 {
   font-size: 20px;
 }
+.leaflet-container { z-index: 0; 
+ background: white;
+}
 ul{
   height: 100%;
   display: flex;

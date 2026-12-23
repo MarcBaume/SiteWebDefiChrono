@@ -47,7 +47,6 @@ var LastPassage = new Object();
 // Numéro du passage trouver pour ce point
 var IDPassageFind = 0;
 var uiCountKM = 0;
-const data = [];
 var FeneterElevation =0
 // Après que le dom est crée on place l'élement carte  
 function funReadGPXFileResult(IDSVG, FileName, Etape,Parcours) {
@@ -157,7 +156,8 @@ GraphiqueSVG.style.height = "auto";
 }
 
 // Après que le dom est crée on place l'élement carte  
-function funReadGPXFile(IDSVG, FileName, withMap) {
+function funReadGPXFile(IDSVG, FileName, DivContenaire) {
+
 
 	// Create a connection to the file.
 	var Connect = new XMLHttpRequest();
@@ -170,7 +170,8 @@ function funReadGPXFile(IDSVG, FileName, withMap) {
     // Attendre la réponse du serveur
     Connect.onload = function () {
 
-        if (Connect.status >= 200 && Connect.status < 300) {
+        if (Connect.status >= 200 && Connect.status < 300)
+		{
 
             // Récupération du document XML
             var TheDocument = Connect.responseXML;
@@ -184,19 +185,35 @@ function funReadGPXFile(IDSVG, FileName, withMap) {
             var Customers = TheDocument.documentElement;
             console.log("GPX chargé :", Customers);
             const gpxData = funProcessGPX( Customers);
-			if (withMap)
-			{
-			    // Création de la carte
-				if (gpxData.points.length > 0) {
+	 	    console.log("GPX data :", gpxData);
+				// Création de la carte
+			if (gpxData.points.length > 1) {
 
-					funCreateDrawerMap(
-						GPXData,
-						IDSVG
-					);
-				}
+				// Valeurs utilisées par les fonctions Transform...
+				TotalKM = gpxData.stats.TotalKM;
+				ElevationMin = gpxData.stats.ElevationMin;
+				ElevationMax = gpxData.stats.ElevationMax;
+				FeneterElevation = gpxData.stats.FeneterElevation;
+				uiCountKM = 0;
+
+				// Supprimer l'affichage précédent s'il existe
+				document.getElementById(IDSVG + "map")?.remove();
+				document.getElementById(IDSVG + "graph")?.remove();
+
+				const divMap = document.createElement("div");
+				divMap.id = IDSVG + "map";
+				divMap.style.height = "400px";   // obligatoire pour Leaflet
+
+				const divGraph = document.createElement("div");
+				divGraph.id = IDSVG + "graph";
+
+				// Ajouter à la page AVANT de dessiner
+				DivContenaire.append(divMap, divGraph);
+
+				const svg = funAddSvg(divGraph.id);   // crée un vrai <svg>
+				funCreateDrawerMap(gpxData, divMap, svg);
 			}
-			DrawElevationGraph(gpxData.points, IDSVG + "image1");
-
+			
         } else {
             console.error(
                 "Erreur HTTP : " + Connect.status
@@ -572,7 +589,7 @@ console.log("DrawElevationGraph"+ svgId);
 			// Ajout des ligne vertical du km
 			for (var i = 0; i < NbrPart +1; i++)
 			{
-				AddLigneVertical(partKM * i+1,  GraphiqueSVG );	
+				AddLigneVertical(partKM * i,  GraphiqueSVG );	
 			}
 			console.log("Etape: ");
 			console.log(Etape);
@@ -757,9 +774,47 @@ function funProcessGPX( Customers) {
 	console.log(GPXData);
     return GPXData;
 }
+// Couleur selon l'altitude : bleu foncé (bas) -> bleu clair (haut), en 10 paliers
+function couleurAltitude(altitude, min, max) {
+    const ratio = max > min ? (altitude - min) / (max - min) : 0;
+    const palier = Math.min(9, Math.floor(ratio * 10));
+  const teinte = 140 - (palier / 9) * 30;       // 140 -> 110
+ const luminosite = 36 + (palier / 9) * 24;    // 36 % -> 60 %
+    return `hsl(${teinte}, 90%, ${luminosite}%)`;
+}
 
 
-function funCreateDrawerMap(GPXData, IDSVG) {
+// Tracé du parcours, coloré selon l'altitude
+function dessinerTrace(Points, Stats, mymap) {
+
+    // Contour blanc pour bien détacher le tracé du fond
+    L.polyline(Points.map(p => [p.Lat, p.Lon]), {
+        color: "white", weight: 9, opacity: 0.9
+    }).addTo(mymap);
+
+    const dessiner = (segment, couleur) =>
+        L.polyline(segment, { color: couleur, weight: 5, opacity: 1 }).addTo(mymap);
+
+    let segment = [];
+    let couleur = null;
+
+    for (let i = 1; i < Points.length; i++) {
+        const a = Points[i - 1];
+        const b = Points[i];
+        const c = couleurAltitude((a.elevation + b.elevation) / 2, Stats.ElevationMin, Stats.ElevationMax);
+
+        // Nouvelle couleur : on termine la ligne en cours et on en commence une autre
+        if (c !== couleur) {
+            if (segment.length > 1) dessiner(segment, couleur);
+            segment = [[a.Lat, a.Lon]];
+            couleur = c;
+        }
+        segment.push([b.Lat, b.Lon]);
+    }
+    if (segment.length > 1) dessiner(segment, couleur);
+}
+
+function funCreateDrawerMap(GPXData, idMap, GraphiqueSVG) {
 
     // Vérification des données
     if (!GPXData || !GPXData.points || GPXData.points.length < 2) {
@@ -770,21 +825,6 @@ function funCreateDrawerMap(GPXData, IDSVG) {
     const Points = GPXData.points;
     const Stats = GPXData.stats;
 
-    // Récupération du graphique SVG
-    const GraphiqueSVG = document.getElementById(IDSVG + "image1");
-
-    if (!GraphiqueSVG) {
-        console.error("SVG introuvable :", IDSVG + "image1");
-        return;
-    }
-
-    // Récupération du conteneur de la carte
-    const idMap = document.getElementById(IDSVG + "my_osm_widget_map");
-
-    if (!idMap) {
-        console.error("Conteneur de carte introuvable :", IDSVG);
-        return;
-    }
 
     // Calcul du centre de la carte
     const MedLat = (Stats.latMin + Stats.latMax) / 2;
@@ -801,12 +841,14 @@ function funCreateDrawerMap(GPXData, IDSVG) {
         scrollWheelZoom: false
     });
 
-    // Fond OpenStreetMap
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 30,
-        attribution: '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    // Fond swisstopo
+       // Fond swisstopo en gris
+    L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg", {
+        maxNativeZoom: 18,
+        maxZoom: 19,
+        opacity: 0.7,
+        attribution: '&copy; <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>'
     }).addTo(mymap);
-
     // Dessin du parcours
     let LastPoint = null;
 
@@ -863,7 +905,7 @@ function funCreateDrawerMap(GPXData, IDSVG) {
     else {
         IntervalleKM = 1;
     }
-
+	dessinerTrace(Points, Stats, mymap);
     const NbrPart = Math.floor(TotalKM / IntervalleKM);
 
     for (let i = 0; i <= NbrPart; i++) {
@@ -945,113 +987,65 @@ function AddPointGraphique(LastPoint,Point, GraphiqueSVG, xStart, xFinish)
 		
 		GraphiqueSVG.appendChild(maLigne1);
 
-		/* Evénement ligne elevation */
-		document.getElementById('LineElevation'+ Point.index).addEventListener('click', function(e) 
-		{
-			e.currentTarget.setAttribute('stroke', '#ff00cc');
-			e.currentTarget.setAttribute('stroke-width', 10);
-			document.getElementById("Lat").value = LastPoint.Lat ;
-			document.getElementById("Len").value = LastPoint.Lon;
-			document.getElementById("ele").value = LastPoint.elevation;
-			document.getElementById("dist").value = LastPoint.KM;
-		});
+		// /* Evénement ligne elevation */
+		// document.getElementById('LineElevation'+ Point.index).addEventListener('click', function(e) 
+		// {
+		// 	e.currentTarget.setAttribute('stroke', '#ff00cc');
+		// 	e.currentTarget.setAttribute('stroke-width', 10);
+		// 	document.getElementById("Lat").value = LastPoint.Lat ;
+		// 	document.getElementById("Len").value = LastPoint.Lon;
+		// 	document.getElementById("ele").value = LastPoint.elevation;
+		// 	document.getElementById("dist").value = LastPoint.KM;
+		// });
 }
-//UNCTION AJOUT DE POINT SUR LES DESSINS ****/
-function AddPoint(LastPoint, Point, mymap, GraphiqueSVG, xStart, xFinish) 
-{
-	// Position de la ligne déniveller 
-	posX1 = TransformDistanceEnPxl(LastPoint.KM) + DecalageStartWidth;
-	posY1 = TransformElevationEnPxl(LastPoint.elevation) + DecalageStartHeight;
-	posX2 = TransformDistanceEnPxl(Point.KM) + DecalageStartWidth;
-	Posy2 = TransformElevationEnPxl(Point.elevation) + DecalageStartHeight;
-	// Position de la ligne déniveller 
-	var obj1 = new Object()
-	obj1.x = TransformDistanceEnPxl(LastPoint.KM) + DecalageStartWidth;
-	obj1.y = TransformElevationEnPxl(LastPoint.elevation) + DecalageStartHeight;
-	data.push(obj1)
-	// AJOUT LIGNE ENTRE POINT PRECEDENT ET POINT SUIVANT  SUR LA CARTE
-	var polylinePoints = [
-		[LastPoint.Lat, LastPoint.Lon],
-		[Point.Lat, Point.Lon]
-	];
+function AddPoint(LastPoint, Point, mymap, GraphiqueSVG, xStart, xFinish) {
 
-	// Couleur ligne parcours
-	var color;
-	var r = Math.floor(38);
-	var g = Math.floor(ValuePourCent * 2.5);
-	var b = Math.floor(251);
-	if (xStart) 
-	{
-		// Ajout Marker à position trouver
-		var greenIcon = new L.Icon({
-			iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
-			shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-			iconSize: [25, 41],
-			iconAnchor: [12, 41],
-			popupAnchor: [1, -34],
-			shadowSize: [41, 41]
-		});
-		L.marker([Point.Lat, Point.Lon], { icon: greenIcon }).addTo(mymap);
-	}
-	if (xFinish) 
-	{
-		// Ajout Marker à position trouver
-		var greenIcon = new L.Icon({
-			iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-			shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-			iconSize: [25, 41],
-			iconAnchor: [12, 41],
-			popupAnchor: [1, -34],
-			shadowSize: [41, 41]
-		});
-		L.marker([Point.Lat, Point.Lon], { icon: greenIcon }).addTo(mymap);
-	}
-	// Si on affiche un km
-	if (Math.floor(LastPoint.KM) != uiCountKM) 
-	{
-		uiCountKM = Math.floor(LastPoint.KM);
-		// Ajout Marker à position trouver
-		L.circleMarker([Point.Lat, Point.Lon], {
-			color: 'white',
-			opacity: 1,
-			weight: 3,
-			fillColor: "#1388da",
-			fill: true,
-			fillOpacity: 1,
-			radius: 8
-		}).addTo(mymap);
+    // Segment du profil : dessiné pour CHAQUE point
+    const ligne = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    ligne.setAttribute("x1", TransformDistanceEnPxl(LastPoint.KM) + DecalageStartWidth);
+    ligne.setAttribute("y1", TransformElevationEnPxl(LastPoint.elevation) + DecalageStartHeight);
+    ligne.setAttribute("x2", TransformDistanceEnPxl(Point.KM) + DecalageStartWidth);
+    ligne.setAttribute("y2", TransformElevationEnPxl(Point.elevation) + DecalageStartHeight);
+ligne.setAttribute("stroke", couleurAltitude(
+    (LastPoint.elevation + Point.elevation) / 2,
+    ElevationMin,
+    ElevationMax
+));
+    ligne.setAttribute("stroke-width", 3);
+    ligne.setAttribute("stroke-linecap", "round");
+    GraphiqueSVG.appendChild(ligne);
 
-	var myIcon = L.divIcon(
-		{
-			className: 'my-div-icon',
-			html: uiCountKM,
-			iconAnchor: [2, 5]
-		}
-	);
-	L.marker([Point.Lat - 0.0005, Point.Lon - 0.0005],
-		{
-			icon: myIcon
-		}).addTo(mymap);
+    // Marqueurs de départ et d'arrivée
+    const ajouterMarqueur = (p, couleur) => {
+        L.marker([p.Lat, p.Lon], {
+            icon: new L.Icon({
+                iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${couleur}.png`,
+                shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png",
+                iconSize: [25, 41],
+                iconAnchor: [12, 41],
+                popupAnchor: [1, -34],
+                shadowSize: [41, 41]
+            })
+        }).addTo(mymap);
+    };
+    if (xStart) ajouterMarqueur(LastPoint, "green");
+    if (xFinish) ajouterMarqueur(Point, "red");
 
-
-	color = "rgb(200,200,200)";
-
-	/****** AJOUT LIGNE DU GRAPHIQUE ELEVATION****/
-	var maLigne1 = document.createElementNS("http://www.w3.org/2000/svg", 'line');
-
-	maLigne1.setAttribute('id', 'LineElevation' + Point.index);
-	maLigne1.setAttribute('x1', posX1 + 'px');
-	maLigne1.setAttribute('y1', posY1 + 'px');
-	maLigne1.setAttribute('x2', posX2 + 'px');
-	maLigne1.setAttribute('y2', Posy2 + 'px');
-	maLigne1.setAttribute('stroke', '#2680fb');
-	maLigne1.setAttribute('stroke-width', 3);
-	maLigne1.setAttribute('stroke-linecap', 'round');
-	GraphiqueSVG.appendChild(maLigne1)
+    // Repère à chaque nouveau kilomètre
+    const km = Math.floor(Point.KM);
+    if (km > uiCountKM) {
+        uiCountKM = km;
+        L.marker([Point.Lat, Point.Lon], {
+            icon: L.divIcon({
+                className: "",
+                html: `<div style="width:22px;height:22px;box-sizing:border-box;border:2px solid white;border-radius:50%;background:#1388da;color:white;font:bold 10px/18px sans-serif;text-align:center">${km}</div>`,
+                iconSize: [22, 22],
+                iconAnchor: [11, 11]
+            })
+        }).addTo(mymap);
+    }
 }
 
-
-}
 
 	// Ajout texte entre chaque point passage
 	function AddTextCoureurRestantPointDePassage( valueStart, valueEnd, GraphiqueSVG ,name,CoureurRestant, Parcours)
@@ -1068,8 +1062,8 @@ function AddPoint(LastPoint, Point, mymap, GraphiqueSVG, xStart, xFinish)
 		
 			// 100 % des coureurs = Height-100;
 			// 
-			HeightPourCent =100 /( Parcours.info.ListLivePointDePassage[0].ListCoureursArrivee.length / CoureurRestant)
-			console.log(HeightPourCent)
+			const total = Parcours.info.ListLivePointDePassage[0].ListCoureursArrivee.length;
+			const HeightPourCent = total > 0 ? Math.min(100, CoureurRestant / total * 100) : 100;
 
 			DistancenPxl = StartPxl + ((EndPxl -StartPxl) /2)
 

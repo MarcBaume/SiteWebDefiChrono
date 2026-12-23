@@ -5,7 +5,7 @@
 	require_once __DIR__ . "/../includes/dataRaceSelected.php";
 $ArrayParcours = [];
 ?>
-	<script src="/../js/maps.js"></script>
+<script src="/js/maps.js?v=2"></script>
 <div id="Top1"></div>
         <a href="#Top1" id="GoToTop" class="GoToTop" style ="visibility :hidden ;z-index:3000;" >
     <i class="fa fa-arrow-up" style= "font-size: 50px;margin:2px;"></i>
@@ -349,137 +349,12 @@ src="<?php echo 'https://www.youtube.com/embed/'.  $course ["Video"]?>">
 
 ?>
 <script>
-
-/*_____________________________________________________________________
-
-			Enregistrement sur le "coordonnée"	des valeur de position du text sur le graphique de dénivellé 
-_____________________________________________________________________*/
-
-function ChangOffsetText()
-{
-	$('formOffset').request({
-		onComplete: function(transport){
-		console.log('1');
-			var errors = transport.responseText.evalJSON();
-			var message = "";
-			
-			for (var id in errors)
-			{
-				console.log("id" + errors[id]);
-				message = message+ "\n - "+ errors[id];
-			}
-					console.log(message);
-			if (message = "")
-			{
-				alert("Félicitations !");
-			}
-			else
-			{
-				alert("Veuillez vérifier les champs suivants : "+ message);
-			}
-		
-		}
-	});
-}
-
-function TableResume(IDSVG, ColimgEtapePara)
-{
-	
-	TableTotal2 = document.createElement('Table');
-	TableTotal2.style.width ="100%";
-	tr1 = document.createElement('Tr');
-	
-	td1 = document.createElement('Td');
-	td1.style.width = "20%";
-	td1.innerHTML = "Total distance : ";
-	tr1.append(td1);
-	
-	td2 = document.createElement('Td');
-	td2.style.width = "15%";
-	td2.setAttribute("id", IDSVG+"TotalKM");
-	tr1.append(td2);
-	
-	td3 = document.createElement('Td');
-	td3.style.width = "20%";
-	td3.innerHTML = "Total D+ : ";
-	tr1.append(td3);
-	
-	td4 = document.createElement('Td');
-	td4.style.width = "15%";
-	td4.setAttribute("id", IDSVG+"ELevationTotal");
-	tr1.append(td4);
-	
-	td5 = document.createElement('Td');
-	td5.style.width = "20%";
-	td5.innerHTML = "Total D- : ";
-	tr1.append(td5);
-	
-	td6 = document.createElement('Td');
-	td6.style.width = "15%";
-	td6.setAttribute("id", IDSVG+"DiminutionTotal");
-	tr1.append(td6);
-	TableTotal2.append(tr1);
-	
-	tr2 = document.createElement('Tr');
-	
-	td11 = document.createElement('Td');
-	td11.style.width = "20%";
-	td11.innerHTML = "altitude Min : ";
-	tr2.append(td11);
-	
-	td12 = document.createElement('Td');
-	td12.style.width = "15%";
-	td12.setAttribute("id", IDSVG+"ElevationMin");
-	tr2.append(td12);
-	
-	td13 = document.createElement('Td');
-	td13.style.width = "20%";
-	td13.innerHTML = "altitude Max :";
-	tr2.append(td13);
-	
-	td14 = document.createElement('Td');
-	td14.style.width = "15%";
-	td14.setAttribute("id", IDSVG+"ElevationMax");
-	tr2.append(td14);
-	TableTotal2.append(tr2);
-	
-	//ColimgEtapePara.append(TableTotal2);
-	
-}
-
-function downloadSvg( ) {
-	var svg = document.getElementById("image1");
-	var fileName = "image1.png";
-  var copy = svg.cloneNode(true);
-  copyStylesInline(copy, svg);
-  var canvas = document.createElement("canvas");
-  var bbox = svg.getBBox();
-  canvas.width = bbox.width;
-  canvas.height = bbox.height;
-  var ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, bbox.width, bbox.height);
-  var data = (new XMLSerializer()).serializeToString(copy);
-  var DOMURL = window.URL || window.webkitURL || window;
-  var img = new Image();
-  var svgBlob = new Blob([data], {type: "image/svg+xml;charset=utf-8"});
-  var url = DOMURL.createObjectURL(svgBlob);
-  img.onload = function () {
-    ctx.drawImage(img, 0, 0);
-    DOMURL.revokeObjectURL(url);
-    if (typeof navigator !== "undefined" && navigator.msSaveOrOpenBlob)
-    {
-        var blob = canvas.msToBlob();         
-        navigator.msSaveOrOpenBlob(blob, fileName);
-    } 
-    else {
-        var imgURI = canvas
-            .toDataURL("image/png")
-            .replace("image/png", "image/octet-stream");
-        triggerDownload(imgURI, fileName);
-    }
-    document.removeChild(canvas);
-  };
-  img.src = url;
+function ajouterCarte(conteneur, id, fichierGPX) {
+    const div = document.createElement("div");
+    div.id = id;
+    div.style.width = "100%";
+    conteneur.append(div);
+    funReadGPXFile(id, fichierGPX, div);
 }
 
 </script> 
@@ -802,7 +677,8 @@ for (var i = 0; i < ArrayParcours.length; i++)
 			
 		console.log("Parcours");
 		console.log(ParcoursObj);
-		funAddSvg(ParcoursObj.nom, ParcoursObj.GPX, DivimgEtapePara);
+		// Remplace : funReadGPXFile(ParcoursObj.nom, ParcoursObj.GPX);
+ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 
 		TableGpxParcours.style.width = "80%";
 		TableGpxParcours.style.margin = "20px";
@@ -1197,22 +1073,8 @@ for (var i = 0; i < ArrayParcours.length; i++)
 				
 					if ( EtapeObj1.GPX.length > 0)
 					{
-
-						let ColimgEtapePara =	document.createElement('div');
-						
-
-						ColimgEtapePara.width = "80%";
-					/*	let ImageEtape = document.createElement('img');
-						ImageEtape.src =  EtapeObj.Image;
-						ImageEtape.className += "imgCenter";
-						ImageEtape.style.width = "80%"
-						ImageEtape.style.textAlign  ="center";
-						ColimgEtapePara.append(ImageEtape);*/
-						RowsTableEtape.append(ColimgEtapePara);
-						//mapSvg("Etape " +(j +1)+DepartObj.Nom, EtapeObj.GPX, ColimgEtapePara);
-
-						funAddSvg(DepartObj.Nom + EtapeObj1.Nom, EtapeObj1.GPX, ColimgEtapePara);
-						TableEtape.append(RowsTableEtape);	
+					const cellule = TableEtape.insertRow().insertCell();
+						ajouterCarte(cellule, `carte_${i}_${h}_${j}`, EtapeObj1.GPX);
 					}								
 					if ( EtapeObj1.Graph != null && EtapeObj1.Graph.length > 0)
 					{
@@ -1225,8 +1087,8 @@ for (var i = 0; i < ArrayParcours.length; i++)
 						ImageEtape1.style.textAlign  ="center";
 						ImageEtape1.style.borderRadius  ="10px";
 						ColimgEtapePara.append(ImageEtape1);
-						RowsTableEtape1.append(ColimgEtapePara1);
-						TableEtape.append(RowsTableEtape1);	
+						RowsTableEtape.append(ColimgEtapePara1);
+						TableEtape.append(RowsTableEtape);	
 					}
 				DepartPara.append(TableEtape);
 				}
@@ -1261,36 +1123,20 @@ for (var i = 0; i < ArrayParcours.length; i++)
 						TableEtape.append(RowsTableEtape);			
 					}
 
-					if ( EtapeObj1.Graph != null && EtapeObj1.Graph.length > 0)
-					{
-						let RowsTableEtape1 =	document.createElement('tr');
-						let ColimgEtapePara1 =	document.createElement('td');
-						ColimgEtapePara1.width = "80%";
-						let ImageEtape1 = document.createElement('img');
-						ImageEtape1.src =  EtapeObj1.Graph;
-						ImageEtape1.className += "imgCenter";
-						ImageEtape1.style.width = "80%"
-						ImageEtape1.style.textAlign  ="center";
-						ImageEtape1.style.borderRadius  ="10px";
-						ColimgEtapePara1.append(ImageEtape1);
-						RowsTableEtape1.append(ColimgEtapePara1);
-						TableEtape.append(RowsTableEtape1);	
+					if (EtapeObj1.GPX != null && EtapeObj1.GPX.length > 0) {
+						const cellule = TableEtape.insertRow().insertCell();
+						ajouterCarte(cellule, `carte_${i}_${h}_${j}`, EtapeObj1.GPX);
 					}
-
-					if ( EtapeObj1.GPX != null && EtapeObj1.GPX.length > 0)
-					{
-
-						let RowsTableEtape1 =	document.createElement('tr');
-						let ColimgEtapePara1 =	document.createElement('td');
-						let DivimgEtapePara =	document.createElement('div');
-
-						ColimgEtapePara1.width = "80%";
-						ColimgEtapePara1.append(DivimgEtapePara);
-						RowsTableEtape1.append(ColimgEtapePara1);
-						TableEtape.append(RowsTableEtape1);
-					//	mapSvg("Etape " +(j +1)+EtapeObj1.info.Nom._Value, EtapeObj1.GPX, DivimgEtapePara);
-						funAddSvg(DepartObj.Nom + EtapeObj1.Nom, EtapeObj1.GPX, DivimgEtapePara);
-					}	
+					if (EtapeObj1.Graph != null && EtapeObj1.Graph.length > 0) {
+						const cellule = TableEtape.insertRow().insertCell();
+						const image = document.createElement("img");
+						image.src = EtapeObj1.Graph;
+						image.className = "imgCenter";
+						image.style.width = "80%";
+						image.style.borderRadius = "10px";
+						cellule.append(image);
+					}
+				
 				}
 			}						
 			
@@ -1378,7 +1224,8 @@ for (var i = 0; i < ArrayParcours.length; i++)
 							let DivDisc = document.createElement('div');
 							DivDisc.style.width = "80%"
 							DivDisc.style.textAlign  ="center";
-							funAddSvg("Disc" +(d +1)+DepartObj.info.Nom._Value, EtapeObj.GPX, DivDisc);
+							// Remplace : funReadGPXFile("Disc" + (d +1) + ..., EtapeObj.GPX);
+							ajouterCarte(DivDisc, `carte_${i}_${h}_${j}_${d}`, DisciplineObj.GPX);
 							ColimgDiscPara1.append(DivDisc);
 							RowsTableDisc1.append(ColimgDiscPara1);
 							TableDisc.append(RowsTableDisc1);	
@@ -1617,44 +1464,6 @@ for (var i = 0; i < ArrayParcours.length; i++)
 	
 newDiv.id = "Information";
 b.append(newDiv);
-
-/************************** Apres crétion du DOm obligatoire pour fichier gpx*/
-
-for (var i = 0; i < ArrayParcours.length; i++) 
-{
-	if (ArrayParcours[i].GPX != null && ArrayParcours[i].GPX.length > 0)
-	{
-		funCreateDrawerMap(ArrayParcours[i].nom , ArrayParcours[i].GPX);
-	}
-	else
-	{
-		for (var h = 0; h < ArrayParcours[i].ArrayDepart.length; h++)
-		{
-			if ( ArrayParcours[i].ArrayDepart[h].ArrayEtape!= null)
-			{
-				for (var j = 0; j < ArrayParcours[i].ArrayDepart[h].ArrayEtape.length; j++)
-				{
-					if ( ArrayParcours[i].ArrayDepart[h].ArrayEtape[j].GPX != null && ArrayParcours[i].ArrayDepart[h].ArrayEtape[j].GPX.length > 0)
-					{
-					
-						funCreateDrawerMap(ArrayParcours[i].ArrayDepart[h].Nom +  ArrayParcours[i].ArrayDepart[h].ArrayEtape[j].Nom, ArrayParcours[i].ArrayDepart[h].ArrayEtape[j].GPX);
-					}
-				}
-				if ( ArrayParcours[i].ArrayDepart[h].ArrayDiscipline != null)
-				{
-					for (var z = 0; z < ArrayParcours[i].ArrayDepart[h].ArrayDiscipline.ListItem.length; z++)
-					{
-						if ( ArrayParcours[i].ArrayDepart[h].ArrayDiscipline[z].GPX.length > 0)
-						{
-							funCreateDrawerMap("Disc" +(z +1)+ArrayParcours[i].ArrayDepart[h].Nom, ArrayParcours[i].ArrayDepart[h].ArrayDiscipline[z].GPX);
-						}
-					}
-				}
-			}	
-		}
-	}
-}
-
 /*** Obtenir position de base des élément */
 
 	for (var i = 0; i < ArrayParcours.length; i++) 

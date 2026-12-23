@@ -1447,56 +1447,6 @@ padding-left:10px">
 			}
 		}?>
 	}
-		
-		function AddButtonPointdePassage(PointDePassageInfo)
-		{
-				// Création bouton par nouveau point de passage 
-				const button = document.createElement('button');
-				var FormPointPassage= document.getElementById('FormPointPassage');
-				var FormTypeClassement= document.getElementById('FormTypeClassement');
-
-				// Si on a choisie le point de passage 
-				if (FormPointPassage.value == PointDePassageInfo.Nom._Value)
-				{
-					button.classList.add("ButtonResultatSelected");
-					AddButtonTypeResultat(PointDePassageInfo);
-				}
-				
-				// Set the button text to 'Can you click me?'
-				// Point de passage
-				if (PointDePassageInfo.EType == 0)
-				{
-					button.innerHTML = "<i style='margin-right:5px' class='fa fa-circle'></i>" + PointDePassageInfo.Nom._Value;
-				}
-				// Depart
-				else if (PointDePassageInfo.EType == 1)
-				{
-					button.innerHTML = "<i style='margin-right:5px' class='fa fa-flag'></i>" + PointDePassageInfo.Nom._Value;
-				}
-				// Arrivée
-				else  if (PointDePassageInfo.EType == 2)
-				{
-					button.innerHTML = "<i style='margin-right:5px' class='fa fa-flag-checkered'></i>" + PointDePassageInfo.Nom._Value;
-				}
-				button.classList.add("ButtonResultat");
-				var PointPassage= new Object();	
-				var ListCoureur = new Array();
-				PointPassage.Info = PointDePassageInfo;
-				PointPassage.ListCoureur = ListCoureur;
-				ListPointPassage.push(PointPassage);
-
-			/*	DivAllPoint= document.getElementById('Allpointpassage');
-				DivAllPoint.appendChild(button);*/
-
-				// évenemnt ajout colonne dans tableau
-				button.addEventListener("click", function()
-				{
-					// Quand on sélectionne la point de passage on signal au formulaire que le point est sélectionné
-					var FormSendIndfo= document.getElementById('FormSendIndfo');
-					FormPointPassage.value = PointDePassageInfo.Nom._Value;
-					FormSendIndfo.submit();
-				}, false);
-		}
 	
 		function funMenuNomClassement(ListCoureurs,general)
 		{

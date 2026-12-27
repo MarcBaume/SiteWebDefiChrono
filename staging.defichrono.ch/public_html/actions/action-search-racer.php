@@ -11,7 +11,7 @@ try {
     ];
 
     // Tables dans lesquelles effectuer la recherche
-    $tables = [ 'Membres','inscription', 'ListePersonnes'];
+    $tables = ['inscription', 'Membres', 'ListePersonnes'];
 
     $array = [];
     $doublons = [];
@@ -20,7 +20,8 @@ try {
 
         $sql = "SELECT * FROM `$table`
                 WHERE Nom LIKE :nom
-                AND Prenom LIKE :prenom";
+                AND Prenom LIKE :prenom
+                ORDER BY id DESC";
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);

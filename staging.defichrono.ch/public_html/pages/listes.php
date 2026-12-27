@@ -16,6 +16,10 @@
 </a>
   <div  id="TableauResulat">
  <?php
+ 	function nettoyerNom(?string $nom): string
+{
+    return preg_replace('/^\s*\d+\s+(?=\d)/u', '', $nom ?? '') ?? '';
+}
 $row = 1;
 $start_array = false;
 $numetape = isset($_GET['Etape']) ? (int) $_GET['Etape'] : 0;
@@ -94,26 +98,27 @@ if (count($resultats) > 0) {
 		$c= $c +1;
 		$m= $m +1;
 	}
-	
+	$NomDepart = nettoyerNom($donnees['NomDepart'] );
+	$NomParcours = nettoyerNom($donnees['parcours'] );
 // Nouveau départ affichage du total
-	if ( $donnees['NomDepart'] != $NomDepartTampon && "En Attente"<>  $donnees['Payer'] )
+	if ( $NomDepart != $NomDepartTampon && "En Attente"<>  $donnees['Payer'] )
 	{
-		if ($NomDepartTampon!=("")){
+		if ($NomDepart!=("")){
 		?></table> 
         </center><?php
 		echo "</br><i style ='font-size: 14px;margin-left :5%'>Nombres concurrents inscrits pour ce départ : <b>". $m."</b></i>";
 		$m = 0;
 		}
-		$NomDepartTampon = $donnees['NomDepart'] ;
+		$NomDepartTampon = $NomDepart ;
 	?>
 	<h2 style ='margin-left :5%'> 
-        <?php echo substr($donnees['parcours'],2)   ?> 
+        <?php echo $NomParcours   ?> 
     </h2>
     <?php
-    if ( $donnees['NomDepart'] != $donnees['parcours']   )
+    if ( $NomDepart != $NomParcours)
     {?>
 	<h2 style ='margin-left :5%'> 
-        <?php echo $donnees['NomDepart']   ?> 
+        <?php echo $NomDepart ; ?> 
     </h2>
     <?php
     }

@@ -4,7 +4,6 @@
 body
 {
 	width:100%;
-  min-width: 750px ;
    margin: auto; /* Pour centrer notre page */
    margin-top: 0px; /* Pour �viter de coller avec le haut de la fen�tre du navigateur. Essayez d'enlever pour voir ! */
    margin-bottom: 20px;    /* Idem pour le bas du navigateur */
@@ -478,6 +477,25 @@ width:100%;
   min-height: 80px;
   color: #3D6CA4;
 }
+
+.programme {
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.programme .ButtonResultat {
+  display: flex;
+  align-items: center;
+  width: 80%;
+  justify-content: center;    /* centre le contenu du bouton */
+  margin: 0 !important;       /* annule le margin en ligne */
+  box-sizing: border-box;
+}
+
+.programme .ButtonResultat td:nth-child(3) { flex: 1; }  /* pousse l'icône info à droite */
 .Button{
   box-shadow:  0 4px 4px 0 rgba(61, 108, 64, 0.1), 0 4px 4px 0 rgba(6, 108, 64, 0.09);
  padding: 10px;
@@ -1051,6 +1069,12 @@ padding : 3px;
         padding: 5px 3px;
       overflow-wrap: break-word;
     }
+      td { font-size: 14px; }
+    .titleParcours { font-size: 110%; }
+    img, iframe { max-width: 100%; }
+
+    /* Grand tableau : défilement horizontal dans le tableau seulement */
+    .tableau-inscrits { display: block; overflow-x: auto; }
 }
 
 /* Tablettes */

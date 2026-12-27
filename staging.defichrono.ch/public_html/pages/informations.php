@@ -356,7 +356,7 @@ function ajouterCarte(conteneur, id, fichierGPX) {
     conteneur.append(div);
     funReadGPXFile(id, fichierGPX, div);
 }
-
+const nettoyerNom = (nom) => (nom ?? "").replace(/^\s*\d+\s+(?=\d)/, "");
 </script> 
 
 <!---  ********************************************************
@@ -543,15 +543,16 @@ let b = document.body;
 xEtape = false;
 let newDiv = document.createElement("div");
 TableProgramme = document.getElementById("TableProgramme");
+	// Une seule fois, après la création de TableProgramme
+TableProgramme.classList.add("programme");
 TableProgramme.style.maxWidth = "800px";
   // ********** POUR CHAQUE PARCOURS ***************/
 for (var i = 0; i < ArrayParcours.length; i++) 
 {
-
-	var ParcoursObj = new Object();
-	ParcoursObj = ArrayParcours[i];
+	const ParcoursObj = ArrayParcours[i];
 	let ParcoursPara  = null ;
 
+	
 	// Si il existe plusieurs parcours
 
 	// Programme Manifestation
@@ -562,7 +563,8 @@ for (var i = 0; i < ArrayParcours.length; i++)
 
 		ParcoursPara = document.createElement('fieldset');
         LineProgramme = document.createElement('tr');
-        LineProgramme.style.background = '#BCDDFD';
+	
+        LineProgramme.classList.add("ButtonResultat");
         LineProgramme.style.margin = '5px';
 
         ColIcone = document.createElement('td');
@@ -589,7 +591,15 @@ for (var i = 0; i < ArrayParcours.length; i++)
 		ColMenu = document.createElement('td');
 	
 		ParcoursMenu = document.createElement('a');
-		ParcoursMenu.innerHTML = DepartObj.info.Nom._Value;
+		if (ParcoursObj.info.Nom._Value != DepartObj.info.Nom._Value)
+		{
+			ParcoursMenu.innerHTML = ParcoursObj.info.Nom._Value + " "+DepartObj.info.Nom._Value;
+		}
+		else
+		{
+			ParcoursMenu.innerHTML = DepartObj.info.Nom._Value;
+		}
+
         ParcoursMenu.style.marginLeft = "10px";
 		ParcoursMenu.style.width = "80%";
 
@@ -1511,10 +1521,6 @@ window.onscroll = function () {
   }
  
 };
-
-
-
-
 
 	function copyStylesInline(destinationNode, sourceNode) {
 	var containerElements = ["svg","g"];

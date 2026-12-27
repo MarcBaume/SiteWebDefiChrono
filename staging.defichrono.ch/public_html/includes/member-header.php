@@ -17,7 +17,7 @@ require_once __DIR__ . "/MysqlConnect.php";
 	<meta name="robots" content="noindex, nofollow">
 			<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Rubik">
 
-	<meta name="viewport" content="width=device-width, maximum-scale=1.0, user-scalable=yes">
+	<meta name="viewport" content="width=750">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
 <?php

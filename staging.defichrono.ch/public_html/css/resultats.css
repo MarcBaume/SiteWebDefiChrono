@@ -1,0 +1,238 @@
+/* Page des résultats (pages/resultats.php), en complément de style.css */
+
+[hidden] { display: none !important; }
+
+/* Retour en haut */
+#GoToTop {
+  visibility: hidden;
+  z-index: 3000;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  text-decoration: none;
+  opacity: 1;
+}
+#GoToTop .fa { color: #3D6CA4; font-size: 22px; }
+
+.fieldsetResultat select { cursor: pointer; }
+
+#TypeClassement .fa { font-size: 20px; }
+#NomClassement .fa { font-size: 24px; }
+
+/* Recherche */
+#FilterDepart {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background-color: #D6E9FA;
+}
+#FilterDepart .fa { font-size: 24px; }
+#InputSearch {
+  flex: 1;
+  padding: 5px;
+  font-size: 24px;
+}
+
+#BoutonPdf {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #3D6CA4;
+  color: #FFFFFF;
+  font-size: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#BoutonPdf .fa { color: #FFFFFF; font-size: 18px; }
+#BoutonPdf:disabled { opacity: 0.6; cursor: wait; }
+
+.resultats-message { padding: 10px; }
+.titre-classement .fa {
+  margin: 2px 20px;
+  color: black;
+  font-size: 25px;
+}
+
+/* ---------- Cartes des coureurs ---------- */
+
+.cartes {
+  --colonnes: 52px minmax(0, 1fr) 110px 32px;
+  margin: 10px 12px;
+  color: #22364F;
+}
+.cartes.avec-rangs { --colonnes: 52px minmax(0, 1fr) 190px 110px 32px; }
+
+.entete-cartes,
+.ligne-coureur {
+  display: grid;
+  grid-template-columns: var(--colonnes);
+  gap: 12px;
+  align-items: center;
+}
+
+/* Reste visible pendant le défilement */
+.entete-cartes {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin-bottom: 8px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background-color: #3D6CA4;
+  color: #FFFFFF;
+  font-size: 13px;
+}
+
+.carte {
+  margin-bottom: 8px;
+  overflow: hidden;
+  border: 1px solid #CDDBEC;
+  border-radius: 12px;
+  background-color: #FFFFFF;
+}
+.ligne-coureur { padding: 10px 12px; }
+.ligne-coureur.cliquable { cursor: pointer; }
+.ligne-coureur.cliquable:hover { background-color: #F1F6FC; }
+
+.ligne-coureur .position {
+  color: #3D6CA4;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+}
+.infos { overflow-wrap: anywhere; }
+.infos .nom { font-size: 18px; font-weight: bold; }
+.infos .membres { font-size: 14px; }
+.infos .precisions { color: #5A6C82; font-size: 13px; }
+
+.rangs { white-space: nowrap; }
+.etiquette {
+  display: inline-block;
+  margin: 2px 6px 2px 0;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background-color: #E3EEFA;
+  color: #254A78;
+  font-size: 13px;
+}
+
+.rangs-femme .etiquette { background-color: #FCE4F1; color: #9B1B63; }
+
+.chrono { text-align: right; white-space: nowrap; }
+.chrono .temps { font-size: 20px; font-weight: bold; }
+.chrono .ecart { color: #5A6C82; font-size: 13px; }
+
+.bouton-detail {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: #3D6CA4;
+  cursor: pointer;
+}
+.bouton-detail[aria-expanded="true"] .fa { transform: rotate(180deg); }
+
+/* ---------- Podium ---------- */
+
+.medaille,
+.ligne-coureur .medaille {
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 36px;
+  text-align: center;
+}
+.ligne-coureur .medaille { justify-self: center; }
+.medaille-1, .ligne-coureur .medaille-1 { background-color: #F6D365; color: #5C4300; }
+.medaille-2, .ligne-coureur .medaille-2 { background-color: #D5DAE0; color: #3A434D; }
+.medaille-3, .ligne-coureur .medaille-3 { background-color: #E6B28A; color: #5A2E0E; }
+
+/* ---------- Détail d'un coureur ---------- */
+
+.detail {
+  padding: 4px 16px 12px;
+  border-top: 1px solid #DCE5F0;
+  background-color: #F7FAFD;
+}
+#ViewLiveCoureur .detail p {
+  margin: 10px 0 4px;
+  padding: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: bold;
+}
+.tableau-detail {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.tableau-detail td {
+  padding: 6px 8px;
+  border-top: 1px solid #DCE5F0;
+}
+.tableau-detail .position { width: 44px; font-weight: bold; }
+.tableau-detail .heure { font-size: 13px; white-space: nowrap; }
+.tableau-detail .temps { text-align: right; white-space: nowrap; }
+.tableau-detail .progression { width: 36px; }
+.tableau-detail .progression .fa { font-size: 18px; }
+.icone-detail { color: #3D6CA4; font-size: 16px; }
+
+.icone-homme { color: blue; }
+.icone-femme { color: #FF34FE; }
+.progression-hausse { color: green; }
+.progression-baisse { color: #C25E00; }
+.progression-stable { color: #3D6CA4; }
+
+/* ---------- Classements spéciaux (CSV) : une carte par équipe ---------- */
+
+.tableau-equipes {
+  width: calc(100% - 24px);
+  margin: 10px 12px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #22364F;
+}
+.tableau-equipes th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 8px 12px;
+  background-color: #3D6CA4;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: normal;
+  text-align: left;
+}
+.tableau-equipes th:first-child { width: 64px; border-radius: 8px 0 0 8px; }
+.tableau-equipes th:last-child { border-radius: 0 8px 8px 0; }
+.tableau-equipes .groupe::before {
+  display: block;
+  height: 8px;
+  content: "";
+}
+.tableau-equipes td {
+  padding: 5px 12px;
+  background-color: #FFFFFF;
+}
+.tableau-equipes td:first-child { border-left: 1px solid #CDDBEC; text-align: center; }
+.tableau-equipes td:last-child { border-right: 1px solid #CDDBEC; }
+.tableau-equipes .groupe tr:first-child td { padding-top: 10px; border-top: 1px solid #CDDBEC; }
+.tableau-equipes .groupe tr:first-child td:first-child { border-top-left-radius: 12px; }
+.tableau-equipes .groupe tr:first-child td:last-child { border-top-right-radius: 12px; }
+.tableau-equipes .groupe tr:last-child td { padding-bottom: 10px; border-bottom: 1px solid #CDDBEC; }
+.tableau-equipes .groupe tr:last-child td:first-child { border-bottom-left-radius: 12px; }
+.tableau-equipes .groupe tr:last-child td:last-child { border-bottom-right-radius: 12px; }
+.ligne-equipe td { font-size: 18px; font-weight: bold; }
+.ligne-membre td { color: #5A6C82; font-size: 14px; }

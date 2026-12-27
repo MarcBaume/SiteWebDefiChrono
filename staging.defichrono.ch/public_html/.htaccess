@@ -8,3 +8,8 @@ RedirectMatch 404 /\.git
 <FilesMatch "^(MysqlConnect\.php|\.env|composer\.(json|lock))$">
     Require all denied
 </FilesMatch>
+# Les JSON de résultats contiennent des données personnelles :
+# ils sont lus et filtrés par pages/resultats.php, jamais téléchargés directement
+<FilesMatch "(?i)^Resultats.*\.json$">
+    Require all denied
+</FilesMatch>

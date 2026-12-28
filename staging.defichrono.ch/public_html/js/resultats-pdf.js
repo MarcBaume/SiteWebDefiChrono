@@ -3,6 +3,7 @@
  *
  * ResultatsPdf.telecharger({
  *   titre, sousTitres: [], fichier,
+ *   logos: [manifestation (à gauche) ou null, Défi Chrono (à droite, plus petit)],
  *   sections: [{ titre, entetes: [], lignes: [{ cellules: [], style }] }]
  * })
  * style : 'podium' (trois premiers), 'equipe' (titre d'équipe), 'membre' (membre d'équipe) ou absent
@@ -26,6 +27,10 @@ window.ResultatsPdf = (function () {
 	const BLEU = [61, 108, 164];
 	const TEXTE = [34, 54, 79];
 	const GRIS = [90, 108, 130];
+
+	// Taille maximale des logos (mm) : manifestation à gauche, Défi Chrono à droite
+	const HAUTEUR_LOGOS = 18;
+	const TAILLES_LOGOS = [{ largeur: 60, hauteur: HAUTEUR_LOGOS }, { largeur: 32, hauteur: 12 }];
 
 	const MARGE_CELLULE = 1.4;
 	const TAILLE_TEXTE = 8;
@@ -75,13 +80,48 @@ window.ResultatsPdf = (function () {
 			});
 	}
 
-	function dessinerTitre(pdf, contenu) {
+	/** Charge un logo (SVG, JPG, PNG) et le convertit en JPEG léger ; null s'il est introuvable. */
+	async function chargerLogo(adresse) {
+		if (!adresse) { return null; }
+		try {
+			const image = new Image();
+			image.src = adresse;
+			await image.decode();
+			const echelle = Math.min(1, 700 / Math.max(image.naturalWidth, image.naturalHeight));
+			const canevas = document.createElement('canvas');
+			canevas.width = Math.round(image.naturalWidth * echelle);
+			canevas.height = Math.round(image.naturalHeight * echelle);
+			const dessin = canevas.getContext('2d');
+			dessin.fillStyle = '#FFFFFF';
+			dessin.fillRect(0, 0, canevas.width, canevas.height);
+			dessin.drawImage(image, 0, 0, canevas.width, canevas.height);
+			return { donnees: canevas.toDataURL('image/jpeg', 0.92), largeur: canevas.width, hauteur: canevas.height };
+		} catch (erreur) {
+			console.warn('Logo absent du PDF : ' + adresse, erreur);
+			return null; // le PDF reste utilisable sans logo
+		}
+	}
+
+	/** Premier logo à gauche, second à droite ; retourne la hauteur occupée. */
+	function dessinerLogos(pdf, logos) {
+		logos.forEach(function (logo, index) {
+			if (!logo) { return; }
+			const echelle = Math.min(TAILLES_LOGOS[index].largeur / logo.largeur, TAILLES_LOGOS[index].hauteur / logo.hauteur);
+			const largeur = logo.largeur * echelle;
+			const hauteur = logo.hauteur * echelle;
+			const x = index === 0 ? MARGE : 210 - MARGE - largeur;
+			pdf.addImage(logo.donnees, 'JPEG', x, 8 + (HAUTEUR_LOGOS - hauteur) / 2, largeur, hauteur);
+		});
+		return logos.some(Boolean) ? HAUTEUR_LOGOS + 4 : 0;
+	}
+
+	function dessinerTitre(pdf, contenu, decalage) {
 		pdf.setTextColor(...BLEU).setFont('helvetica', 'bold').setFontSize(16);
-		pdf.text(versLatin(contenu.titre), MARGE, 16);
+		pdf.text(versLatin(contenu.titre), MARGE, 16 + decalage);
 		pdf.setTextColor(...GRIS).setFont('helvetica', 'normal').setFontSize(10);
 		const lignes = pdf.splitTextToSize(versLatin(contenu.sousTitres.join(' - ')), 190);
-		pdf.text(lignes, MARGE, 22);
-		return 22 + lignes.length * 4.5;
+		pdf.text(lignes, MARGE, 22 + decalage);
+		return 22 + decalage + lignes.length * 4.5;
 	}
 
 	/** Largeur (mm) du texte le plus long d'une colonne. */
@@ -163,12 +203,15 @@ window.ResultatsPdf = (function () {
 	}
 
 	async function telecharger(contenu) {
-		await chargerBibliotheques();
+		const [logos] = await Promise.all([
+			Promise.all((contenu.logos || []).map(chargerLogo)),
+			chargerBibliotheques()
+		]);
 		const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
 		pdf.setProperties({ title: versLatin(contenu.titre), author: versLatin('Défi Chrono') });
 		contenu.sections.reduce(function (y, section) {
 			return dessinerSection(pdf, section, y);
-		}, dessinerTitre(pdf, contenu));
+		}, dessinerTitre(pdf, contenu, dessinerLogos(pdf, logos)));
 		numeroterPages(pdf);
 		pdf.save(contenu.fichier);
 	}

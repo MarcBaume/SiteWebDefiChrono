@@ -43,16 +43,22 @@ function listerDossiers(string $chemin): array
     ));
 }
 
-/** Retire le numéro d'ordre d'un parcours : « 1 Course à pied » => « Course à pied ». */
-function nomParcours(string $dossier): string
+/**
+ * Retire le numéro d'ordre d'un parcours ou d'un départ : « 1 Poussins » => « Poussins », « 1 10 km » => « 10 km ».
+ * Un nombre suivi d'une unité fait partie du nom et reste : « 8 km », « 2 x 1.6 km ». Même règle que dans listes.php.
+ */
+function nomSansNumero(?string $dossier): string
 {
-    return preg_replace('/^\s*\d+\s+/u', '', $dossier) ?? $dossier;
+    $unites = 'km|m|miles?|x|h|min|ans|tours?|[ée]tapes?|heures?|coureurs?|personnes?';
+    return preg_replace('/^\s*\d+\s+(?!(?:' . $unites . ')(?![\p{L}\d]))(?=\S)/iu', '', $dossier ?? '') ?? (string) $dossier;
 }
 
-/** Retire le numéro d'ordre d'un départ seulement si un autre nombre suit : « 1 10 km » => « 10 km ». */
-function nomDepart(string $dossier): string
+/** Vrai si le parcours n'a qu'un seul départ, qui porte le même nom que lui. */
+function memeNomQueDepart(string $cheminCourse, string $parcours): bool
 {
-    return preg_replace('/^\s*\d+\s+(?=\d)/u', '', $dossier) ?? $dossier;
+    $departs = listerDossiers("$cheminCourse/$parcours");
+    return count($departs) === 1
+        && mb_strtolower(trim(nomSansNumero($departs[0]))) === mb_strtolower(trim(nomSansNumero($parcours)));
 }
 
 /** Lit un fichier JSON ; retourne un tableau vide s'il est absent ou invalide. */
@@ -221,14 +227,22 @@ function cheminVersUrl(string $chemin): string
 function afficherSelection(string $parametre, string $legende, string $invite, array $options, int $selection): void
 {
     ?>
-    <fieldset class="fieldsetResultat">
-        <legend class="LegendResultat"><?= echapper($legende) ?></legend>
+    <label class="selection<?= $selection === 0 ? ' a-choisir' : '' ?>">
+        <span class="icone-selection">
+            <?php if ($parametre === 'Etape'): ?>
+                <i class="fa fa-flag"></i>
+            <?php else: ?>
+                <img src="/Icones/<?= $legende === 'Parcours' ? 'IconeParcoursBlanc' : 'IconeDepartBlanc' ?>.png" alt="">
+            <?php endif; ?>
+        </span>
+        <span class="legende-selection"><?= echapper($legende) ?></span>
         <select data-parametre="<?= echapper($parametre) ?>" aria-label="<?= echapper($legende) ?>">
             <option value="0"><?= echapper($invite) ?></option>
             <?php foreach ($options as $valeur => $libelle): ?>
                 <option value="<?= (int) $valeur ?>"<?= $valeur === $selection ? ' selected' : '' ?>><?= echapper($libelle) ?></option>
             <?php endforeach; ?>
         </select>
-    </fieldset>
+        <i class="fa fa-chevron-down fleche-selection"></i>
+    </label>
     <?php
 }

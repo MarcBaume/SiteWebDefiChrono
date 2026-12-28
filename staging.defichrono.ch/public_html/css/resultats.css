@@ -20,7 +20,82 @@
 }
 #GoToTop .fa { color: #3D6CA4; font-size: 22px; }
 
-.fieldsetResultat select { cursor: pointer; }
+/* Choix du parcours, du départ et de l'étape : côte à côte, alignés avec le menu */
+.selections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 12px 20px;
+}
+.selections:empty { display: none; }
+/* Un choix seul sur sa ligne prend toute la largeur */
+.selection:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+.selection {
+  position: relative;
+  display: block;
+  height: 72px;
+  overflow: hidden;
+  border: 1px solid #3D6CA4;
+  border-radius: 5px;
+  background-color: #BCDDFD;
+  color: #000000;
+}
+.icone-selection {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  background-color: #3D6CA4;
+  color: #FFFFFF;
+  font-size: 30px;
+  pointer-events: none;
+}
+.icone-selection img { width: 44px; height: 44px; object-fit: contain; }
+.legende-selection {
+  position: absolute;
+  top: 10px;
+  left: 76px;
+  color: #254A78;
+  font-size: 15px;
+  pointer-events: none;
+}
+/* Le menu couvre tout le bloc : on peut cliquer n'importe où */
+.selection select {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 26px 44px 4px 76px;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: #000000;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.selection select option { background-color: #FFFFFF; font-weight: normal; }
+.fleche-selection {
+  position: absolute;
+  top: 27px;
+  right: 16px;
+  color: #3D6CA4;
+  font-size: 18px;
+  pointer-events: none;
+}
+/* Pas encore choisi : fond blanc pour attirer l'œil */
+.selection.a-choisir { background-color: #FFFFFF; }
+.selection.a-choisir select { color: #3D6CA4; font-weight: normal; }
+.selection:hover { background-color: #DCEBFB; }
+.selection:focus-within { outline: 3px solid #22364F; outline-offset: 2px; }
 
 #TypeClassement .fa { font-size: 20px; }
 #NomClassement .fa { font-size: 24px; }

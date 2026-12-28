@@ -530,6 +530,7 @@
 			const nomFichier = ['Resultats', config.titres.course].concat(config.titres.details, estSpecial || estScratch ? [] : groupe || [])
 				.join('_').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_]+/g, '-');
 			await window.ResultatsPdf.telecharger({
+				logos: config.logosPdf || [],
 				titre: config.titres.course,
 				sousTitres: config.titres.details,
 				fichier: nomFichier + '.pdf',

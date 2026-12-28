@@ -90,14 +90,22 @@ $resultats = $fichierResultats === null ? null : lireResultatsPublics($fichierRe
 
 // Titres du PDF ; parcours et départ portent souvent le même nom
 $detailsPdf = $numEtape === 0 ? [] : array_values(array_unique(array_filter([
-    nomParcours($parcours),
-    nomParcours($depart),
+    nomSansNumero($parcours),
+    nomSansNumero($depart),
     count($listeEtapes) > 1 ? $listeEtapes[$numEtape] : '',
     $boutonsClassement[$typeClassement] ?? '',
 ])));
 
+// Logos du PDF : la manifestation à gauche si elle en a un, Défi Chrono à droite
+$logoCourse = "$cheminCourse/info/images/logo.jpg";
+$logosPdf   = [
+    is_file($logoCourse) ? cheminVersUrl($logoCourse) : null,
+    '../images/LogoDefiChrono.svg',
+];
+
 $configuration = [
     'titres'         => ['course' => "$NOM_COURSE $ANNEE_COURSE", 'details' => $detailsPdf],
+    'logosPdf'       => $logosPdf,
     'typeClassement' => $typeClassement,
     'nomClassement'  => parametreTexte('NomClassement'),
     'general'        => $estGeneral,
@@ -128,17 +136,29 @@ $configuration = [
 <?php
 /************************** Listes déroulantes **************************/
 
+echo '<div class="selections">';
 if (count($listeParcours) > 1) {
-    $options = array_combine(range(1, count($listeParcours)), array_map('nomParcours', $listeParcours));
-    afficherSelection('Parcours', 'Parcours', 'Sélectionne un parcours', $options, $numParcours);
+    $options = array_combine(range(1, count($listeParcours)), array_map('nomSansNumero', $listeParcours));
+    // Parcours et départ de même nom : un seul menu, appelé « Départ ».
+    // Tant que rien n'est choisi, il faut que ce soit le cas de tous les parcours.
+    $memeNom = true;
+    foreach ($parcours === null ? $listeParcours : [$parcours] as $dossier) {
+        $memeNom = $memeNom && memeNomQueDepart($cheminCourse, $dossier);
+    }
+    if ($memeNom) {
+        afficherSelection('Parcours', 'Départ', 'Sélectionne un départ', $options, $numParcours);
+    } else {
+        afficherSelection('Parcours', 'Parcours', 'Sélectionne un parcours', $options, $numParcours);
+    }
 }
 if (count($listeDeparts) > 1) {
-    $options = array_combine(range(1, count($listeDeparts)), array_map('nomDepart', $listeDeparts));
+    $options = array_combine(range(1, count($listeDeparts)), array_map('nomSansNumero', $listeDeparts));
     afficherSelection('Depart', 'Départ', 'Sélectionne un départ', $options, $numDepart);
 }
 if (count($listeEtapes) > 1) {
     afficherSelection('Etape', 'Étape', 'Sélectionne une étape', $listeEtapes, $numEtape);
 }
+echo '</div>';
 if ($depart === null) {
     include __DIR__ . '/../includes/sponsors.php';
 }

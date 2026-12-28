@@ -1,462 +1,236 @@
-﻿<?php
-	require_once __DIR__ . "/../includes/Header.php";	
-		require_once __DIR__ . "/../includes/dataRaceSelected.php";	
-	require_once __DIR__ . "/../includes/menuPages.php";
-	// initialisation des variables
-	$nbrFile = 0;
-	$c = -1;
-	$m = -1;
-	$NomDepartTampon = '';
-	$relais = 0;
-	$NbrEtape = 1;
-?>
-  <div id="Top1"></div>
-        <a href="#Top1" id="GoToTop" class="GoToTop" style ="visibility :hidden ;z-index:3000;" >
-    <i class="fa fa-arrow-up" style= "font-size: 50px;margin:2px;"></i>
-</a>
-  <div  id="TableauResulat">
- <?php
- 	function nettoyerNom(?string $nom): string
-{
-    return preg_replace('/^\s*\d+\s+(?=\d)/u', '', $nom ?? '') ?? '';
+<?php
+/* Liste de départ d'une course : un tableau par départ. */
+require_once __DIR__ . "/../includes/Header.php";
+require_once __DIR__ . "/../includes/dataRaceSelected.php";
+
+if (empty($course)) {
+    echo '<p>Aucune course sélectionnée.</p></body></html>';
+    exit;
 }
-$row = 1;
-$start_array = false;
-$numetape = isset($_GET['Etape']) ? (int) $_GET['Etape'] : 0;
-$Parcours = $_GET['Parcours'] ?? '';
-$NbrEtape = isset($_GET['NbrEtape']) ? (int) $_GET['NbrEtape'] : 1;
-// Afficher la liste des départ Dossier dans la course ;
-$pathfolder = "../courses/".$NOM_COURSE.$ANNEE_COURSE;
-// Création de la liste de toutes les Parcours
-$files1 = scandir($pathfolder);
-   foreach ($files1  as $key => $value) 
-   { 
-	   if(is_dir($pathfolder ."/".$value))
-	   {
-			// Affichage dans la liste des départ dans le menu 
-			if (strlen($value) >2 && $value != "info") 
-			{
-			$nbrFile++;
-			}
-			
-		}
-			
-	}
+require_once __DIR__ . "/../includes/menuPages.php";
 
-if ($nbrFile> 0)
+function h($texte): string
 {
-?>
-
-
-
-<!--                            ******* */
-            Affichage de la lsite de départ selon le tri sélectionné
-
--->
-	<?php
-if (empty($_GET['Parcours'])) {
-
-    $sql = 'SELECT *
-            FROM inscription
-            WHERE course = :course
-            ORDER BY parcours ASC, NomDepart ASC, Nom ASC';
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        'course' => $NOM_COURSE . $ANNEE_COURSE
-    ]);
-
-} else {
-
-    $sql = 'SELECT *
-            FROM inscription
-            WHERE course = :course
-            AND parcours = :parcours
-            ORDER BY Nom ASC';
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        'course' => $NOM_COURSE . $ANNEE_COURSE,
-        'parcours' => $_GET['Parcours']
-    ]);
+    return htmlspecialchars(trim((string) $texte));
 }
-	 $c=-1;
-	 $m = -1;
-    // On affiche chaque entrée une à une
-	
-	  // On affiche chaque entrée une à une
-$resultats = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-if (count($resultats) > 0) {
-    foreach ($resultats as $donnees) {
-        // Ton code d'affichage
+/**
+ * Enlève le numéro de tri placé devant un nom : « 3 Walking » donne « Walking », « 1 8 km » donne « 8 km ».
+ * Un nombre suivi d'une unité fait partie du nom et reste : « 8 km », « 2 x 1.6 km », « 4 étapes ».
+ */
+function nettoyerNom(?string $nom): string
+{
+    $unites = 'km|m|miles?|x|h|min|ans|tours?|[ée]tapes?|heures?|coureurs?|personnes?';
+    return preg_replace('/^\s*\d+\s+(?!(?:' . $unites . ')(?![\p{L}\d]))(?=\S)/iu', '', $nom ?? '') ?? (string) $nom;
+}
 
- 
-	$ArrayDepart =explode(";",$donnees['NomDepart']);
-	if ("En Attente"<>  $donnees['Payer']  || $course ["AllPeopleOnStartList"])
-	{
-		$c= $c +1;
-		$m= $m +1;
-	}
-	$NomDepart = nettoyerNom($donnees['NomDepart'] );
-	$NomParcours = nettoyerNom($donnees['parcours'] );
-// Nouveau départ affichage du total
-	if ( $NomDepart != $NomDepartTampon && "En Attente"<>  $donnees['Payer'] )
-	{
-		if ($NomDepart!=("")){
-		?></table> 
-        </center><?php
-		echo "</br><i style ='font-size: 14px;margin-left :5%'>Nombres concurrents inscrits pour ce départ : <b>". $m."</b></i>";
-		$m = 0;
-		}
-		$NomDepartTampon = $NomDepart ;
-	?>
-	<h2 style ='margin-left :5%'> 
-        <?php echo $NomParcours   ?> 
-    </h2>
-    <?php
-    if ( $NomDepart != $NomParcours)
-    {?>
-	<h2 style ='margin-left :5%'> 
-        <?php echo $NomDepart ; ?> 
-    </h2>
-    <?php
+/** Seule l'année de naissance est affichée, jamais la date complète. */
+function anneeNaissance($date): string
+{
+    return preg_match('/(?:19|20)\d{2}/', (string) $date, $trouve) ? $trouve[0] : '';
+}
+
+/** Coureurs d'une équipe : [numéro => « Nom Prénom »]. Vide pour une inscription individuelle. */
+function coureursRelais(array $inscrit): array
+{
+    if (strlen(trim((string) $inscrit['PrenomDisc2'])) < 2) {
+        return [];
     }
+    $coureurs = [];
+    for ($n = 1; $n <= 6; $n++) {
+        $nom = trim($inscrit["NomDisc$n"] . ' ' . $inscrit["PrenomDisc$n"]);
+        if ($nom !== '') {
+            $coureurs[$n] = $nom;
+        }
+    }
+    return $coureurs;
+}
+
+/** Vrai si le paiement est en attente, refusé, annulé ou remboursé. « Sur place » et « Bon » comptent comme valides. */
+function paiementNonValide(array $inscrit): bool
+{
+    $statut = strtolower(trim((string) $inscrit['Payer']));
+    return in_array($statut, ['en attente', 'refusé', 'refused', 'declined', 'cancelled', 'refunded'], true);
+}
+
+/** Icônes de paiement ; avec plusieurs étapes, un drapeau par crédit déjà utilisé. */
+function iconesPaiement(array $inscrit, bool $parEtape): string
+{
+    if (paiementNonValide($inscrit)) {
+        return '<i class="fa fa-hourglass-o icone-attente" title="Paiement non validé"></i>';
+    }
+    $valide = '<i class="fa fa-check-circle icone-valide" title="Inscription validée"></i> ';
+    if (!$parEtape) {
+        return $valide;
+    }
+    $credits  = (int) substr((string) ($inscrit['NbrEtape'] ?? '1'), 0, 1);
+    $utilises = max(0, (int) $inscrit['NombreCreditUtilise']);
+    return str_repeat($valide, max(0, $credits - $utilises))
+        . str_repeat('<i class="fa fa-flag" title="Étape courue"></i> ', $utilises);
+}
+
+/* ------------------------------ Lecture des inscrits ------------------------------ */
+
+$nomDossier = $NOM_COURSE . $ANNEE_COURSE;
+
+// Sans dossier de parcours, la course n'est pas encore prête
+$dossiersParcours = array_filter(
+    glob(__DIR__ . '/../courses/' . addcslashes($nomDossier, '[]*?{}\\') . '/*', GLOB_ONLYDIR) ?: [],
+    fn($dossier) => basename($dossier) !== 'info'
+);
+
+$sql = 'SELECT * FROM inscription WHERE course = :course';
+$parametres = ['course' => $nomDossier];
+if (!empty($_GET['Parcours']) && is_string($_GET['Parcours'])) {
+    $sql .= ' AND parcours = :parcours';
+    $parametres['parcours'] = $_GET['Parcours'];
+}
+$stmt = $pdo->prepare($sql . ' ORDER BY parcours ASC, NomDepart ASC, Nom ASC, Prenom ASC');
+$stmt->execute($parametres);
+
+// Les inscriptions non payées sont cachées, sauf si la course affiche tout le monde (AllPeopleOnStartList)
+$departs = [];
+$total   = 0;
+foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $inscrit) {
+    if (paiementNonValide($inscrit) && empty($course['AllPeopleOnStartList'])) {
+        continue;
+    }
+    $departs[$inscrit['parcours'] . '|' . $inscrit['NomDepart']][] = $inscrit;
+    $total++;
+}
+
+$avecPaiement = !empty($course['InscriptionWithPayment']);
+$parEtape     = (int) ($_GET['NbrEtape'] ?? 1) > 1;
+$avecEquipe   = $NOM_COURSE === 'BCJ Challenge';
+
+// Jura Défi : chaque coureur du relais a sa discipline
+$disciplines = [];
+if (!empty($course['JuraDefi'])) {
+    $disciplines = $ANNEE_COURSE == 2021
+        ? [1 => 'Roller', 'Course', 'VTT', 'Vélo de route', 'Vélo de route', 'VTT']
+        : [1 => 'Roller', 'Course', 'Natation', 'Course Montagne', 'Vélo de route', 'VTT'];
+}
 ?>
-    <center>
-    <table style= "width:95%"> 
- 
- <?php
+<link rel="stylesheet" href="/css/informations.css?v=<?= filemtime(__DIR__ . '/../css/informations.css') ?>">
+<link rel="stylesheet" href="/css/listes.css?v=<?= filemtime(__DIR__ . '/../css/listes.css') ?>">
 
- if (strlen($donnees['PrenomDisc2']) > 1 )
- {
- 
- $relais = 1 ?>
- 		<tr>
-		
-		<th width="15%"> Nom équipe</th>
-		<?php 		
-		if ($val ["JuraDefi"]  && $ANNEE_COURSE == 2021  )
-		{?>
-			<th width="15%"> Roller</th>
-		<?php
-		}
-		else if ($val ["JuraDefi"])
-		{?>
-			<th width="15%"> Roller</th>
-		<?php
-		}
-		else
-		{?>
-			<th width="15%"> Coureur 1 </th>
-		<?php	
-		}?>
-		<?php if (strlen($donnees['PrenomDisc2']) > 1)
-		{
-		$relais = 2 ?>
-			<?php 		if ($val ["JuraDefi"]  )
-			{?>
-				<th width="15%"> Course</th>
-			<?php
-			}
-			else
-			{?>
-				<th width="15%"> Coureur 2 </th>
-			<?php	
-			}?>
-		<?php
-		}?>
-		<?php if (strlen($donnees['PrenomDisc3']) > 1)
-		{
-		$relais = 4 ?>
-	<?php		if ($val ["JuraDefi"]   && $ANNEE_COURSE == 2021 )
-			{?>
-				<th width="15%"> VTT</th>
-			<?php
-			}
-			else if ($val ["JuraDefi"] )
-			{?>
-					<th width="15%">Natation</th>
-			<?php
-			}
-			else
-			{?>
-				<th width="15%"> Coureur 3 </th>
-			<?php	
-			}?>
-		<?php
-		}?>
-		<?php if (strlen($donnees['PrenomDisc4']) > 1)
-		{
-		$relais = 4 ?>
-	<?php 		if ($val ["JuraDefi"]   && $ANNEE_COURSE == 2021 )
-			{?>
-				<th width="15%"> Vélo ce route</th>
-			<?php
-			}
-			else if ($val ["JuraDefi"] )
-			{?>
-					<th width="15%">Course Montagne</th>
-			<?php
-			}
-			else
-			{?>
-				<th width="15%"> Coureur 4 </th>
-			<?php	
-			}?>
-		<?php
-		}?>
-		<?php 
-		if (strlen($donnees['PrenomDisc5']) > 1)
-		{
-		$relais = 5 ?>
-	<?php 		if ($val ["JuraDefi"] )
-			{?>
-					<th width="15%">Vélo de route</th>
-			<?php
-			}
-			else
-			{?>
-				<th width="15%"> Coureur 5 </th>
-			<?php	
-			}?>
-		<?php
-		}?>
-			<?php if (strlen($donnees['PrenomDisc6']) > 1)
-		{
-		$relais = 6 ?>
-	<?php 		if ($val ["JuraDefi"] )
-			{?>
-					<th width="15%">VTT</th>
-			<?php
-			}
-			else
-			{?>
-				<th width="15%"> Coureur 6 </th>
-			<?php	
-			}?>
-		<?php
-		}?>
-		</tr>
- 
-<?php 
-}
-else
-{
-$relais = 0?>
- 		<tr>
-	<!--	<th width="5%"> N°</th>-->
-          <th width="2%"> </th>
-		<th width="15%"> Nom</th>
-		<th width="15%"> Prénom</th>
-		<th width="15%"> Localité / Club</th>		
-		<th width="5%"> Année</th>
-		
-			<?php	// SPécial BCJ Challenge
-		if ($NOM_COURSE =="BCJ Challenge")
-		{?>
-			<th width="15%"> Nom équipe</th>
-		<?php
-		}?>
-		<th width="5%"> Cat.</th><?php
-if ( $course ["InscriptionWithPayment"] )
-{?>
-<th width="10%"> </th>
-<?php
-}
+<div id="Top1"></div>
+<a href="#Top1" id="GoToTop" class="GoToTop" aria-label="Retour en haut"><i class="fa fa-arrow-up"></i></a>
 
-else if ($course["nbr_etape"]>1  )
-{?>
-<th width="10%">Nbr Etape</th>
-<?php
-}?>
-		</tr>
+<?php if (!$dossiersParcours): ?>
+    <div class="message-liste">La liste de départ n'est pas encore disponible.</div>
+<?php elseif ($total === 0): ?>
+    <div class="message-liste">Personne n'est encore inscrit.</div>
+<?php else: ?>
+    <div class="barre-liste">
+        <div class="total-inscrits"><i class="fa fa-users"></i><span><b><?= $total ?></b> inscrit<?= $total > 1 ? 's' : '' ?></span></div>
+        <label class="recherche-liste">
+            <i class="fa fa-search"></i>
+            <input type="search" id="RechercheListe" placeholder="Nom, club, localité…" aria-label="Rechercher un inscrit" autocomplete="off">
+        </label>
+    </div>
+    <div class="message-liste" id="AucunResultat" hidden>Aucun inscrit ne correspond à la recherche.</div>
 
-<?php 
-}
-}
-
-if ("En Attente"<>  $donnees['Payer']  || "Refusé"==  $donnees['Payer'] || $course ["AllPeopleOnStartList"] )
-{
-
-	if ($relais >0)
-	{
-
-	?>
-			<tr>
-			
-				<!--<td  > <?php // echo $c; ?></td>-->
-				<td > <?php echo $donnees['NomEquipe']; ?></td>
-				<td><?php echo $donnees['NomDisc1'] . ' ' .$donnees['PrenomDisc1'] ; ?>    </td>
-				<?php if ($relais >1)
-				{
-				?>
-				<td><?php echo $donnees['NomDisc2'] . ' ' .$donnees['PrenomDisc2']; ?>  </td>
-				<?php 
-				}
-				if ($relais >2)
-				{
-				?>
-				
-				<td > <?php echo $donnees['NomDisc3'] . ' ' .$donnees['PrenomDisc3']; ?> </td>
-				<?php 
-				}
-				if ($relais >3)
-				{
-				?>
-				<td > <?php echo $donnees['NomDisc4'] . ' ' .$donnees['PrenomDisc4']; ?> </td>
-				<?php 
-				}
-				if ($relais >4)
-				{
-				?>
-				<td > <?php echo $donnees['NomDisc5'] . ' ' .$donnees['PrenomDisc5']; ?> </td>
-				<?php 
-				}
-				if ($relais >5)
-				{
-				?>
-				<td > <?php echo $donnees['NomDisc6'] . ' ' .$donnees['PrenomDisc6']; ?> </td>
-				<?php
-				}
-				?>
-			</tr>
-	<?php
-	}
-	else
-	{
-
-	?>
-		<tr  style="padding:5px">
-            <td>
-            <?php
-                if ($donnees['sexe'] =="H")
-                {?>
-              
-                    <i class="fa fa-male" style="color:#00b4ff;Font-size:16px" ></i>
-                    <?php
-                }
-                else if ($donnees['sexe']  =="D")
-                {?>
-       
-                    <i class="fa fa-female" style="color:pink;Font-size:16px" ></i>
-              <?php
-                }
-            ?>
-            </td>
-			<td style="Font-size:18px"> <?php echo $donnees['Nom']; ?></td>
-			<td  style="Font-size:18px"><?php echo $donnees['Prenom']; ?>    </td>
-			<td style="Font-size:12px">
-                <?php echo $donnees['localite']; ?> </br>
-              <b>  <?php echo $donnees['club']; ?> </b>
-            </td>
-			<td  style="Font-size:12px"> <?php echo $donnees['DateNaissance']; ?> </td>
-			
-	
-			
-		<?php	// SPécial BCJ Challenge
-		if ($NOM_COURSE =="BCJ Challenge")
-		{?>
-			<td > <?php echo $donnees['NomEquipe']; ?></td><?php
-		}?>
-					<td style="Font-size:12px"> <?php echo $donnees['NumCategorie']; ?> </td>
-		<?php	if ($course ["InscriptionWithPayment"] )
-		{
-		
-            if ("En Attente"==  $donnees['Payer'] || "Refusé"==  $donnees['Payer'] )
-            {?>
-                <td >
-                <i class="fa  fa-hourglass-o" style="color:red;Font-size:16px"></i>
-                </td>
-            <?php	
-            }
-            else
-            {
-                if (isset($_GET["NbrEtape"] ) && $_GET["NbrEtape"] > 1  )
-                {?>
-                <td ><?php
-
-				$NbrEtape = isset($donnees['NbrEtape'])
-    ? (int) substr((string) $donnees['NbrEtape'], 0, 1)
-    : 1;
-                
-                    $NbrCreditUtilise = intval($donnees['NombreCreditUtilise']);
-                    // A faire avec boucle while
-                    $i = 0;
-                    while ($i <= ($NbrEtape -$NbrCreditUtilise)-1) 
-                    {
-                        ?>
-                            <i class="fa  fa-check-circle " style="color:green;Font-size:16px"></i> 
-                 
-                        <?php
-                        $i = $i + 1;
-                    }
-                    $j = 0;
-                    // A faire avec boucle while
-                    while ($j <= ($NbrCreditUtilise-1)) 
-                    {
-                        ?>
-                     <i class="fa fa-flag" ></i>
-                        <?php
-                        $j = $j + 1;
-                    }
-                
-                }
-                else
-                {
+    <?php foreach ($departs as $inscrits):
+        $nomParcours = nettoyerNom($inscrits[0]['parcours']);
+        $nomDepart   = nettoyerNom($inscrits[0]['NomDepart']);
+        $nombre      = count($inscrits);
+        $relais      = array_filter(array_map('coureursRelais', $inscrits));
+        ?>
+        <section class="bloc-parcours depart">
+            <div class="titre-bloc">
+                <img src="/Icones/IconeDepartBlanc.png" alt="">
+                <div>
+                    <div class="nom-bloc"><?= h($nomParcours) ?><?= $nomDepart !== '' && $nomDepart !== $nomParcours ? ' – ' . h($nomDepart) : '' ?></div>
+                    <div class="details-bloc"><?= $nombre . ' ' . ($relais ? 'équipe' : 'inscrit') . ($nombre > 1 ? 's' : '') ?></div>
+                </div>
+            </div>
+            <table class="tableau-parcours<?= $avecEquipe ? ' avec-equipe' : '' ?>">
+                <tr>
+                    <?php if ($relais): ?>
+                        <th class="colonne-equipe">Équipe</th>
+                        <th>Coureurs</th>
+                    <?php else: ?>
+                        <th class="colonne-icone"></th>
+                        <th class="colonne-nom">Nom</th>
+                        <th>Localité / Club</th>
+                        <th class="centre colonne-petite">Année</th>
+                        <?php if ($avecEquipe): ?><th class="colonne-club">Équipe</th><?php endif; ?>
+                        <th class="centre colonne-petite">Cat.</th>
+                    <?php endif; ?>
+                    <?php if ($avecPaiement): ?><th class="colonne-icone"></th><?php endif; ?>
+                </tr>
+                <?php foreach ($inscrits as $inscrit):
+                    $femme = $inscrit['sexe'] === 'D';
+                    $homme = $inscrit['sexe'] === 'H';
+                    $nom   = trim($inscrit['Nom'] . ' ' . $inscrit['Prenom']);
                     ?>
-                    <td >
-                    <i class="fa  fa-check-circle " style="color:green;Font-size:16px"></i> 
-                    </td>
-                     <?php	
-                }
-            }
-		
-	}
-}?>
-		</tr>
+                    <tr class="inscrit">
+                        <?php if ($relais): ?>
+                            <td class="nom-coureur"><?= h($inscrit['NomEquipe']) ?></td>
+                            <td>
+                                <div class="coureurs-relais">
+                                    <?php foreach (coureursRelais($inscrit) ?: [1 => $nom] as $n => $coureur): ?>
+                                        <span><small><?= $disciplines[$n] ?? "$n." ?></small> <?= h($coureur) ?></span>
+                                    <?php endforeach; ?>
+                                </div>
+                            </td>
+                        <?php else: ?>
+                            <td class="colonne-icone"><?php if ($femme): ?><i class="fa fa-female icone-femme" title="Femme"></i><?php elseif ($homme): ?><i class="fa fa-male icone-homme" title="Homme"></i><?php endif; ?></td>
+                            <td class="nom-coureur"><?= h($nom) ?></td>
+                            <td class="precision"><?= h($inscrit['localite']) ?><?= trim((string) $inscrit['club']) !== '' ? '<br><b>' . h($inscrit['club']) . '</b>' : '' ?></td>
+                            <td class="centre precision"><?= anneeNaissance($inscrit['DateNaissance']) ?></td>
+                            <?php if ($avecEquipe): ?><td class="precision"><?= h($inscrit['NomEquipe']) ?></td><?php endif; ?>
+                            <td class="centre"><?php if (h($inscrit['NumCategorie']) !== ''): ?><span class="categorie<?= $femme ? ' femme' : '' ?>"><?= h($inscrit['NumCategorie']) ?></span><?php endif; ?></td>
+                        <?php endif; ?>
+                        <?php if ($avecPaiement): ?><td class="colonne-icone"><?= iconesPaiement($inscrit, $parEtape) ?></td><?php endif; ?>
+                    </tr>
+                <?php endforeach; ?>
+            </table>
+        </section>
+    <?php endforeach; ?>
+<?php endif; ?>
 
-<?php
-}
-		}
-		
-	}
-	else
-	{
-	?><i> Encore personne est inscrit à ce départ</i>  </br></br>
-	<?php
-	}
-	?>
-
-
-</table>
-</center>
-<?php
-		$m = $m +1;
-		$c = $c +1;
-		echo "</br><i style ='font-size: 14px;margin-left :5%'>Nombres concurrents inscrits pour ce départ :  <b>". $m."</b></br></br>"."</i>";
-echo "<i style ='font-size: 14px;margin-left :5%'>Nombres total de concurrents inscrits : <b>". $c."</b></i>";
-}
-?>
-
-</div>
- <?php // include("sponsors2023.php"); ?> 
-</div>
-
-</body>
 <script>
-window.onscroll = function () { 
+// Bouton de retour en haut
+window.addEventListener('scroll', function () {
+    document.getElementById('GoToTop').style.visibility = window.scrollY > 50 ? 'visible' : 'hidden';
+});
 
-//ColorMenuParcours();
+// Recherche, sans tenir compte des accents ni des majuscules
+(function () {
+    const champ = document.getElementById('RechercheListe');
+    if (!champ) { return; }
 
- if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
+    function simplifier(texte) {
+        return texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
 
-document.getElementById("GoToTop").style.visibility = "visible";
-} else {
-document.getElementById("GoToTop").style.visibility = "hidden";
+    const departs = [...document.querySelectorAll('.depart')].map(function (bloc) {
+        const lignes = [...bloc.querySelectorAll('.inscrit')].map(function (ligne) {
+            return { ligne: ligne, texte: simplifier(ligne.innerText) };
+        });
+        return { bloc: bloc, lignes: lignes };
+    });
 
-}
-
-};
-	</script>
+    function filtrer() {
+        const mots = simplifier(champ.value).split(' ');
+        let trouve = false;
+        departs.forEach(function (depart) {
+            let visible = false;
+            depart.lignes.forEach(function (inscrit) {
+                const correspond = mots.every(function (mot) { return inscrit.texte.includes(mot); });
+                inscrit.ligne.hidden = !correspond;
+                visible = visible || correspond;
+            });
+            depart.bloc.hidden = !visible;
+            trouve = trouve || visible;
+        });
+        document.getElementById('AucunResultat').hidden = trouve;
+    }
+    champ.addEventListener('input', filtrer);
+    filtrer();
+})();
+</script>
+</body>
 </html>

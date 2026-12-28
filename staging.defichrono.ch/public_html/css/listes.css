@@ -1,0 +1,77 @@
+/* Page Liste de départ, en complément de informations.css (titres et tableaux communs) */
+
+/* Nombre d'inscrits et recherche */
+.barre-liste { display: flex; align-items: center; gap: 10px; margin: 0 12px 20px; }
+.total-inscrits, .recherche-liste {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 4px 16px;
+  border-radius: 5px;
+  background-color: #BCDDFD;
+  color: #000000;
+  font-size: 19px;
+}
+.total-inscrits { flex: none; }
+.recherche-liste { flex: 1; min-width: 0; }
+.barre-liste .fa { font-size: 26px; }
+.recherche-liste input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid #3D6CA4;
+  border-radius: 5px;
+  background-color: #FFFFFF;
+  font-family: inherit;
+  font-size: 19px;
+}
+.message-liste { margin: 0 12px 20px; padding: 14px 16px; border-radius: 5px; background-color: #BCDDFD; font-size: 19px; }
+
+/* Un bloc par départ */
+.bloc-parcours.depart { margin: 0 12px 20px; border: 1px solid #CDDBEC; }
+.depart .tableau-parcours td { vertical-align: middle; }
+.depart .tableau-parcours th, .depart .tableau-parcours td { padding: 9px 12px; }
+.depart .tableau-parcours .fa { font-size: 20px; }
+.depart .tableau-parcours { table-layout: fixed; }
+.depart .colonne-icone { width: 46px; text-align: center; }
+.depart .colonne-nom { width: 36%; }
+.depart .colonne-equipe { width: 28%; }
+.depart .colonne-club { width: 18%; }
+.depart .colonne-petite { width: 84px; }
+/* Une colonne de plus (BCJ Challenge) : les autres sont resserrées */
+.depart .avec-equipe .colonne-nom { width: 29%; }
+.depart .avec-equipe .colonne-petite { width: 70px; }
+.depart .tableau-parcours.avec-equipe th, .depart .tableau-parcours.avec-equipe td { padding-right: 8px; padding-left: 8px; }
+.depart .nom-coureur { font-weight: bold; overflow-wrap: anywhere; }
+.depart td.precision { color: #44566C; font-size: 16px; overflow-wrap: anywhere; }
+.coureurs-relais { display: flex; flex-wrap: wrap; gap: 2px 20px; }
+.coureurs-relais small { color: #44566C; font-size: 14px; }
+
+.categorie { display: inline-block; padding: 3px 10px; border-radius: 8px; background-color: #E3EEFA; color: #254A78; font-size: 16px; }
+.categorie.femme { background-color: #FCE4F1; color: #9B1B63; }
+.icone-homme { color: #3D6CA4; }
+.icone-femme { color: #D6409F; }
+.icone-valide { color: #1E7B34; }
+.icone-attente { color: #C0261C; }
+
+/* Bouton de retour en haut */
+#GoToTop {
+  right: 12px;
+  bottom: 12px;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  opacity: 1;
+  text-decoration: none;
+  visibility: hidden;
+}
+#GoToTop .fa { color: #3D6CA4; font-size: 22px; }
+
+[hidden] { display: none !important; }

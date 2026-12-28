@@ -3,7 +3,40 @@
 <?php
 	require_once __DIR__ . "/../includes/Header.php";	
 	require_once __DIR__ . "/../includes/dataRaceSelected.php";
-$ArrayParcours = [];
+
+if (empty($course))
+{
+	echo '<p>Aucune course sélectionnée.</p></body></html>';
+	exit;
+}
+
+// Affiche un texte de la base sans jamais exécuter de code ; les retours à la ligne sont gardés
+function texteSimple($texte)
+{
+	return nl2br(htmlspecialchars(preg_replace('~</?br\s*/?>~i', "\n", (string) $texte)));
+}
+
+// Dernier jour de la course : celui de la dernière étape s'il y en a plusieurs
+function dernierJourCourse($course, $dossierCourse)
+{
+	$dernierJour = substr($course["Date"], 0, 10);
+	if ((int) $course["nbr_etape"] > 1)
+	{
+		foreach (glob($dossierCourse . '/*/*/Etape*/info.json') ?: [] as $fichier)
+		{
+			$info = json_decode(preg_replace('/^\xEF\xBB\xBF/', '', file_get_contents($fichier)), true);
+			$jour = substr($info["Date"]["_Value"] ?? '', 0, 10);
+			if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $jour) && $jour > $dernierJour)
+			{
+				$dernierJour = $jour;
+			}
+		}
+	}
+	return $dernierJour;
+}
+
+$dossierCourse = '../courses/' . $NOM_COURSE . $ANNEE_COURSE;
+$urlCourse     = '../courses/' . rawurlencode($NOM_COURSE . $ANNEE_COURSE);
 ?>
 <script src="/js/maps.js?v=2"></script>
 <div id="Top1"></div>
@@ -59,11 +92,11 @@ if ($Nbr_etape < 2)
 						
 					</td>
 					<td style= "background:#BCDDFD;padding: 10px;">
-						<?php echo $course ["Lieu"] ;
-						if ( strlen($course ["Emplacement"] ) > 1)     
+						<?php echo texteSimple($course ["Lieu"]);
+						if ( strlen($course ["Emplacement"] ?? "") > 1)     
 						{ ?>
 							</br></br>
-							<?php echo $course ["Emplacement"] ;
+							<?php echo texteSimple($course ["Emplacement"]);
 							
 						}?>
 					</td>
@@ -88,14 +121,14 @@ if ($Nbr_etape < 2)
 					
 				</td>
 				<td style= "background:#BCDDFD;padding: 10px;">
-					<?php echo $course ["Organisateur"] ?> 
+					<?php echo texteSimple($course ["Organisateur"]) ?> 
 				</td>
 			</tr>
 		</table>
 	</td>
 	<td style= "width:10px;">
 	</td>
-	<?php if (strlen($course ["Site"]) > 0)
+	<?php if (strlen($course ["Site"] ?? "") > 0)
 	{?>
 
     <td   style= "width:50%;background:#BCDDFD; padding: 10px;" >
@@ -110,11 +143,11 @@ if ($Nbr_etape < 2)
 					<?php
 					if(strpos($course ["Site"] , "http") >-1)
 					{?>
-						<a target="_blank" href=<?php echo $course ["Site"] ?>><?php echo $course ["Site"] ?> </a><?php
+						<a target="_blank" rel="noopener" href="<?php echo htmlspecialchars($siteCourse) ?>"><?php echo htmlspecialchars($course ["Site"]) ?> </a><?php
 					}
 					else
 					{?>
-					<a target="_blank" href=<?php echo "http://www.". $course ["Site"] ?>><?php echo "www.". $course ["Site"] ?> </a><?php
+					<a target="_blank" rel="noopener" href="<?php echo htmlspecialchars($siteCourse) ?>"><?php echo htmlspecialchars("www.". $course ["Site"]) ?> </a><?php
 					}?>
 				</td>
 			</tr>
@@ -143,9 +176,9 @@ if ($Nbr_etape < 2)
 						?> Les inscriptions s'effectue sur le site de l'organisateur
 					<?php
 					}
-					else if ($today >$course ["Date"] )
+					else if (date("Y-m-d") > dernierJourCourse($course, $dossierCourse))
 					{
-						echo 'Course Terminé';
+						echo 'Course terminée';
 					}
 					else if ( $today < $course ["DateStartInscription"]  )
 					{?>
@@ -154,7 +187,7 @@ if ($Nbr_etape < 2)
 					}
 					else if ( $today > $course ["DATE_END_INSCRIPTION"] )
 					{
-						?> Inscriptions fermée ,  il est toujours possible de s'inscrire sur place
+						?> Inscriptions fermées<?php echo empty($course ["NO_INSCRIPTIONS_SUR_PLACE"]) ? ", il est toujours possible de s'inscrire sur place" : "" ?>
 					<?php
 					}
 					else
@@ -182,25 +215,23 @@ if ($Nbr_etape < 2)
 						<?php	
 						}
 						
-						if ( strlen(  $course ["FichierInscription"])> 2)
+						if ( strlen($course ["FichierInscription"] ?? "")> 2)
 						{
 						?><br>
 						<?php echo $course ["FichierInscription"]?></br>
 						<?php
 						}
-					}
-					if (! strlen($course ["InscriptionExtern"] ))
-					{ ?>
-					<div class="title" id="Paiement"> Paiement :</div>
-						<Fieldset>
 
+						if (empty($course ["InscriptionWithPayment"]))
+						{ ?>
+						<div class="title" id="Paiement"> Paiement :</div>
+						<Fieldset>
 							Le paiement de votre inscription s'effectue sur place </br>
 						</Fieldset>
-
-
-				
-					<?php
-					}?>
+						<?php
+						}
+					}
+					?>
 				</td>
 			</tr>
 		</table>
@@ -219,7 +250,7 @@ if (!empty(trim($course["Email"] ?? ''))) {
 						
 					</td>
 					<td style= "background:#BCDDFD;padding: 10px;">
-						<?php echo $course ["Email"] ?>  
+						<?php echo texteSimple($course ["Email"]) ?>  
 					</td>
 				</tr>
 			</table>
@@ -227,54 +258,46 @@ if (!empty(trim($course["Email"] ?? ''))) {
         <?php
     } 
 
-    $FileReglement = 'courses/'.$NOM_COURSE.$ANNEE_COURSE."/info/Règlement.pdf";
-    if (file_exists($FileReglement)) 
+    // Documents PDF, côte à côte sur une nouvelle ligne
+    $documents = [];
+    if (file_exists($dossierCourse . '/info/Règlement.pdf'))
+    {
+        $documents[] = ['fa-shield', 'Règlement', 'Règlement, cliquer ici'];
+    }
+    if (file_exists($dossierCourse . '/info/Programme.pdf'))
+    {
+        $documents[] = ['fa-file-o', 'Programme', 'Programme, cliquer ici'];
+    }
+    if ($documents !== [])
     { ?>
-       <tr style= "Height:20px;">
-        </tr>
-  	  <tr>
-		<td style= "width:50%;background:#BCDDFD; padding: 10px;">
-			<table  style= "width:100%;">
-				<tr >
-					<td style= "width:50px;">
-						
-						<i class="fa fa-shield" style= "font-size: 35px;"></i>
-						
-					</td>
-					<td style= "background:#BCDDFD;padding:10px;">
-			
-						<?php
-						echo '<a href="' . $FileReglement . '" target="_blank" rel="noopener noreferrer">Règlement, cliquer ici</a>';
-						?>
-
-					</td>
-				</tr>
-			</table>
-		</td>
+</tr>
+<tr style= "Height:20px;">
+</tr>
+<tr>
     <?php
-    } 
-
-   $FileReglement = 'courses/'.$NOM_COURSE.$ANNEE_COURSE."/info/Programme.pdf";
-    if (file_exists($FileReglement)) 
-    { ?>
-   <td style= "width:10px;">
-	  </td>
-		<td style= "width:50%;background:#BCDDFD; padding: 10px;">
-			<table  style= "width:100%;">
-				<tr >
-					<td style= "width:50px;">
-					
-						<i class="fa fa-file-o" style= "font-size: 35px;"></i>
-						
-					</td>
-					<td style= "background:#BCDDFD;padding:10px;">
-					<?php echo '<a href="'.$FileReglement.'"target="_blank">Programme , Cliquer ici</a>'?>
-					</td>
-				</tr>
-			</table>
-		</td>
-    <?php
-    } 
+        foreach ($documents as $numero => [$icone, $nomFichier, $libelle])
+        {
+            if ($numero > 0)
+            { ?>
+	<td style= "width:10px;">
+	</td>
+            <?php
+            } ?>
+	<td style= "width:50%;background:#BCDDFD; padding: 10px;">
+		<table  style= "width:100%;">
+			<tr>
+				<td style= "width:50px;">
+					<i class="fa <?php echo $icone ?>" style= "font-size: 35px;"></i>
+				</td>
+				<td style= "background:#BCDDFD;padding:10px;">
+					<a href="<?php echo $urlCourse . '/info/' . rawurlencode($nomFichier) . '.pdf' ?>" target="_blank" rel="noopener"><?php echo $libelle ?></a>
+				</td>
+			</tr>
+		</table>
+	</td>
+        <?php
+        }
+    }
 ?>
 </tr>
 </table>
@@ -284,7 +307,7 @@ if (!empty(trim($course["Email"] ?? ''))) {
 <table id="TableProgramme"  style="   margin-top: 20px;  margin-bottom: 20px; width :90%;">
 </table>
 <?php
-if ( strlen($course["Description"] ) > 2)
+if ( strlen($course["Description"] ?? "") > 2)
 { ?>
 <div class="title">Description</div>
 <table style="width:90%;">
@@ -295,23 +318,37 @@ if ( strlen($course["Description"] ) > 2)
 </tr>
     <?php
     /* Affichage des photos de l'évenement */
-    $PathFolderPhoto = 'courses/'.$NOM_COURSE.$ANNEE_COURSE."/info/Photos";
-    if (file_exists($PathFolderPhoto)) 
-    { 
-        $arfilesPhoto1= scandir($PathFolderPhoto);
-        $arfilesPhoto  = array();
-        for ($x = 2; $x < count($arfilesPhoto1); $x++)
+    $photos = [];
+    if (is_dir($dossierCourse . '/info/Photos'))
+    {
+        foreach (scandir($dossierCourse . '/info/Photos') as $fichier)
         {
-            array_push($arfilesPhoto, $arfilesPhoto1[$x]);
+            if (preg_match('/\.(jpe?g|png|gif|webp)$/i', $fichier))
+            {
+                $photos[] = $urlCourse . '/info/Photos/' . rawurlencode($fichier);
+            }
         }
-    ?>
+    }
+    if ($photos !== [])
+    { ?>
     <tr style= "Height:20px;">
     </tr>
     <tr>
     <td>
-    <a>
-    <img id="Photos"></img> 
-    </a>
+    <img id="Photos" src="<?php echo $photos[0] ?>" alt="Photos de la course" style="display:block;margin:auto;max-width:100%;">
+    <script>
+    // Fait défiler les photos, toutes les 3 secondes
+    (function () {
+        const photos = <?php echo json_encode($photos); ?>;
+        let index = 0;
+        if (photos.length > 1) {
+            setInterval(function () {
+                index = (index + 1) % photos.length;
+                document.getElementById("Photos").src = photos[index];
+            }, 3000);
+        }
+    })();
+    </script>
 </td>
 </tr>
     <?php
@@ -323,7 +360,7 @@ if ( strlen($course["Description"] ) > 2)
 ?>
 
 <?php
-if ( strlen($course ["Informations"] ) > 1)
+if ( strlen($course ["Informations"] ?? "") > 1)
 { ?>
   <div class="title"> Informations </Div>
   <Fieldset>
@@ -332,7 +369,7 @@ if ( strlen($course ["Informations"] ) > 1)
   </Fieldset>
 	<?php
 }
-if ( strlen($course ["Video"] ) > 1)
+if ( strlen($course ["Video"] ?? "") > 1)
 { 
 ?>
   <div class="title"> Vidéo tutoriel :</div>
@@ -340,7 +377,7 @@ if ( strlen($course ["Video"] ) > 1)
 
 
 <iframe width="75%" height="400"
-src="<?php echo 'https://www.youtube.com/embed/'.  $course ["Video"]?>">
+src="<?php echo 'https://www.youtube.com/embed/'.  htmlspecialchars($course ["Video"])?>">
 </iframe>
 </Fieldset>
 
@@ -356,6 +393,8 @@ function ajouterCarte(conteneur, id, fichierGPX) {
     conteneur.append(div);
     funReadGPXFile(id, fichierGPX, div);
 }
+// Affiche un texte des info.json sans jamais exécuter de code
+const echapperHtml = (texte) => String(texte ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const nettoyerNom = (nom) => (nom ?? "").replace(/^\s*\d+\s+(?=\d)/, "");
 </script> 
 
@@ -369,7 +408,7 @@ const nettoyerNom = (nom) => (nom ?? "").replace(/^\s*\d+\s+(?=\d)/, "");
 // Afficher la liste des Parcours  Dossier dans la course ;
 $pathfolder = '../courses/'.$NOM_COURSE.$ANNEE_COURSE;
 // CrÃ©ation de la liste de toutes les Dossier = Parcours 
-$files1 = scandir($pathfolder);
+$files1 = is_dir($pathfolder) ? scandir($pathfolder) : [];
 
 // Liste des fichier 
 foreach ($files1  as $key => $Parcours) 
@@ -489,37 +528,42 @@ foreach ($files1  as $key => $Parcours)
 									Etape.GPX = <?php echo json_encode($pathfileGpxEtape); ?>;
 									Etape.Nom = <?php echo json_encode($Etape); ?>;
 									Etape.info = readJSON(<?php echo json_encode($pathFileInfoEtape); ?>);
-									console.log(Etape.info.ListDiscipline.ListItem);
 									<?php
-									$CmptDisc = 1;
-									?>
-									for (var j = 0; j < Etape.info.ListDiscipline.ListItem.length; j++)
+									// Disc1.jpg pour la première discipline, Disc2.jpg pour la deuxième...
+									$imagesDisc = [];
+									for ($numDisc = 1; $numDisc <= 10; $numDisc++)
 									{
-										var path = <?php echo json_encode($pathFolderEtape. "/images/Disc". $CmptDisc.".jpg"); ?>;
-										Etape.info.ListDiscipline.ListItem[j].Image = path;
-										<?php
-										$CmptDisc = $CmptDisc + 1;
-										
-					
-										if (file_exists($pathFolderEtape ."/images/Disc". $CmptDisc.".jpg") == false)
-										{	?>
-											Etape.info.ListDiscipline.ListItem[j].Image =  "";
-						<?php
-										}?>
+										$imageDisc = $pathFolderEtape . "/images/Disc" . $numDisc . ".jpg";
+										$imagesDisc[] = file_exists($imageDisc) ? $imageDisc : "";
+									}
+									?>
+									var ImagesDisc = <?php echo json_encode($imagesDisc); ?>;
+									if (Etape.info && Etape.info.ListDiscipline)
+									{
+										for (var j = 0; j < Etape.info.ListDiscipline.ListItem.length; j++)
+										{
+											Etape.info.ListDiscipline.ListItem[j].Image = ImagesDisc[j] || "";
+										}
 									}
 									</script>
-									<?php							
+									<script>
+									if (Etape.info)
+									{
+										ArrayEtape.push(Etape);
+									}
+									</script>
+									<?php
 								}
-								?>
-								<script>
-								ArrayEtape.push(Etape);
-								</script><?php
 							}
 						}	
 						?>
 						<script>
 							Depart.ArrayEtape = ArrayEtape;
-							ArrayDepart.push(Depart);
+							// Un départ sans étape ou sans info.json n'est pas encore prêt : il n'est pas affiché
+							if (Depart.info && ArrayEtape.length > 0)
+							{
+								ArrayDepart.push(Depart);
+							}
 						</script><?php					
 					}	
 		
@@ -529,7 +573,10 @@ foreach ($files1  as $key => $Parcours)
 			<script>
 			Parcours.ArrayDepart =ArrayDepart;
 			/********** AJout du parcours au tableau de parcours *********/
-			ArrayParcours.push(Parcours);
+			if (Parcours.info)
+			{
+				ArrayParcours.push(Parcours);
+			}
 			console.log(Parcours);
 			</script><?php
 		}
@@ -582,7 +629,7 @@ for (var i = 0; i < ArrayParcours.length; i++)
         ColHoure = document.createElement('td');
         Hour = document.createElement('a');
 		console.log(DepartObj);
-		Hour.innerHTML = '<i class="fa fa-clock-o" ></i>    ' + DepartObj.ArrayEtape[0].info.HeureDepart._Value;
+		Hour.innerHTML = '<i class="fa fa-clock-o" ></i>    ' + echapperHtml(DepartObj.ArrayEtape[0].info.HeureDepart._Value);
         Hour.style.marginLeft = "10px";
         ColHoure.append(Hour);
 		
@@ -593,11 +640,11 @@ for (var i = 0; i < ArrayParcours.length; i++)
 		ParcoursMenu = document.createElement('a');
 		if (ParcoursObj.info.Nom._Value != DepartObj.info.Nom._Value)
 		{
-			ParcoursMenu.innerHTML = ParcoursObj.info.Nom._Value + " "+DepartObj.info.Nom._Value;
+			ParcoursMenu.innerHTML = echapperHtml(ParcoursObj.info.Nom._Value) + " "+echapperHtml(DepartObj.info.Nom._Value);
 		}
 		else
 		{
-			ParcoursMenu.innerHTML = DepartObj.info.Nom._Value;
+			ParcoursMenu.innerHTML = echapperHtml(DepartObj.info.Nom._Value);
 		}
 
         ParcoursMenu.style.marginLeft = "10px";
@@ -646,7 +693,7 @@ for (var i = 0; i < ArrayParcours.length; i++)
 		RowsTitleParcours.append(ColumnTitleParcours)
 		
 		ColumnTitleParcours  = document.createElement('td'); 
-		ColumnTitleParcours.innerHTML = ParcoursObj.info.Nom._Value;
+		ColumnTitleParcours.innerHTML = echapperHtml(ParcoursObj.info.Nom._Value);
 		RowsTitleParcours.append(ColumnTitleParcours)
 	
 		TableTitleParcours.append(RowsTitleParcours);
@@ -735,7 +782,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 		}
 		ColumnTitleDepart.innerHTML = "<table style='margin:0px;'><tr><td style='border-radius: 10px 0px 0px 0px;background:#3D6CA4;padding:5px;'><img src='/Icones/IconeDepartBlanc.png'  style='width:50px;margin:5px;'/></td><td style='padding: 5px'>"+
 		
-		NomDepart+"</td></tr></table>"
+		echapperHtml(NomDepart)+"</td></tr></table>"
 	
 	//	ColumnTitleDepart.innerHTML = "<i class='fa fa-flag'></i> "+" "+ DepartObj.Nom;
 		RowsTitleDepart.append(ColumnTitleDepart);
@@ -749,7 +796,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 		if (DepartObj.ArrayEtape.length == 1 )
 		{
 			// affichage dans titre parcours pour BCJ challenge kids 
-			if (xEtape && EtapeObj1.info.Date != null && EtapeObj1.info.Date._Value.length > 0)
+			if (xEtape && ArrayParcours.length > 1 && EtapeObj1.info.Date != null && EtapeObj1.info.Date._Value.length > 0)
 			{
 				let date = new Date( EtapeObj1.info.Date._Value);
 				ColTitle1Etape= document.createElement('td');
@@ -759,10 +806,10 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 				ColTitle1Etape.style.borderBottom ="0px";
 				RowsTitleParcours.append(ColTitle1Etape);
 			}
-			if (xEtape &&  EtapeObj1.info.Lieu != null && EtapeObj1.info.Lieu._Value.length > 0)
+			if (xEtape && ArrayParcours.length > 1 && EtapeObj1.info.Lieu != null && EtapeObj1.info.Lieu._Value.length > 0)
 			{
 				ColTitle1Etape = document.createElement('td');
-				ColTitle1Etape.innerHTML ='<i class="fa fa-map-marker" ></i>' +" "+EtapeObj1.info.Lieu._Value;
+				ColTitle1Etape.innerHTML ='<i class="fa fa-map-marker" ></i>' +" "+echapperHtml(EtapeObj1.info.Lieu._Value);
 				ColTitle1Etape.style.width = "20%";
 				ColTitle1Etape.style.borderBottom ="0px";
 				RowsTitleParcours.append(ColTitle1Etape);
@@ -774,7 +821,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 			if (DepartObj.ArrayEtape[0].info.HeureDepart._Value.length > 0)
 			{	
 			
-				ColumnTitleDepart.innerHTML ='<i class="fa fa-clock-o" ></i>' +" " +DepartObj.ArrayEtape[0].info.HeureDepart._Value ;
+				ColumnTitleDepart.innerHTML ='<i class="fa fa-clock-o" ></i>' +" " +echapperHtml(DepartObj.ArrayEtape[0].info.HeureDepart._Value) ;
 				ColumnTitleDepart.style.borderBottom ="0px";
 			
 			}
@@ -785,7 +832,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 			if (DepartObj.ArrayEtape[0].info.Distance._Value.length > 0)
 			{	
 			
-				ColumnTitleDepart.innerHTML = DepartObj.ArrayEtape[0].info.Distance._Value ;
+				ColumnTitleDepart.innerHTML = echapperHtml(DepartObj.ArrayEtape[0].info.Distance._Value) ;
 				ColumnTitleDepart.style.borderBottom ="0px";
 			
 			}
@@ -795,7 +842,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 			ColumnTitleDepart.style.width = "20%";
 			if (DepartObj.ArrayEtape[0].info.Denivelle._Value.length > 0)
 			{	
-				ColumnTitleDepart.innerHTML = DepartObj.ArrayEtape[0].info.Denivelle._Value ;
+				ColumnTitleDepart.innerHTML = echapperHtml(DepartObj.ArrayEtape[0].info.Denivelle._Value) ;
 				ColumnTitleDepart.style.borderBottom ="0px";
 			}
 			RowsTitleDepart.append(ColumnTitleDepart);
@@ -805,7 +852,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 			// Ajout ligne download fichier gpx présent 
 			if ( DepartObj.ArrayEtape[0].GPX.length > 0)
 			{
-				ColTitleEtape.innerHTML ='<a href="'+DepartObj.ArrayEtape[0].GPX+'" download="'+DepartObj.Nom+'.gpx"  ><i class="fa fa-download"  > .gpx</i></a>';
+				ColTitleEtape.innerHTML ='<a href="'+echapperHtml(DepartObj.ArrayEtape[0].GPX)+'" download="'+echapperHtml(DepartObj.Nom)+'.gpx"  ><i class="fa fa-download"  > .gpx</i></a>';
 				ColTitleEtape.style.borderBottom ="0px";
 			}
 			RowsTitleDepart.append(ColTitleEtape);
@@ -931,7 +978,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 			ColumnTitleDepart = document.createElement('td');
 			ColumnTitleDepart.style.width = "25%";
 			// AnneeStart
-			ColumnTitleDepart.innerHTML =AnneeDebutCat+ " - " + AnneeFinCat;	
+			ColumnTitleDepart.textContent =AnneeDebutCat+ " - " + AnneeFinCat;	
 			
 
 			ColumnTitleDepart.style.borderBottom ="0px";
@@ -988,7 +1035,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 				ColTitleEtape =	document.createElement('td');
 				if (EtapeObj1.info.Lieu != null && EtapeObj1.info.Lieu._Value.length > 0)
 				{
-					ColTitleEtape.innerHTML ='<i class="fa fa-map-marker" ></i>' +" "+EtapeObj1.info.Lieu._Value;
+					ColTitleEtape.innerHTML ='<i class="fa fa-map-marker" ></i>' +" "+echapperHtml(EtapeObj1.info.Lieu._Value);
 					ColTitleEtape.style.width = "20%";
 					ColTitleEtape.style.borderBottom ="0px";
 				}
@@ -997,7 +1044,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 				ColTitleEtape =	document.createElement('td');
 				if (EtapeObj1.info.HeureDepart != null &&  EtapeObj1.info.HeureDepart._Value.length > 0)
 				{
-					ColTitleEtape.innerHTML ='<i class="fa fa-clock-o" ></i>' +" " +EtapeObj1.info.HeureDepart._Value ;
+					ColTitleEtape.innerHTML ='<i class="fa fa-clock-o" ></i>' +" " +echapperHtml(EtapeObj1.info.HeureDepart._Value) ;
 					ColTitleEtape.style.width = "15%";
 					ColTitleEtape.style.borderBottom ="0px";
 				}
@@ -1007,7 +1054,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 				// Ajout ligne download fichier gpx présent 
 				if ( EtapeObj1.GPX != null && EtapeObj1.GPX.length > 0)
 				{
-					ColTitleEtape.innerHTML ='<a href="'+EtapeObj1.GPX+'" download="'+EtapeObj1.Nom+'.gpx"  ><i class="fa fa-download"  > .gpx</i></a>';
+					ColTitleEtape.innerHTML ='<a href="'+echapperHtml(EtapeObj1.GPX)+'" download="'+echapperHtml(EtapeObj1.Nom)+'.gpx"  ><i class="fa fa-download"  > .gpx</i></a>';
 					ColTitleEtape.style.width = "20%";
 					ColTitleEtape.style.borderBottom ="0px";
 				}
@@ -1039,7 +1086,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 						RowsDistance.style.background  = "#58b8e7"
 						
 						let ColDistance =	document.createElement('td');
-						ColDistance.innerHTML = EtapeObj1.info.Distance._Value  ;
+						ColDistance.innerHTML = echapperHtml(EtapeObj1.info.Distance._Value)  ;
 						ColDistance.style.padding ="10px";
 						ColDistance.style.borderRadius ="10px";
 						
@@ -1054,7 +1101,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 						ColDistance =	document.createElement('td');
 						RowsDistance.style.width = "100%";	
 						ColDistance.style.width = "100%";	
-						ColDistance.innerHTML =  EtapeObj1.info.Denivelle._Value ;
+						ColDistance.innerHTML =  echapperHtml(EtapeObj1.info.Denivelle._Value) ;
 						ColDistance.style.padding ="10px";
 						ColDistance.style.borderRadius ="10px";
 
@@ -1096,7 +1143,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 						ImageEtape1.style.width = "80%"
 						ImageEtape1.style.textAlign  ="center";
 						ImageEtape1.style.borderRadius  ="10px";
-						ColimgEtapePara.append(ImageEtape1);
+						ColimgEtapePara1.append(ImageEtape1);
 						RowsTableEtape.append(ColimgEtapePara1);
 						TableEtape.append(RowsTableEtape);	
 					}
@@ -1187,7 +1234,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 							RowsDiscDistance.style.background  = "#58b8e7"
 							
 							let ColInfoDistance =	document.createElement('td');
-							ColInfoDistance.innerHTML = DisciplineObj.Distance._Value  ;
+							ColInfoDistance.innerHTML = echapperHtml(DisciplineObj.Distance._Value)  ;
 							ColInfoDistance.style.padding ="10px";
 							
 							RowsDiscDistance.append(ColInfoDistance);
@@ -1201,7 +1248,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 							ColInfoDistance =	document.createElement('td');
 							RowsDiscDistance.style.width = "100%";	
 							ColInfoDistance.style.width = "100%";	
-							ColInfoDistance.innerHTML =  DisciplineObj.Denivelle._Value ;
+							ColInfoDistance.innerHTML =  echapperHtml(DisciplineObj.Denivelle._Value) ;
 							ColInfoDistance.style.padding ="10px";
 							RowsDiscDistance.append(ColInfoDistance);
 							
@@ -1365,7 +1412,7 @@ ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
 		ZoneTaifStartPara.style.margin = "0px";
 		ZoneTaifStartPara.innerHTML = "<table style='margin:0px;'><tr><td style='border-radius: 10px 0px 0px 0px;background:#3D6CA4;padding:5px;'><img src='/Icones/IconeMoneyBlanc.png'  style='width:50px;margin:5px;'/></td><td style='padding: 5px'>"+
 			
-		ParcoursObj.info.Nom._Value+"</td></tr></table>"
+		echapperHtml(ParcoursObj.info.Nom._Value)+"</td></tr></table>"
 
 		DivTarifPara.append(ZoneTaifStartPara);
 		ParcoursPara.append(DivTarifPara);

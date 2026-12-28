@@ -1,33 +1,22 @@
-﻿<?php
-    require_once __DIR__ . "/../../includes/member-guard.php";	
-	require_once __DIR__ . "/../../includes/member-header.php";	
-    require_once __DIR__ . "/../../includes/MysqlConnect.php";	
-	require_once __DIR__ . "/../../includes/dataRaceSelected.php";
-    require_once __DIR__ . "/../../includes/member-menu.php";
+<?php
+/* Page affichée quand un paiement Payrexx n'a pas abouti. */
+require_once __DIR__ . "/../../includes/member-guard.php";
+require_once __DIR__ . "/../../includes/member-header.php";
+require_once __DIR__ . "/../../includes/MysqlConnect.php";
+require_once __DIR__ . "/../../includes/dataRaceSelected.php";
+require_once __DIR__ . "/../../includes/member-menu.php";
 
-	$TotalInscriptionPhp = 0;	
+$login     = htmlspecialchars((string) $_SESSION['user']['login']);
+$enAttente = in_array($_GET['StatusPaiement'] ?? '', ['waiting', 'reserved'], true);
 ?>
-</br>
 <div id="corps">
-
-<?php 
-// Selon l'état du paiement
-if ($_GET["StatusPaiement"] == "waiting" || $_GET["StatusPaiement"] == "reserved" )
-{
-	?>
-	<h3> Votre demande de  paiement d'inscriptions : <?php echo $_GET["Login"] ?>  à été pris en compte</h3>
-	</br> 
-    <p> Lorsque nous aurions validé votre paiement celui-ci va être mis à jour </p>
-<?php
-}
-else
-{ 
-	?>
-	<h3> Mal Heureusement votre paiement a été refusé : <?php echo $_GET["Login"] ?> </h3>
-
-	</br> 
-<?php
-}?>
-
+<?php if ($enAttente): ?>
+    <h3>Votre demande de paiement d'inscriptions a été prise en compte : <?= $login ?></h3>
+    <p>Vos inscriptions seront mises à jour dès que votre paiement sera validé.</p>
+<?php else: ?>
+    <h3>Malheureusement, votre paiement a été refusé : <?= $login ?></h3>
+    <p>Vous pouvez réessayer depuis <a href="/pages/member/cart.php">Mes inscriptions</a>.</p>
+<?php endif; ?>
+</div>
 </body>
 </html>

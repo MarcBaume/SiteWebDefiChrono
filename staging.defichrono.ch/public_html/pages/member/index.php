@@ -1,389 +1,115 @@
 <?php
-    require_once __DIR__ . "/../../includes/member-guard.php";	
-	require_once __DIR__ . "/../../includes/member-header.php";	
-    require_once __DIR__ . "/../../includes/MysqlConnect.php";	
-    require_once __DIR__ . "/../../includes/member-menu.php";	
-     $CmptValider=0;
-?>
-	<div id="corps">
-		<div id="index">
-	<h3>
+/* Mon compte : liste des athlètes, ajout, modification et suppression */
+require_once __DIR__ . "/../../includes/member-guard.php";
+require_once __DIR__ . "/../../includes/member-header.php";
+require_once __DIR__ . "/../../includes/MysqlConnect.php";
+require_once __DIR__ . "/../../includes/member-menu.php";
 
-	<script>
-    var ArrayCoureurs = [];
-
-    // Function 
-    
-    function  funUserSelected(IDUserSelected)
-    {
-        document.getElementById("formAddMember").style.visibility = "visible" ;
-        document.getElementById("formAddMember").style.display  = "block" ;
-        document.getElementById("FormDeleteInformation").style.visibility = "visible" ;
-        document.getElementById("FormDeleteInformation").style.display  = "block" ;
-        
-        // remise au couleur de base 
-        for (let i = 0; i < ArrayCoureurs.length; i++) 
-        {
-        
-            document.getElementById("user"+i).style.background= "#00b4ff";
-        }
-
-        document.getElementById("user"+IDUserSelected).style.background= "#1e8ac2";
-        document.getElementById("ID").value= ArrayCoureurs[IDUserSelected].ID;
-        document.getElementById("IDDelete").value= ArrayCoureurs[IDUserSelected].ID;
-        document.getElementById("nom").value= ArrayCoureurs[IDUserSelected].Nom;
-        document.getElementById("prenom").value= ArrayCoureurs[IDUserSelected].Prenom;
-        document.getElementById("email").value= ArrayCoureurs[IDUserSelected].Mail;
-        document.getElementById("adresse").value= ArrayCoureurs[IDUserSelected].Adresse;
-        document.getElementById("zip").value= ArrayCoureurs[IDUserSelected].NPA;
-        document.getElementById("ville").value= ArrayCoureurs[IDUserSelected].Localite
-        document.getElementById("pays").value= ArrayCoureurs[IDUserSelected].Pays;
-        document.getElementById("DateNaissance").value= ArrayCoureurs[IDUserSelected].DateNaissance;
-        document.getElementById("club").value= ArrayCoureurs[IDUserSelected].Club;
-
-        console.log(ArrayCoureurs[IDUserSelected].Valider);
-        console.log(ArrayCoureurs[IDUserSelected].Valider);
-
-        if (ArrayCoureurs[IDUserSelected].Sexe =="D")
-        {
-            document.getElementById("sexe").selectedIndex = 2;
-        }
-        else if (ArrayCoureurs[IDUserSelected].Sexe =="H")
-        {
-            document.getElementById("sexe").selectedIndex = 1;
-        }
-        else
-        {
-            document.getElementById("sexe").selectedIndex = 0;
-        }
-
-        if (ArrayCoureurs[IDUserSelected].Valider ==1)
-        {
-          document.getElementById("lblInformation").innerHTML= "Le profil de votre coureur est validé";
-          document.getElementById("lblInformation").style.background="#00fa8c";
-        }
-        else
-        {
-            document.getElementById("lblInformation").innerHTML="les informations du coureur n'ont pas encore été validées"
-            document.getElementById("lblInformation").style.background="#fa8a8a";
-        }
-    }
-</script>
-
-<body>
-<div id="corps">
-<div id="index">
-<?php
-
-// Affichage bandeau seulement si on est en insciption de cours
-
-        $sql = 'SELECT * FROM Membres WHERE LoginCompte = :loginCompte';
-
-        $result  = $pdo->prepare($sql);
-         $result ->execute([
-            ':loginCompte' => $_SESSION['user']['login']
-        ]);
-        $valeurs = $result->fetchAll(PDO::FETCH_ASSOC);
-
-        if (count($valeurs) > 0)
-        {
-            $c= 0;
-            // de type entreprise
-            if ($_SESSION["user"]['niveau'] == "1")
-            {
-            	header('Location: entreprise/ProfilEntreprise.php'); 
-            }
-            else
-            {?>
-                 <h2> Liste d'athlète(s) :</h2>
-                <?php
-            }?>
-           
-            <?php
-			//Chaque athlète on va créer un nom 
-            foreach ($valeurs as $val)
-            {?>
-               <Fieldset   id="<?php echo "user".$c ?>" onclick="funUserSelected('<?php echo $c ?>')" style="border:0px;Display:inline-grid;cursor: pointer; width:20%;  " >
-				<span class="dotMember"  > 
-
-                <?php
-                    $c++
-                ?> 
-
-				<?php 
-				if ($val['Valider'])
-				{
-                    $CmptValider++?>
-                   
-                    <Table >
-                        <tr>
-                            <td>
-                              
-                                <?php if ($val ["sexe"] == "D")
-                                {?>
-                                     <i class="fa fa-user" style= "font-size: 42px;margin:9px;color: #d48def;"></i>
-<?php
-                                }
-                                else
-                                {?>
-                              <i class="fa fa-user" style= "font-size: 42px;margin:9px;color: #4095f5;"></i>
-                               <?php }?>
-                             
-                            
-                            </td>
-                            <td>
-                              
-                                <table>
-                                    <tr>
-                                        <td>
-                                          
-                                        <?php echo $val ["Nom"]?>
-                                        </td>
-                                  </tr>
-                                  <tr>
-                                        <td>
-                                            <?php echo $val ["Prenom"]?>
-                                        </td>
-                                    </tr>
-                                </table>
-                           	
-                            </td>		
-                        </tr>
-                    </table>
-                    
-                    <?php
-                }
-				else
-				{?>
-               
-                    <Table>
-                        <tr>
-                            <td>
-                               
-                                <i class="fa fa-user" style= "font-size: 22px;margin:9px;color: red;"></i>
-                             
-                            </td>
-                            <td>
-                                <table>
-                                    <tr>
-                                        <td>
-                                      <?php echo $val ["Nom"]?>
-                                        </td>
-                                        <td>
-                                            <?php echo $val ["Prenom"]?>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>		
-                        </tr>
-                    </table>
-                    
-                <?php	
-                }
-?>
-            <script>
-                var Coureur= new Object();
-                Coureur.Valider = <?php echo json_encode($val ["Valider"]); ?>;
-                Coureur.ID = <?php echo json_encode($val ["ID"]); ?>;
-                Coureur.Nom = <?php echo json_encode($val ["Nom"]); ?>;
-                Coureur.Prenom = <?php echo json_encode($val ["Prenom"]); ?>;
-                Coureur.Mail = <?php echo json_encode($val ["mail"]); ?>;
-                Coureur.Adresse = <?php echo json_encode($val ["adresse"]); ?>;
-                Coureur.NPA = <?php echo json_encode($val ["npa"]); ?>;
-                Coureur.Localite = <?php echo json_encode($val ["localite"]); ?>;
-                Coureur.Sexe = <?php echo json_encode($val ["sexe"]); ?>;
-                Coureur.Pays = <?php echo json_encode($val ["Pays"]); ?>;
-                Coureur.DateNaissance = <?php echo json_encode( date("Y", strtotime($val ["DateNaissance"]))); ?>;
-                Coureur.Club = <?php echo json_encode($val ["club"]); ?>;
-                ArrayCoureurs.push(Coureur);
-			</script>	
-             </span>
-                </fieldset>
-           
-			<?php
-            }
-        }
-        else
-        {
-        ?>
-            </br>Il n'existe aucun coureur pour ce compte, ajouter un coureur afin de pouvoir l'inscrire à une course</br>
-        <?php
-        }
-    
-
-/*******************************************************************************************************************
- * 
- * Affichage coureur sélectionné
- * 
- ********************************************************************************************************************/
-?>
-	<div id="formulaire">
-    <fiedset id='UserSelected'>
-
-    <h2> Athlète sélectionné</h2>
-        <p id="lblInformation" style=" display:block;padding:5px; border-style: solid;height:20px; border-color: black; font-size:100%; ">Aucun athlète sélectionné</p>	
-
-</h2>
-		<form mmethod="get" action="/../actions/action-member-update.php" id=formAddMember style="visibility:hidden; display:none" >
-            <input type="hidden" name="ID" id="ID"   />
-            <p><label style="vertical-alignement: center" for="nom">Nom *:</label> <input type="text" name="nom" id="nom" tabindex="10"   /></p>
-            <p><label style="vertical-alignement: center" for="prenom">Prénom *:</label>  <input type="text" name="prenom" id="prenom" tabindex="20" /></p>
-            <p><label style="vertical-alignement: center" for="mail">Adresse e-mail *:</label> <input type="text" name="email" id="email" tabindex="40" /></p>
-            <p><label style="vertical-alignement: center" for="adresse">Adresse *:</label> <input type="text" name="adresse" id="adresse" tabindex="50"/></p>
-            <p><label style="vertical-alignement: center" for="npa">NPA *:</label> <input type="text" name="zip" id="zip" tabindex="60" /></p>
-            <p><label style="vertical-alignement: center" for="localite">Localité *:</label> <input type="text" name="ville" id="ville"tabindex="70" /></p>
-            <p><label style="vertical-alignement: center" for="pays">Pays *:</label>  <input type="text" name="pays" id="pays"tabindex="80" /></p>	
-            <p><label style="vertical-alignement: center" for="dateNaissance"> Année de Naissance * :</label> <input type="text" name="dateNaissance" id="DateNaissance"  />
-            <p><label style="vertical-alignement: center" for="club">Club:</label> <input type="text" name="club" id="club"tabindex="100" /></p>
-                                
-            <p><label style="vertical-alignement: center">Sexe * :</label><Select  name="sexe"   id="sexe" /> 
-                 <option style="padding : 10px" value="">Sélectionner valeur</option>
-                <option style="padding : 10px" value="H">Homme</option>
-                <option style="padding : 10px" value="D">Dame</option>		
-            </select></p>
-
-            <a><span> </span>
-                <!-- Bouton validation information -->
-                <button type ="button" style="float:right; margin-right :10px;"
-                        onClick="checkForm(this.form)" title="Validations Informations" 
-                        data-toggle="tooltip" data-placement="right">
-                        <i class="fa fa-check" style= "font-size: 50px;margin:9px;color: #4095f5;"></i>
-                </button>
-            </A>
-		</form>
-				
-				<form method="post" action="/../actions/action-member-delete.php" id=FormDeleteInformation style="visibility:hidden; display:none">
-                    <input type="hidden" name="ID" id="IDDelete"  />
-                    <a><span> </span>
-                      <!-- Bouton delete information -->
-                        <button type ="button" style="float:left; margin-right :100px;" 
-                            onClick="Suppform(this.form)" 
-                            title="Modifications Informations" 
-                            data-toggle="tooltip" data-placement="right">
-                            <i class="fa fa-trash" style= "font-size: 50px;margin:9px;color: #FF0000;"></i>
-                        </button>
-                    </A>
-				</form>
-			</fieldset>
-		</div>
-
-<Center>
-	<?php
-	if (isset($IdRace) and  $IdRace > 0 and $CmptValider > 0)
-    {
-        ?>
-        <script>  
-             document.getElementById("PCoureurValid").style.visibility = "visible" ;
-        </script>
-        <?php
-	}
-	?>
-</center>
-
-	</div>
-    <?php
-    // de type entreprise
-    if ($_SESSION["user"]["niveau"] == "1")
-    {?>
-        <A> Listes des équipes </a>
-        <table > 
-            <tr>
-                <th>
-                    Nom équipes 
-                </th>
-                <
-            </tr>
-<?php
-    }?>
-
-</div>
-    </body>
-</html>
-<?php
-     // Si un seul coureur créer le sélectionner d'office au chargement de la page
-    if ($c== 1)
-    {
-        ?>
-        <script>
-            funUserSelected(0);
-        </script>
-        <?php
-    }
-?>
-<script type="text/javascript">
-
-function checkForm(f1) {
-	if (f1.nom.value.length<3) {
-		alert("Merci d'indiquer votre nom");
-		f1.nom.focus();
-		return false;
-	}
-
-		if (f1.prenom.value.length<3) {
-		alert("Merci d'indiquer votre prénom");
-		f1.prenom.focus();
-		return false;
-	}
-	
-		if (f1.zip.value.length<4) {
-		alert("Merci d'indiquer votre npa");
-		f1.zip.focus();
-		return false;
-	}
-			if (f1.ville.value.length<3) {
-		alert("Merci d'indiquer votre localite");
-		f1.ville.focus();
-		return false;
-	}
-			if (f1.sexe.value.length<1) {
-		alert("Merci d'indiquer votre sexe");
-		f1.sexe.focus();
-		return false;
-	}
-			if (!isMail(f1.email.value)) {
-		alert("Merci d'indiquer un mail valide pour que nous puissions vous répondre");
-		f1.email.focus();
-		return false;
-	
-	}
-	if (f1.dateNaissance.value.length!=4) {
-		alert("Merci d'indiquer votre année de naissance correct comme par exemple : 1988");
-		f1.dateNaissance.focus();
-		return false;
-	}
-
-
-	if (confirm("Etes-vous sur des informations de votre coureur?")) {
-
-	// Appelle fonction php pour ajouter un
-$('formAddMember').request({
-        onComplete: function(transport){
-                val =transport.responseText.evalJSON();
-
-            console.log(val);
-            if (val == "1")
-            {
-                location.reload();
-            }
-            }
-        });
-
-	}
-}
-
-function isMail(txtMail)
+function h($texte): string
 {
-	var regMail=new RegExp("^[0-9a-z._-]+@{1}[0-9a-z. -]{2,}[.]{1}[a-z]{2,5}$", "i");
-	return regMail.test(txtMail);
+    return htmlspecialchars((string) $texte, ENT_QUOTES, 'UTF-8');
 }
-function addForm(f1) {
 
-	f1.submit();
-	
+$stmt = $pdo->prepare('SELECT * FROM Membres WHERE LoginCompte = :login ORDER BY Nom, Prenom');
+$stmt->execute(['login' => $_SESSION['user']['login']]);
+
+// Seulement ce dont le formulaire a besoin
+$athletes = [];
+foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $membre) {
+    $membre = array_change_key_case($membre);
+    $annee  = (string) $membre['datenaissance'];
+    $athletes[] = [
+        'ID'            => (int) $membre['id'],
+        'nom'           => (string) $membre['nom'],
+        'prenom'        => (string) $membre['prenom'],
+        'email'         => (string) $membre['mail'],
+        'adresse'       => (string) $membre['adresse'],
+        'zip'           => (string) $membre['npa'],
+        'ville'         => (string) $membre['localite'],
+        'pays'          => (string) $membre['pays'],
+        'dateNaissance' => (int) $annee > 0 ? substr($annee, 0, 4) : '',
+        'club'          => (string) $membre['club'],
+        'sexe'          => (string) $membre['sexe'],
+        'valide'        => (bool) $membre['valider'],
+    ];
 }
-function Suppform(f1) {
-if (confirm("Etes-vous supprimer ce coureur?")) {
-	f1.submit();
-	}
-}
+
+$messages = [
+    'ajoute'     => ['ok', "L'athlète est ajouté."],
+    'enregistre' => ['ok', 'Les modifications sont enregistrées.'],
+    'supprime'   => ['ok', "L'athlète est supprimé."],
+    'erreur'     => ['erreur', "L'athlète n'a pas pu être supprimé."],
+];
+$message = is_string($_GET['message'] ?? null) ? ($messages[$_GET['message']] ?? null) : null;
+?>
+<link rel="stylesheet" href="/css/membre.css?v=<?= filemtime(__DIR__ . '/../../css/membre.css') ?>">
+<main class="page-membre">
+    <?php if ($message): ?>
+        <p class="message-membre <?= $message[0] ?>" role="status"><?= h($message[1]) ?></p>
+    <?php endif; ?>
+
+    <div class="titre-membre">
+        <h1>Mes athlètes</h1>
+        <button type="button" id="BoutonAjouter" class="bouton-principal"><i class="fa fa-plus"></i>Ajouter un athlète</button>
+    </div>
+
+    <?php if (!$athletes): ?>
+        <p class="message-membre">Aucun athlète dans ce compte. Ajoutez-en un pour pouvoir l'inscrire à une course.</p>
+    <?php endif; ?>
+
+    <div class="liste-athletes">
+        <?php foreach ($athletes as $numero => $athlete): ?>
+            <?php $details = array_filter([$athlete['dateNaissance'], $athlete['ville'], $athlete['club']]); ?>
+            <button type="button" class="carte-athlete<?= $athlete['sexe'] === 'D' ? ' femme' : '' ?>" data-athlete="<?= $numero ?>" aria-expanded="false">
+                <span class="avatar"><i class="fa fa-user"></i></span>
+                <span class="infos-athlete">
+                    <strong><?= h($athlete['prenom'] . ' ' . $athlete['nom']) ?></strong>
+                    <span><?= h(implode(' · ', $details)) ?></span>
+                    <?php if (!$athlete['valide']): ?>
+                        <span class="a-completer">À compléter pour pouvoir l'inscrire</span>
+                    <?php endif; ?>
+                </span>
+                <i class="fa fa-pencil"></i>
+            </button>
+        <?php endforeach; ?>
+    </div>
+
+    <section id="FicheAthlete" class="fiche-athlete" hidden>
+        <h2 id="TitreFiche"></h2>
+        <form id="FormAthlete" method="post" action="/actions/action-member-add.php" novalidate>
+            <input type="hidden" name="ID">
+            <label>Prénom *<input type="text" name="prenom" maxlength="50" autocomplete="off"></label>
+            <label>Nom *<input type="text" name="nom" maxlength="50" autocomplete="off"></label>
+            <label>Année de naissance *<input type="text" name="dateNaissance" inputmode="numeric" maxlength="4" placeholder="1988"></label>
+            <label>Genre *
+                <select name="sexe">
+                    <option value="">Sélectionner</option>
+                    <option value="D">Dame</option>
+                    <option value="H">Homme</option>
+                </select>
+            </label>
+            <label class="large">Adresse e-mail *<input type="email" name="email"></label>
+            <label class="large">Adresse<input type="text" name="adresse"></label>
+            <label>NPA *<input type="text" name="zip"></label>
+            <label>Localité *<input type="text" name="ville"></label>
+            <label>Pays<input type="text" name="pays"></label>
+            <label>Club<input type="text" name="club"></label>
+            <p class="large champs-obligatoires">Les champs avec un * sont obligatoires.</p>
+            <p id="ErreurFiche" class="large message-membre erreur" role="alert" hidden></p>
+            <div class="large boutons-fiche">
+                <button type="submit" class="bouton-principal"><i class="fa fa-check"></i>Enregistrer</button>
+                <button type="button" id="BoutonAnnuler" class="bouton-secondaire">Annuler</button>
+                <button type="submit" id="BoutonSupprimer" form="FormSupprimer" class="bouton-supprimer"><i class="fa fa-trash"></i>Supprimer</button>
+            </div>
+        </form>
+        <form id="FormSupprimer" method="post" action="/actions/action-member-delete.php">
+            <input type="hidden" name="ID">
+        </form>
+    </section>
+</main>
+<script>
+    window.ATHLETES = <?= json_encode($athletes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 </script>
+<script src="/js/membre.js?v=<?= filemtime(__DIR__ . '/../../js/membre.js') ?>"></script>
+</body>
+</html>

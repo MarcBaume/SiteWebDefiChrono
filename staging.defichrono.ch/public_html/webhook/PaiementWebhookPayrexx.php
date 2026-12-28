@@ -7,7 +7,7 @@ require_once('../includes/MysqlConnect.php');
 // 1. CONFIGURATION
 // --------------------------------------------------
 
-$secret ="992cf4210e463c334ba3d1a901d21db30296645dc9123ed303a62421d5567875";
+$secret = PAYREXX_WEBHOOK_SECRET;
 
 if (empty($secret)) {
     http_response_code(500);
@@ -20,11 +20,11 @@ if (empty($secret)) {
 
 $request = file_get_contents('php://input');
 
-file_put_contents(
-    __DIR__ . '/request.log',
-    date('Y-m-d H:i:s') . ' ' . $request . PHP_EOL,
-    FILE_APPEND | LOCK_EX
-);
+// file_put_contents(
+//     __DIR__ . '/request.log',
+//     date('Y-m-d H:i:s') . ' ' . $request . PHP_EOL,
+//     FILE_APPEND | LOCK_EX
+// );
 
 // --------------------------------------------------
 // 3. VERIFICATION SIGNATURE PAYREXX
@@ -374,11 +374,11 @@ try {
         'ligne' => $e->getLine()
     ];
 
-    file_put_contents(
-        __DIR__ . '/webhook_errors.log',
-        print_r($erreur, true) . PHP_EOL,
-        FILE_APPEND | LOCK_EX
-    );
+    //  file_put_contents(
+    //      __DIR__ . '/webhook_errors.log',
+    //     print_r($erreur, true) . PHP_EOL,
+    //      FILE_APPEND | LOCK_EX
+    // );
 
     http_response_code(500);
 

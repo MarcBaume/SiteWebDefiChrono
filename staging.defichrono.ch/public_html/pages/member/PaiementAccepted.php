@@ -1,71 +1,76 @@
-﻿<?php
-    require_once __DIR__ . "/../../includes/member-guard.php";	
-	require_once __DIR__ . "/../../includes/member-header.php";	
-    require_once __DIR__ . "/../../includes/MysqlConnect.php";	
-	require_once __DIR__ . "/../../includes/dataRaceSelected.php";
-    require_once __DIR__ . "/../../includes/member-menu.php";
+<?php
+/* Page affichée après un paiement Payrexx. Le statut « Payé » est enregistré par le webhook, jamais ici. */
+require_once __DIR__ . "/../../includes/member-guard.php";
+require_once __DIR__ . "/../../includes/member-header.php";
+require_once __DIR__ . "/../../includes/MysqlConnect.php";
+require_once __DIR__ . "/../../includes/dataRaceSelected.php";
+require_once __DIR__ . "/../../includes/member-menu.php";
 
-	$TotalInscriptionPhp = 0;	
+function h($texte): string
+{
+    return htmlspecialchars((string) $texte);
+}
+
+// Seulement les inscriptions du membre connecté
+$reference    = $_GET['ID'] ?? '';
+$inscriptions = [];
+if (is_string($reference) && $reference !== '') {
+    $stmt = $pdo->prepare('SELECT * FROM inscription WHERE OrderPayement = :reference AND Login = :login');
+    $stmt->execute([
+        'reference' => $reference,
+        'login'     => $_SESSION['user']['login'],
+    ]);
+    $inscriptions = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+$prixTotal = 0;
+$toutPaye  = true;
+foreach ($inscriptions as $inscription) {
+    $prixTotal += (float) $inscription['Prix'];
+    $toutPaye   = $toutPaye && $inscription['Payer'] === 'Payé';
+}
 ?>
 <div id="corps">
-<img src="../../images/FilRougeInscription6.png" style="width: 100%" >
-	<h3> Merci votre paiement est accepté  : <?php echo $_GET["Login"] ?> </h3>
-	</br> 
-	<?php
- 	$Value = 'True';
-	$sql = 'SELECT * FROM inscription  WHERE OrderPayement=\''.$_GET["ID"].'\'';
-	$c=0;
-	$PrixTotal = 0;
-	$result = $stmt->fetchAll(PDO::FETCH_ASSOC);
-	// On affiche chaque entrée une à une
-	if (count($result) > 0) {
-
-   
-    // output data of each row
-	?>
-		<table> 
-			<tr>
-				<th width="20%"> Course</th>
-				<th width="15%"> Nom</th>
-				<th width="15%"> Prénom</th>
-				<th width="15%"> Parcours </th>
-				<th width="15%">  Catégorie</th>
-				<th width="15%">  Etape</th>
-				<th width="15%">  Prix</th>
-			</tr>
-			
-		<?php
-/* Utilisation d'un webhook
-		$sql = 'UPDATE inscription SET Payer = \'Payé\'  WHERE OrderPayement=\''.$_GET["ID"].'\''; 
-				if (!mysqli_query($con,$sql))
-				{
-					echo "Error update : Membres Nom" . mysql_error();
-				}  */
-		 foreach ($result as $row) {
-						// Modifier les Informations en ajoutant Le Order ID dans la Colonne de la table inscription OrderPayement
-				
-				
-		$PrixTotal = $PrixTotal + $donnees['Prix'];
-			?>
-
-			<tr>
-				<td> <?php echo $donnees['course']; ?></td>
-				<td> <?php echo $donnees['Nom']; ?></td>
-				<td> <?php echo $donnees['Prenom']; ?></td>
-				<td><?php echo $donnees['parcours']; ?></td>
-				<td><?php echo $donnees['NomCategorie']; ?></td>
-				<td><?php echo $donnees['NbrEtape']; ?></td>
-				<td><?php echo $donnees['Prix']; ?></td>
-			</tr>
-			
-			<?php
-		}
-		?>
-</table>
-<?
-	}
-?>
-
-
+<img src="../../images/FilRougeInscription6.png" style="width: 100%" alt="">
+<?php if (!$inscriptions): ?>
+    <h3>Aucune inscription trouvée pour ce paiement.</h3>
+    <p>Vos inscriptions sont visibles dans <a href="/pages/member/cart.php">Mes inscriptions</a>.</p>
+<?php else: ?>
+    <?php if ($toutPaye): ?>
+        <h3>Merci, votre paiement est accepté : <?= h($_SESSION['user']['login']) ?></h3>
+    <?php else: ?>
+        <h3>Merci, votre paiement est en cours de validation : <?= h($_SESSION['user']['login']) ?></h3>
+        <p>La confirmation peut prendre quelques instants. Vous recevrez un e-mail dès qu'elle est enregistrée.</p>
+    <?php endif; ?>
+    <div id="TableauResulat">
+    <table>
+        <tr>
+            <th width="20%">Course</th>
+            <th width="15%">Nom</th>
+            <th width="15%">Prénom</th>
+            <th width="15%">Parcours</th>
+            <th width="15%">Catégorie</th>
+            <th width="10%">Etape</th>
+            <th width="10%">Prix</th>
+        </tr>
+        <?php foreach ($inscriptions as $inscription): ?>
+            <tr>
+                <td><?= h($inscription['course']) ?></td>
+                <td><?= h($inscription['Nom']) ?></td>
+                <td><?= h($inscription['Prenom']) ?></td>
+                <td><?= h($inscription['parcours']) ?></td>
+                <td><?= h($inscription['NomCategorie']) ?></td>
+                <td><?= h($inscription['NbrEtape']) ?></td>
+                <td><?= number_format((float) $inscription['Prix'], 2) ?> CHF</td>
+            </tr>
+        <?php endforeach; ?>
+        <tr>
+            <td colspan="6"><b>Total des inscriptions</b></td>
+            <td><b><?= number_format($prixTotal, 2) ?> CHF</b></td>
+        </tr>
+    </table>
+    </div>
+<?php endif; ?>
+</div>
 </body>
 </html>

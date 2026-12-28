@@ -1,51 +1,32 @@
-﻿<?php
-require_once __DIR__ . "/../includes/MysqlConnect.php";	
+<?php
+/* Modifie un athlète du compte connecté. Répond 1 si c'est enregistré, sinon un code d'erreur (voir athlete-fonctions.php). */
+require_once __DIR__ . "/../includes/athlete-fonctions.php";
+// La session d'abord : elle ne démarre plus si un fichier inclus a déjà affiché quelque chose
+$login = loginPourAction();
+require_once __DIR__ . "/../includes/MysqlConnect.php";
 require_once __DIR__ . "/../includes/functions.php";
-try
-{
-    $date = $_POST["dateNaissance"] . '-01-01 00:00:00';
 
-    $sql = "UPDATE Membres SET
-        adresse = :adresse,
-        Nom = :Nom,
-        Prenom = :Prenom,
-        npa = :npa,
-        localite = :localite,
-        DateNaissance = :DateNaissance,
-        Sexe = :Sexe,
-        club = :club,
-        mail = :mail,
-        Pays = :Pays,
-        Valider = :Valider
-        WHERE id = :id";
+try {
+    $id      = (int) ($_POST['ID'] ?? 0);
+    $athlete = lireAthlete($_POST);
 
-    $req = $pdo->prepare($sql);
+    if ($login === null) {
+        exit((string) ATHLETE_NON_CONNECTE);
+    }
+    if (!athleteDuCompte($pdo, $id, $login)) {
+        exit((string) ATHLETE_INTROUVABLE);
+    }
+    if ($athlete === null) {
+        exit((string) ATHLETE_INVALIDE);
+    }
 
-    if($req->execute([
-        "adresse"       => $_REQUEST["adresse"],
-        "Nom"           => majuscules($_REQUEST["nom"]),
-        "Prenom"        => majuscules($_REQUEST["prenom"]),
-        "npa"           => $_REQUEST["zip"],
-        "localite"      => $_REQUEST["ville"],
-        "DateNaissance" => $date,
-        "Sexe"          => $_REQUEST["sexe"],
-        "club"          => $_REQUEST["club"],
-        "mail"          => $_REQUEST["email"],
-        "Pays"          => $_REQUEST["pays"],
-        "Valider"       => 1,
-        "id"            => $_REQUEST["ID"]
-    ]))
-     {
-    // Ton code de succès ici
-          print(1); 
-     }
-     else
-     { 
-          print(-2);
-     }
+    $stmt = $pdo->prepare('UPDATE Membres SET
+        Nom = :nom, Prenom = :prenom, mail = :mail, adresse = :adresse, npa = :npa, localite = :localite,
+        Pays = :pays, DateNaissance = :dateNaissance, club = :club, Sexe = :sexe, Valider = 1
+        WHERE ID = :id AND LoginCompte = :login');
+    $stmt->execute($athlete + ['id' => $id, 'login' => $login]);
+    echo ATHLETE_OK;
+} catch (Throwable $e) {
+    error_log('Modification athlète : ' . $e->getMessage());
+    echo ATHLETE_ERREUR;
 }
-catch (PDOException $e)
-{
-    die('Erreur : ' . $e->getMessage());
-}
-?>

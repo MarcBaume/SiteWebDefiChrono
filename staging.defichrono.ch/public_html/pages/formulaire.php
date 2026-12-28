@@ -92,8 +92,7 @@ function checkForm2() {
 
 function isMail2(txtMail)
 {
-	var regMail=new RegExp("^[0-9a-z._-]+@{1}[0-9a-z. -]{2,}[.]{1}[a-z]{2,5}$", "i");
-	return regMail.test(txtMail);
+	return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(txtMail.trim());
 }
 </script>
 <div id="corps">
@@ -153,8 +152,7 @@ function EquipeChang(valueText) {
 	<span class="popuptext" id="SpanPopUpAddMembre">
 		<button class="ButtonResultat" id="ExitPopUp"  type ="button" style="float:right;margin: 0px" onClick="ClosePopUpAddMember()" title="Exit" data-toggle="tooltip" data-placement="right">X</button>
 		<p class="TitlePopUP"> Ajout d'un nouvel athlète </p>
-		<form style="padding: 10px" id="formAddMember" name="formAddMember" method="get" action="/../actions/action-member-add.php"  >
-			<input type="hidden" name="LoginCompte" id="LoginCompte"   value= '<?php echo $_SESSION["user"]["login"] ?>' />
+		<form style="padding: 10px" id="formAddMember" name="formAddMember" method="post" action="/../actions/action-member-add.php"  >
 			<div class="input">
 				<label id="lblNomAdd" for="nomAdd" >Nom :</label>
 				<input type="text" name="nomAdd" id="nomAdd" tabindex="10"/>
@@ -912,13 +910,18 @@ function AddMember()
 
 $('formAddMember').request({
 			onComplete: function(transport){
-				 val =transport.responseText.evalJSON();
-
-				console.log(val);
-				if (val == "1")
+				// Codes de réponse : voir includes/athlete-fonctions.php
+				var val = transport.responseText.trim();
+				if (transport.status == 200 && val == "1")
 				{
 					location.reload();
+					return;
 				}
+				var message = "L'athlète n'a pas pu être ajouté (erreur " + (transport.status == 200 ? val.substring(0, 20) : transport.status) + ")";
+				if (val == "-2") message = "Merci de vérifier les données";
+				if (val == "-3") message = "Votre session est terminée, merci de vous reconnecter";
+				document.getElementById("paraInfoAdd").style.display = "block";
+				document.getElementById("textInfoAdd").value = message;
 				}
 			});
 }

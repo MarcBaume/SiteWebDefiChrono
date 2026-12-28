@@ -38,6 +38,7 @@ function dernierJourCourse($course, $dossierCourse)
 $dossierCourse = '../courses/' . $NOM_COURSE . $ANNEE_COURSE;
 $urlCourse     = '../courses/' . rawurlencode($NOM_COURSE . $ANNEE_COURSE);
 ?>
+<link rel="stylesheet" href="/css/informations.css?v=<?= filemtime(__DIR__ . '/../css/informations.css') ?>">
 <script src="/js/maps.js?v=2"></script>
 <div id="Top1"></div>
         <a href="#Top1" id="GoToTop" class="GoToTop" style ="visibility :hidden ;z-index:3000;" >
@@ -58,264 +59,127 @@ if ($course["InformationsComingSoon"])
 }
 else
 {?>
-<table style="width:90%;margin:auto; margin-Top:5px">
-
-	<?php $Nbr_etape = intval ($course ["nbr_etape"]);		
-	// ******************** POUR COURSE 1 ETAPE **********************************/		
-if ($Nbr_etape < 2)
-{?>
-
-	<tr  >
-		<td   style= "width:50%;background:#BCDDFD; padding: 10px;">
-			<table   style= "width:100%;">
-				<tr>
-					<td style= "width:50px;">
-					
-					<i class="fa fa-calendar" style= "font-size: 35px;"></i>
-					
-					</td>
-					<td style= "background:#BCDDFD;padding: 10px;">
-				<?php echo  formatMysqlDate($course ["Date"]);?>
-					</td>
-				</tr>
-			</table>
-		</td>
-		<td style= "width:20px;">
-		</td>
-		<td style= "width:50%;background:#BCDDFD; padding: 10px;">
-			<table style= "width:100%;">
-				<tr>	
-	
-					<td style= "width:50px;">
-						
-						<i class="fa fa-map-marker" style= "font-size: 35px;"></i>
-						
-					</td>
-					<td style= "background:#BCDDFD;padding: 10px;">
-						<?php echo texteSimple($course ["Lieu"]);
-						if ( strlen($course ["Emplacement"] ?? "") > 1)     
-						{ ?>
-							</br></br>
-							<?php echo texteSimple($course ["Emplacement"]);
-							
-						}?>
-					</td>
-				</tr>
-			</table>
-		</td>
-	</tr>
-	<tr style= "Height:20px;">
-	</tr>
-
- <?php 
- } 
- // ******************** POUR COURSE PLUSIEURS ETAPES **********************************/		
- ?>
- <tr>
-	<td style= "width:50%;background:#BCDDFD; padding: 10px;">
-		<table    style= "width:100%;">
-			<tr>
-				<td style= "width:50px;">
-					
-					<i class="fa fa-users" style= "font-size: 35px;"></i>
-					
-				</td>
-				<td style= "background:#BCDDFD;padding: 10px;">
-					<?php echo texteSimple($course ["Organisateur"]) ?> 
-				</td>
-			</tr>
-		</table>
-	</td>
-	<td style= "width:10px;">
-	</td>
-	<?php if (strlen($course ["Site"] ?? "") > 0)
-	{?>
-
-    <td   style= "width:50%;background:#BCDDFD; padding: 10px;" >
-		<table  style= "width:100%;">
-			<tr>
-				<td  style= "width:50px;">
-					
-						<i class="fa fa-globe" style= "font-size: 35px;"></i>
-					
-				</td>
-				<td style= "background:#BCDDFD;padding:10px;">
-					<?php
-					if(strpos($course ["Site"] , "http") >-1)
-					{?>
-						<a target="_blank" rel="noopener" href="<?php echo htmlspecialchars($siteCourse) ?>"><?php echo htmlspecialchars($course ["Site"]) ?> </a><?php
-					}
-					else
-					{?>
-					<a target="_blank" rel="noopener" href="<?php echo htmlspecialchars($siteCourse) ?>"><?php echo htmlspecialchars("www.". $course ["Site"]) ?> </a><?php
-					}?>
-				</td>
-			</tr>
-		</table>
-	</td>
-	<?php
+<?php
+/* Bloc bleu avec une icône ; rien n'est affiché si le contenu est vide */
+function blocInfo($icone, $contenu)
+{
+	if (trim(strip_tags($contenu)) !== '')
+	{
+		echo '<div class="bloc-info"><i class="fa ' . $icone . '"></i><div>' . $contenu . '</div></div>';
 	}
-	?>
-</tr>
-<tr style= "Height:20px;">
- </tr>
-<tr>
-	<td  style= "width:50%;background:#BCDDFD; padding: 10px;">
-		<table    style= "width:100%;">
-			<tr>
-				<td style= "width:50px;">
-   				 
-   			      <i class="fa fa-wpforms" style= "font-size: 35px;"></i>
-   				 
-    			</td>
-				<td style= "background:#BCDDFD;padding:10px;">
-					<!--********* ETATS DES INSCRIPTIONS *****-->
-					<?php $today = date("Y-m-d H:i:s");  
-					if ($course ["InscriptionExtern"] )
-					{
-						?> Les inscriptions s'effectue sur le site de l'organisateur
-					<?php
-					}
-					else if (date("Y-m-d") > dernierJourCourse($course, $dossierCourse))
-					{
-						echo 'Course terminée';
-					}
-					else if ( $today < $course ["DateStartInscription"]  )
-					{?>
-						les inscriptions pour cette course ne sont pas encore ouverte, elles ouvrent le       <?php echo formatMysqlDate($course ["DateStartInscription"]);
+}
 
-					}
-					else if ( $today > $course ["DATE_END_INSCRIPTION"] )
-					{
-						?> Inscriptions fermées<?php echo empty($course ["NO_INSCRIPTIONS_SUR_PLACE"]) ? ", il est toujours possible de s'inscrire sur place" : "" ?>
-					<?php
-					}
-					else
-					{
-						$Dateend =  date_parse($course ["DATE_END_INSCRIPTION"]);?> 	
-						<b>	Inscriptions : </b> </br></br>
-						Les inscriptions en ligne sont ouvertes jusqu'au : 
-						<?php
-							echo formatMysqlDate($course ["DATE_END_INSCRIPTION"],true) ;
+function lienExterne($adresse, $texte)
+{
+	return '<a target="_blank" rel="noopener" href="' . htmlspecialchars($adresse) . '">' . htmlspecialchars($texte) . '</a>';
+}
 
-						?>
-
-						<?php 
-
-						if (  $course ["NO_INSCRIPTIONS_SUR_PLACE"])
-						{
-						?>
-						Il est impossible de s'inscrire sur place</br>
-						<?php
-						}
-						else
-						{
-						?>
-						Les inscriptions sur place sont aussi possibles mais peuvent entraîner une majoration de prix</br>
-						<?php	
-						}
-						
-						if ( strlen($course ["FichierInscription"] ?? "")> 2)
-						{
-						?><br>
-						<?php echo $course ["FichierInscription"]?></br>
-						<?php
-						}
-
-						if (empty($course ["InscriptionWithPayment"]))
-						{ ?>
-						<div class="title" id="Paiement"> Paiement :</div>
-						<Fieldset>
-							Le paiement de votre inscription s'effectue sur place </br>
-						</Fieldset>
-						<?php
-						}
-					}
-					?>
-				</td>
-			</tr>
-		</table>
-	</td>
-    <?php
-if (!empty(trim($course["Email"] ?? ''))) {
-    ?>
-      <td style= "width:10px;">
-	  </td>
-	  <td style= "width:50%;background:#BCDDFD; padding: 10px;">
-			<table>
-				<tr>
-					<td>
-						
-						<i class="fa fa-envelope-o" style= "font-size: 35px;"></i>
-						
-					</td>
-					<td style= "background:#BCDDFD;padding: 10px;">
-						<?php echo texteSimple($course ["Email"]) ?>  
-					</td>
-				</tr>
-			</table>
-		</td>
-        <?php
-    } 
-
-    // Documents PDF, côte à côte sur une nouvelle ligne
-    $documents = [];
-    if (file_exists($dossierCourse . '/info/Règlement.pdf'))
-    {
-        $documents[] = ['fa-shield', 'Règlement', 'Règlement, cliquer ici'];
-    }
-    if (file_exists($dossierCourse . '/info/Programme.pdf'))
-    {
-        $documents[] = ['fa-file-o', 'Programme', 'Programme, cliquer ici'];
-    }
-    if ($documents !== [])
-    { ?>
-</tr>
-<tr style= "Height:20px;">
-</tr>
-<tr>
-    <?php
-        foreach ($documents as $numero => [$icone, $nomFichier, $libelle])
-        {
-            if ($numero > 0)
-            { ?>
-	<td style= "width:10px;">
-	</td>
-            <?php
-            } ?>
-	<td style= "width:50%;background:#BCDDFD; padding: 10px;">
-		<table  style= "width:100%;">
-			<tr>
-				<td style= "width:50px;">
-					<i class="fa <?php echo $icone ?>" style= "font-size: 35px;"></i>
-				</td>
-				<td style= "background:#BCDDFD;padding:10px;">
-					<a href="<?php echo $urlCourse . '/info/' . rawurlencode($nomFichier) . '.pdf' ?>" target="_blank" rel="noopener"><?php echo $libelle ?></a>
-				</td>
-			</tr>
-		</table>
-	</td>
-        <?php
-        }
-    }
+// Texte de l'état des inscriptions
+ob_start();
 ?>
-</tr>
-</table>
+		<?php $today = date("Y-m-d H:i:s");  
+		if ($course ["InscriptionExtern"] )
+		{
+			?> Les inscriptions s'effectue sur le site de l'organisateur
+		<?php
+		}
+		else if (date("Y-m-d") > dernierJourCourse($course, $dossierCourse))
+		{
+			echo 'Course terminée';
+		}
+		else if ( $today < $course ["DateStartInscription"]  )
+		{?>
+			les inscriptions pour cette course ne sont pas encore ouverte, elles ouvrent le       <?php echo formatMysqlDate($course ["DateStartInscription"]);
+
+		}
+		else if ( $today > $course ["DATE_END_INSCRIPTION"] )
+		{
+			?> Inscriptions fermées<?php echo empty($course ["NO_INSCRIPTIONS_SUR_PLACE"]) ? ", il est toujours possible de s'inscrire sur place" : "" ?>
+		<?php
+		}
+		else
+		{
+			$Dateend =  date_parse($course ["DATE_END_INSCRIPTION"]);?> 	
+			<b>Inscriptions :</b><br>
+			Les inscriptions en ligne sont ouvertes jusqu'au : 
+			<?php
+				echo formatMysqlDate($course ["DATE_END_INSCRIPTION"],true) ;
+
+			?>
+
+			<?php 
+
+			if (  $course ["NO_INSCRIPTIONS_SUR_PLACE"])
+			{
+			?>
+			Il est impossible de s'inscrire sur place</br>
+			<?php
+			}
+			else
+			{
+			?>
+			Les inscriptions sur place sont aussi possibles mais peuvent entraîner une majoration de prix</br>
+			<?php	
+			}
+			
+			if ( strlen($course ["FichierInscription"] ?? "")> 2)
+			{
+			?><br>
+			<?php echo $course ["FichierInscription"]?></br>
+			<?php
+			}
+
+			if (empty($course ["InscriptionWithPayment"]))
+			{ ?>
+			<div class="paiement-info" id="Paiement"><b>Paiement :</b>
+				Le paiement de votre inscription s'effectue sur place</div>
+			<?php
+			}
+		}
+		?>
+<?php
+$texteInscriptions = ob_get_clean();
+?>
+<div class="blocs-info">
+<?php
+// Une course à plusieurs étapes a plusieurs dates et lieux : ils sont affichés étape par étape
+if ((int) $course["nbr_etape"] < 2)
+{
+	blocInfo('fa-calendar', formatMysqlDate($course["Date"]));
+	blocInfo('fa-map-marker', implode('<br>', array_filter([
+		texteSimple($course["Lieu"]),
+		strlen($course["Emplacement"] ?? '') > 1 ? texteSimple($course["Emplacement"]) : ''
+	])));
+}
+blocInfo('fa-users', texteSimple($course["Organisateur"]));
+if ($siteCourse !== '')
+{
+	blocInfo('fa-globe', lienExterne($siteCourse, preg_replace('~^http://(?=www\.)~', '', $siteCourse)));
+}
+blocInfo('fa-wpforms', $texteInscriptions);
+blocInfo('fa-envelope-o', texteSimple($course["Email"] ?? ''));
+
+// Documents PDF de la course
+if (file_exists($dossierCourse . '/info/Règlement.pdf'))
+{
+	blocInfo('fa-shield', lienExterne($urlCourse . '/info/' . rawurlencode('Règlement') . '.pdf', 'Règlement, cliquer ici'));
+}
+if (file_exists($dossierCourse . '/info/Programme.pdf'))
+{
+	blocInfo('fa-file-o', lienExterne($urlCourse . '/info/Programme.pdf', 'Programme, cliquer ici'));
+}
+?>
+</div>
 
 <!-- Programme de la journée -->
-<div class="title" style="   margin-top: 20px; ">Programme</div>
-<table id="TableProgramme"  style="   margin-top: 20px;  margin-bottom: 20px; width :90%;">
-</table>
+<div class="titre-section">Programme</div>
+<div id="TableProgramme" class="liste-programme"></div>
 <?php
 if ( strlen($course["Description"] ?? "") > 2)
 { ?>
-<div class="title">Description</div>
-<table style="width:90%;">
-<tr>
-    <td style= "background:#BCDDFD;padding: 10px;">
-         <?php echo $course["Description"] ?>
-    </td>
-</tr>
+<div class="titre-section">Description</div>
+<div class="bloc-texte">
+    <?php echo $course["Description"] ?>
     <?php
     /* Affichage des photos de l'évenement */
     $photos = [];
@@ -331,11 +195,7 @@ if ( strlen($course["Description"] ?? "") > 2)
     }
     if ($photos !== [])
     { ?>
-    <tr style= "Height:20px;">
-    </tr>
-    <tr>
-    <td>
-    <img id="Photos" src="<?php echo $photos[0] ?>" alt="Photos de la course" style="display:block;margin:auto;max-width:100%;">
+    <img id="Photos" src="<?php echo $photos[0] ?>" alt="Photos de la course" style="display:block;margin:16px auto 0;max-width:100%;">
     <script>
     // Fait défiler les photos, toutes les 3 secondes
     (function () {
@@ -349,11 +209,9 @@ if ( strlen($course["Description"] ?? "") > 2)
         }
     })();
     </script>
-</td>
-</tr>
     <?php
     } ?>
-</table>
+</div>
 
 <?php
 }
@@ -362,24 +220,23 @@ if ( strlen($course["Description"] ?? "") > 2)
 <?php
 if ( strlen($course ["Informations"] ?? "") > 1)
 { ?>
-  <div class="title"> Informations </Div>
-  <Fieldset>
-
-	<?php echo $course ["Informations"] ?> 
-  </Fieldset>
+  <div class="titre-section">Informations</div>
+  <div class="bloc-texte">
+	<?php echo $course ["Informations"] ?>
+  </div>
 	<?php
 }
 if ( strlen($course ["Video"] ?? "") > 1)
 { 
 ?>
-  <div class="title"> Vidéo tutoriel :</div>
- <Fieldset>
+  <div class="titre-section">Vidéo tutoriel</div>
+ <div class="bloc-texte">
 
 
 <iframe width="75%" height="400"
 src="<?php echo 'https://www.youtube.com/embed/'.  htmlspecialchars($course ["Video"])?>">
 </iframe>
-</Fieldset>
+</div>
 
 <?php
 }
@@ -584,943 +441,297 @@ foreach ($files1  as $key => $Parcours)
 }
 ?>
 <script>
- // crée un nouvel élément div
-let b = document.body;
-// Si un depart à au moins plus que 1 étapes pour bcj challenge kids
-xEtape = false;
-let newDiv = document.createElement("div");
-TableProgramme = document.getElementById("TableProgramme");
-	// Une seule fois, après la création de TableProgramme
-TableProgramme.classList.add("programme");
-TableProgramme.style.maxWidth = "800px";
-  // ********** POUR CHAQUE PARCOURS ***************/
-for (var i = 0; i < ArrayParcours.length; i++) 
-{
-	const ParcoursObj = ArrayParcours[i];
-	let ParcoursPara  = null ;
+/* ------------------------- Petites fonctions d'affichage ------------------------- */
 
-	
-	// Si il existe plusieurs parcours
-
-	// Programme Manifestation
-        for (var j = 0; j < ParcoursObj.ArrayDepart.length;j++) 
-{
-         var DepartObj = new Object();
-         DepartObj = ParcoursObj.ArrayDepart[j];
-
-		ParcoursPara = document.createElement('fieldset');
-        LineProgramme = document.createElement('tr');
-	
-        LineProgramme.classList.add("ButtonResultat");
-        LineProgramme.style.margin = '5px';
-
-        ColIcone = document.createElement('td');
-        ColIcone.style.textAlign ='center';
-		ColIcone.style.background = '#3D6CA4';
-        Icone = document.createElement('a');
-        Icone.style.fontSize="30px" ;
-		Icone.setAttribute('href', "#div"+ParcoursObj.nom);
-		Icone.innerHTML = "<img src='/Icones/IconeDepartBlanc.png'  style='width:30px;margin:5px;'/>";
-	
-        ColIcone.append(Icone);
-        LineProgramme.append(ColIcone);
-
-        
-        ColHoure = document.createElement('td');
-        Hour = document.createElement('a');
-		console.log(DepartObj);
-		Hour.innerHTML = '<i class="fa fa-clock-o" ></i>    ' + echapperHtml(DepartObj.ArrayEtape[0].info.HeureDepart._Value);
-        Hour.style.marginLeft = "10px";
-        ColHoure.append(Hour);
-		
-        LineProgramme.append(ColHoure);
-
-		ColMenu = document.createElement('td');
-	
-		ParcoursMenu = document.createElement('a');
-		if (ParcoursObj.info.Nom._Value != DepartObj.info.Nom._Value)
-		{
-			ParcoursMenu.innerHTML = echapperHtml(ParcoursObj.info.Nom._Value) + " "+echapperHtml(DepartObj.info.Nom._Value);
-		}
-		else
-		{
-			ParcoursMenu.innerHTML = echapperHtml(DepartObj.info.Nom._Value);
-		}
-
-        ParcoursMenu.style.marginLeft = "10px";
-		ParcoursMenu.style.width = "80%";
-
-        ColMenu.append(ParcoursMenu);
-
-		LineProgramme.append(ColMenu);
-
-        ColInfo = document.createElement('td');
-        ColInfo.style.textAlign ='center';
-
-		IconeInfo= document.createElement('a');
-		IconeInfo.setAttribute('href', "#div"+ParcoursObj.nom);
-		IconeInfo.innerHTML = '<i class="fa fa-info-circle" style= "font-size: 28px;margin:8px; margin-top: 6px; color: #3d6cA4;"></i>';
-		IconeInfo.id =  DepartObj.Nom;
-		IconeInfo.style.width = "80%";
-        ColInfo.append(IconeInfo);
-
-		LineProgramme.append(ColInfo);
-
-		TableProgramme.append(LineProgramme);
-	}
-	
-    ParcoursPara = document.createElement('div');
-	ParcoursPara.className='FieldParcours'
-	ParcoursPara.classList.add('Anchor');
-	ParcoursPara.id = "div"+ParcoursObj.nom;
-	let NomParcoursPara =	document.createElement('div');	
-		
-	// Affichage du titre du parcours si il y a plusieurs départ
-	if (ParcoursObj.nom.length > 0 &&  ArrayParcours.length>1)// && ParcoursObj.ArrayDepart.length> 1) Correction graphique
-	{
-		NomParcoursPara.className += "titleParcours";
-		TableTitleParcours= document.createElement('table');
-		RowsTitleParcours = document.createElement('tr');
-		RowsTitleParcours.style.border ="0px";
-		TableTitleParcours.style.width = "100%";
-
-		ColumnTitleParcours  = document.createElement('td'); 
-		ColumnTitleParcours.style.borderRadius ="border-radius: 10px 0px 0px 0px"
-		ColumnTitleParcours.style.background ="#3D6CA4"
-		ColumnTitleParcours.style.padding ="5px"
-		ColumnTitleParcours.style.width ="60px"
-		ColumnTitleParcours.innerHTML = "<img src='/Icones/IconeParcoursBlanc.png'  style='width:50px;margin:5px;'/>";
-		RowsTitleParcours.append(ColumnTitleParcours)
-		
-		ColumnTitleParcours  = document.createElement('td'); 
-		ColumnTitleParcours.innerHTML = echapperHtml(ParcoursObj.info.Nom._Value);
-		RowsTitleParcours.append(ColumnTitleParcours)
-	
-		TableTitleParcours.append(RowsTitleParcours);
-		NomParcoursPara.append(TableTitleParcours);
-	}
-
-	ParcoursPara.append(NomParcoursPara);
-
-// Image propre au parcours (Valable pour 1 etape )
-	if ( ParcoursObj.image != null && ParcoursObj.image.length > 0)
-	{
-			let ImageParcours = document.createElement('img');
-			ImageParcours.src =  ParcoursObj.image;
-			ImageParcours.className += "imgCenter";
-			ImageParcours.style.width = "80%";
-			ImageParcours.style.margin = "20px";
-			ImageParcours.style.marginLeft= "auto";
-			ImageParcours.style.marginRight= "auto";
-			ImageParcours.style.maxWidth = "600px";
-			ImageParcours.style.borderRadius =  "10px";
-			ImageParcours.style.textAlign  ="center";
-			ParcoursPara.append(ImageParcours);
-	}
-
-	// Image propre au parcours (Valable pour 1 etape )
-	if ( ParcoursObj.GPX != null && ParcoursObj.GPX.length > 0)
-	{
-
-		let TableGpxParcours =	document.createElement('table');
-		let RowsTableEtape1 =	document.createElement('tr');
-		let ColimgEtapePara1 =	document.createElement('td');
-		let DivimgEtapePara =	document.createElement('div');
-
-		ColimgEtapePara1.width = "80%";
-		ColimgEtapePara1.append(DivimgEtapePara);
-		RowsTableEtape1.append(ColimgEtapePara1);
-		TableGpxParcours.append(RowsTableEtape1);
-			
-		console.log("Parcours");
-		console.log(ParcoursObj);
-		// Remplace : funReadGPXFile(ParcoursObj.nom, ParcoursObj.GPX);
-ajouterCarte(DivimgEtapePara, `carte_${i}`, ParcoursObj.GPX);
-
-		TableGpxParcours.style.width = "80%";
-		TableGpxParcours.style.margin = "20px";
-		TableGpxParcours.style.marginLeft= "auto";
-		TableGpxParcours.style.marginRight= "auto";
-		TableGpxParcours.style.maxWidth = "600px";
-		TableGpxParcours.style.borderRadius =  "10px";
-		TableGpxParcours.style.textAlign  ="center";
-		ParcoursPara.append(TableGpxParcours);
-	}
-	// ************************Pour chaque départ ***********************
-	for (var h = 0; h < ParcoursObj.ArrayDepart.length; h++)
-	{
-			
-		var DepartObj = new Object();
-		// Reprise de l'objet départ dans le tableau
-		DepartObj = ParcoursObj.ArrayDepart[h];
-		
-		// Créer un Div par Depart
-		let  DepartPara = document.createElement('div');
-		DepartPara.style.background =  "#BCDDFD";
-		DepartPara.style.margin = "20px";
-		DepartPara.style.borderRadius = "10px";
-
-		// Title
-		let NomStartPara =	document.createElement('p');	
-		NomStartPara.className += "titleParcours";
-		NomStartPara.style.margin = "0px";
-		NomStartPara.style.padding = "0px";
-
-		let TableTitleDepart = document.createElement('table');	
-		TableTitleDepart.style.width = "100%";
-		TableTitleDepart.style.color  = "black";
-		TableTitleDepart.style.borderRadius  = "10px";
-
-		let RowsTitleDepart = document.createElement('tr');
-		let ColumnTitleDepart = document.createElement('td');
-			
-		NomDepart = "";
-		RowsTitleDepart.append(ColumnTitleDepart);
-		if (DepartObj.info.Nom._Value != ParcoursObj.info.Nom._Value )
-		{
-			NomDepart = DepartObj.info.Nom._Value ;
-		}
-		ColumnTitleDepart.innerHTML = "<table style='margin:0px;'><tr><td style='border-radius: 10px 0px 0px 0px;background:#3D6CA4;padding:5px;'><img src='/Icones/IconeDepartBlanc.png'  style='width:50px;margin:5px;'/></td><td style='padding: 5px'>"+
-		
-		echapperHtml(NomDepart)+"</td></tr></table>"
-	
-	//	ColumnTitleDepart.innerHTML = "<i class='fa fa-flag'></i> "+" "+ DepartObj.Nom;
-		RowsTitleDepart.append(ColumnTitleDepart);
-		TableTitleDepart.append(RowsTitleDepart);
-
-		NomStartPara.append(TableTitleDepart);
-
-	
-		EtapeObj1 = DepartObj.ArrayEtape[0];
-		// SI le départ contient 1 étape on va reprendre sont heure de départ
-		if (DepartObj.ArrayEtape.length == 1 )
-		{
-			// affichage dans titre parcours pour BCJ challenge kids 
-			if (xEtape && ArrayParcours.length > 1 && EtapeObj1.info.Date != null && EtapeObj1.info.Date._Value.length > 0)
-			{
-				let date = new Date( EtapeObj1.info.Date._Value);
-				ColTitle1Etape= document.createElement('td');
-				const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-				ColTitle1Etape.innerHTML ='<i class="fa fa-calendar" ></i>' +" "+  date.toLocaleString('fr-FR', options);
-				ColTitle1Etape.style.width = "50%";
-				ColTitle1Etape.style.borderBottom ="0px";
-				RowsTitleParcours.append(ColTitle1Etape);
-			}
-			if (xEtape && ArrayParcours.length > 1 && EtapeObj1.info.Lieu != null && EtapeObj1.info.Lieu._Value.length > 0)
-			{
-				ColTitle1Etape = document.createElement('td');
-				ColTitle1Etape.innerHTML ='<i class="fa fa-map-marker" ></i>' +" "+echapperHtml(EtapeObj1.info.Lieu._Value);
-				ColTitle1Etape.style.width = "20%";
-				ColTitle1Etape.style.borderBottom ="0px";
-				RowsTitleParcours.append(ColTitle1Etape);
-			}
-			xEtape = false;
-			//*************************************************** */
-			ColumnTitleDepart = document.createElement('td');
-			ColumnTitleDepart.style.width = "20%";
-			if (DepartObj.ArrayEtape[0].info.HeureDepart._Value.length > 0)
-			{	
-			
-				ColumnTitleDepart.innerHTML ='<i class="fa fa-clock-o" ></i>' +" " +echapperHtml(DepartObj.ArrayEtape[0].info.HeureDepart._Value) ;
-				ColumnTitleDepart.style.borderBottom ="0px";
-			
-			}
-			RowsTitleDepart.append(ColumnTitleDepart);
-	
-			ColumnTitleDepart = document.createElement('td');
-			ColumnTitleDepart.style.width = "20%";
-			if (DepartObj.ArrayEtape[0].info.Distance._Value.length > 0)
-			{	
-			
-				ColumnTitleDepart.innerHTML = echapperHtml(DepartObj.ArrayEtape[0].info.Distance._Value) ;
-				ColumnTitleDepart.style.borderBottom ="0px";
-			
-			}
-			RowsTitleDepart.append(ColumnTitleDepart);
-
-			ColumnTitleDepart = document.createElement('td');
-			ColumnTitleDepart.style.width = "20%";
-			if (DepartObj.ArrayEtape[0].info.Denivelle._Value.length > 0)
-			{	
-				ColumnTitleDepart.innerHTML = echapperHtml(DepartObj.ArrayEtape[0].info.Denivelle._Value) ;
-				ColumnTitleDepart.style.borderBottom ="0px";
-			}
-			RowsTitleDepart.append(ColumnTitleDepart);
-
-			ColTitleEtape =	document.createElement('td');
-			ColumnTitleDepart.style.width = "10%";
-			// Ajout ligne download fichier gpx présent 
-			if ( DepartObj.ArrayEtape[0].GPX.length > 0)
-			{
-				ColTitleEtape.innerHTML ='<a href="'+echapperHtml(DepartObj.ArrayEtape[0].GPX)+'" download="'+echapperHtml(DepartObj.Nom)+'.gpx"  ><i class="fa fa-download"  > .gpx</i></a>';
-				ColTitleEtape.style.borderBottom ="0px";
-			}
-			RowsTitleDepart.append(ColTitleEtape);
-		}
-		// Affichage information départ
-		if(DepartObj.info.ListCategorie != null )
-		{
-			// Si une seul catégorie
-			if (DepartObj.info.ListCategorie.ListItem.length==1)
-			{
-				Categorie = DepartObj.info.ListCategorie.ListItem[0];
-				SexeCat = Categorie.SexeCategorie._Value ;
-				
-					
-				if (Categorie.debutAnneeInternet._Value.length > 0)
-				{
-					AnneeDebutCat = Categorie.debutAnneeInternet._Value;
-				}
-				else
-				{
-					AnneeDebutCat =Categorie.debutAnnee._Value ;	
-				}
-
-				
-				if (Categorie.finAnneeInternet._Value.length > 0)
-				{
-					AnneeFinCat =  Categorie.finAnneeInternet._Value;
-				}
-				else
-				{
-					AnneeFinCat=  Categorie.finAnnee._Value;	
-				}
-
-			}
-			else // Si plusieurs categorie 
-			{
-				SexeCat = "";
-				// Valeur par défault
-				AnneeDebutCat = new Date().getFullYear();
-				AnneeFinCat = 0;
-				for (var j = 0; j < DepartObj.info.ListCategorie.ListItem.length; j++)
-				{
-					// Regarde si le départ est mixte
-					if (DepartObj.info.ListCategorie.ListItem[j].SexeCategorie._Value  == "H")
-					{
-						if (SexeCat == "")
-						{
-							SexeCat = "H";
-						}
-						else if (SexeCat == "D")
-						{
-							SexeCat = "M";
-						}
-					}
-					if (DepartObj.info.ListCategorie.ListItem[j].SexeCategorie._Value  == "D")
-					{
-						if (SexeCat == "")
-						{
-							SexeCat = "D";
-						}
-						else if (SexeCat == "H")
-						{
-							SexeCat = "M";
-						}
-					}
-
-					// SI l'année noter sur internet ne correspond pas a l'année noté afin de "tricher" les catégories sans le noter
-					if (DepartObj.info.ListCategorie.ListItem[j].debutAnneeInternet._Value.length > 0)
-					{
-						if ( DepartObj.info.ListCategorie.ListItem[j].debutAnneeInternet._Value < AnneeDebutCat)
-						{
-							AnneeDebutCat  = DepartObj.info.ListCategorie.ListItem[j].debutAnneeInternet._Value ;
-						}
-					}
-					else
-					{
-						if ( DepartObj.info.ListCategorie.ListItem[j].debutAnnee._Value < AnneeDebutCat)
-						{
-							AnneeDebutCat  = DepartObj.info.ListCategorie.ListItem[j].debutAnnee._Value ;
-						}
-					}
-		
-					// SI l'année noter sur internet ne correspond pas a l'année noté afin de "tricher" les catégories sans le noter
-					if (DepartObj.info.ListCategorie.ListItem[j].finAnneeInternet._Value.length > 0)
-					{
-						if ( DepartObj.info.ListCategorie.ListItem[j].finAnneeInternet._Value > AnneeFinCat)
-						{
-							AnneeFinCat  = DepartObj.info.ListCategorie.ListItem[j].finAnneeInternet._Value ;
-						}
-					}
-					else
-					{
-						if ( DepartObj.info.ListCategorie.ListItem[j].finAnnee._Value > AnneeFinCat)
-						{
-							AnneeFinCat  = DepartObj.info.ListCategorie.ListItem[j].finAnnee._Value ;
-						}
-					}
-				}
-			}
-			// Sexe
-			ColumnTitleDepart = document.createElement('td');
-			ColumnTitleDepart.style.width = "5%";
-
-			if ( SexeCat=="H")
-			{
-				ColumnTitleDepart.style.fontSize ="25px";
-				ColumnTitleDepart.innerHTML = '<i class="fa fa-male" ></i>';
-			}
-			else if (SexeCat =="D")
-			{
-				ColumnTitleDepart.style.fontSize ="25px";
-				ColumnTitleDepart.innerHTML = '<i class="fa fa-female" ></i>' ;
-			}
-			else
-			{
-				ColumnTitleDepart.style.fontSize ="25px";
-				ColumnTitleDepart.innerHTML ='<i class="fa fa-female" >' + '<i class="fa fa-male" ></i>' ;
-			}
-
-			
-			RowsTitleDepart.append(ColumnTitleDepart);
-
-			ColumnTitleDepart = document.createElement('td');
-			ColumnTitleDepart.style.width = "25%";
-			// AnneeStart
-			ColumnTitleDepart.textContent =AnneeDebutCat+ " - " + AnneeFinCat;	
-			
-
-			ColumnTitleDepart.style.borderBottom ="0px";
-			RowsTitleDepart.append(ColumnTitleDepart);
-
-		}
-		TableTitleDepart.append(RowsTitleDepart);
-			NomStartPara.append(TableTitleDepart);
-			DepartPara.append(NomStartPara);
-
-		for (var j = 0; j < DepartObj.ArrayEtape.length; j++)
-		{
-			
-			EtapeObj1 = DepartObj.ArrayEtape[j];
-
-		 
-			let Etapepara = document.createElement('fieldset');
-			
-			if ((DepartObj.ArrayEtape.length > 1 ) && EtapeObj1.info != null)
-			{
-				// Si le départ a plusieur pour afficher le lieu du bcj challenge
-				xEtape = true
-				let TableTitleEtape = document.createElement('table');			
-				TableTitleEtape.style.width = "100%";
-				TableTitleEtape.style.borderStyle = "none";
-				TableTitleEtape.style.borderSpacing  = "0px";
-				TableTitleEtape.style.marginTop  = "15px";
-				TableTitleEtape.style.marginBottom  = "15px";
-				TableTitleEtape.style.padding  = "10px";
-
-				let RowsTitleEtape =	document.createElement('tr');
-				TableTitleEtape.style.background  = "#58b8e7";
-				RowsTitleEtape.style.margin  = "10px";
-			
-				let ColTitleEtape =	document.createElement('td');
-				ColTitleEtape.innerHTML ="Etape " +(j +1);
-				ColTitleEtape.style.borderBottom ="0px";
-				ColTitleEtape.style.width = "15%";
-				RowsTitleEtape.append(ColTitleEtape);
-			
-				ColTitleEtape =	document.createElement('td');
-				
-				if (EtapeObj1.info.Date != null && EtapeObj1.info.Date._Value.length > 0)
-				{
-					let date = new Date( EtapeObj1.info.Date._Value);
-			
-					const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-					ColTitleEtape.innerHTML ='<i class="fa fa-calendar-o" ></i>' +" "+  date.toLocaleString('fr-FR', options);
-					ColTitleEtape.style.width = "40%";
-					ColTitleEtape.style.borderBottom ="0px";
-				}
-				RowsTitleEtape.append(ColTitleEtape);
-
-				ColTitleEtape =	document.createElement('td');
-				if (EtapeObj1.info.Lieu != null && EtapeObj1.info.Lieu._Value.length > 0)
-				{
-					ColTitleEtape.innerHTML ='<i class="fa fa-map-marker" ></i>' +" "+echapperHtml(EtapeObj1.info.Lieu._Value);
-					ColTitleEtape.style.width = "20%";
-					ColTitleEtape.style.borderBottom ="0px";
-				}
-				RowsTitleEtape.append(ColTitleEtape);
-
-				ColTitleEtape =	document.createElement('td');
-				if (EtapeObj1.info.HeureDepart != null &&  EtapeObj1.info.HeureDepart._Value.length > 0)
-				{
-					ColTitleEtape.innerHTML ='<i class="fa fa-clock-o" ></i>' +" " +echapperHtml(EtapeObj1.info.HeureDepart._Value) ;
-					ColTitleEtape.style.width = "15%";
-					ColTitleEtape.style.borderBottom ="0px";
-				}
-				RowsTitleEtape.append(ColTitleEtape);
-
-				ColTitleEtape =	document.createElement('td');
-				// Ajout ligne download fichier gpx présent 
-				if ( EtapeObj1.GPX != null && EtapeObj1.GPX.length > 0)
-				{
-					ColTitleEtape.innerHTML ='<a href="'+echapperHtml(EtapeObj1.GPX)+'" download="'+echapperHtml(EtapeObj1.Nom)+'.gpx"  ><i class="fa fa-download"  > .gpx</i></a>';
-					ColTitleEtape.style.width = "20%";
-					ColTitleEtape.style.borderBottom ="0px";
-				}
-				RowsTitleEtape.append(ColTitleEtape);
-
-				TableTitleEtape.append(RowsTitleEtape);
-				DepartPara.append(TableTitleEtape);	
-				
-				if (EtapeObj1.info.Distance._Value.length > 0 ||   EtapeObj1.Image.length > 0||   EtapeObj1.GPX.length > 0 ||   EtapeObj1.Graph.length > 0) 
-				{
-					
-					/* AFFICHAGE INFORMATION PARCOURS ETAPE *************/
-					let TableEtape = document.createElement('table');			
-					TableEtape.width = "100%";
-					let RowsTableEtape =	document.createElement('tr');
-					let TableDistance = document.createElement('table');
-					let ColInfoEtape =	document.createElement('td');
-					if (EtapeObj1.info.Distance._Value.length > 0)
-					{
-					
-						
-						ColInfoEtape.style.width = "15%";
-						
-						ColInfoEtape.style.verticalAlign ="Top";
-						
-						TableDistance.style.borderSpacing  = "10px";
-						TableDistance.style.width = "100%";					
-						let RowsDistance =	document.createElement('tr');
-						RowsDistance.style.background  = "#58b8e7"
-						
-						let ColDistance =	document.createElement('td');
-						ColDistance.innerHTML = echapperHtml(EtapeObj1.info.Distance._Value)  ;
-						ColDistance.style.padding ="10px";
-						ColDistance.style.borderRadius ="10px";
-						
-						RowsDistance.append(ColDistance);
-						TableDistance.append(RowsDistance);
-					}
-					if (EtapeObj1.info.Denivelle._Value.length > 0)
-					{
-						RowsDistance =	document.createElement('tr');
-						RowsDistance.style.background  = "#58b8e7"
-						
-						ColDistance =	document.createElement('td');
-						RowsDistance.style.width = "100%";	
-						ColDistance.style.width = "100%";	
-						ColDistance.innerHTML =  echapperHtml(EtapeObj1.info.Denivelle._Value) ;
-						ColDistance.style.padding ="10px";
-						ColDistance.style.borderRadius ="10px";
-
-						RowsDistance.append(ColDistance);
-						TableDistance.append(RowsDistance);
-				
-					
-					}
-					ColInfoEtape.append(TableDistance);
-						RowsTableEtape.append(ColInfoEtape);
-					if ( EtapeObj1.Image != null && EtapeObj1.Image.length > 0)
-					{
-			
-						let ColimgEtapePara =	document.createElement('td');
-						ColimgEtapePara.width = "80%";
-						let ImageEtape = document.createElement('img');
-						ImageEtape.src =  EtapeObj1.Image;
-						ImageEtape.className += "imgCenter";
-						ImageEtape.style.width = "80%"
-						ImageEtape.style.textAlign  ="center";
-						ImageEtape.style.borderRadius  ="10px";
-						ColimgEtapePara.append(ImageEtape);
-						RowsTableEtape.append(ColimgEtapePara);
-						TableEtape.append(RowsTableEtape);	
-					}
-				
-					if ( EtapeObj1.GPX.length > 0)
-					{
-					const cellule = TableEtape.insertRow().insertCell();
-						ajouterCarte(cellule, `carte_${i}_${h}_${j}`, EtapeObj1.GPX);
-					}								
-					if ( EtapeObj1.Graph != null && EtapeObj1.Graph.length > 0)
-					{
-						let ColimgEtapePara1 =	document.createElement('td');
-						ColimgEtapePara1.width = "80%";
-						let ImageEtape1 = document.createElement('img');
-						ImageEtape1.src =  EtapeObj1.Graph;
-						ImageEtape1.className += "imgCenter";
-						ImageEtape1.style.width = "80%"
-						ImageEtape1.style.textAlign  ="center";
-						ImageEtape1.style.borderRadius  ="10px";
-						ColimgEtapePara1.append(ImageEtape1);
-						RowsTableEtape.append(ColimgEtapePara1);
-						TableEtape.append(RowsTableEtape);	
-					}
-				DepartPara.append(TableEtape);
-				}
-			
-			}
-			else // Affichage imges si il y a une seul étape
-			{
-				if (EtapeObj1.Image != null &&  EtapeObj1.Image.length > 0 || EtapeObj1.GPX != null && EtapeObj1.GPX.length > 0 || EtapeObj1.Graph != null && EtapeObj1.Graph.length > 0)
-				{
-					let TableEtape = document.createElement('table');			
-					TableEtape.width = "100%";
-					DepartPara.append(TableEtape);
-					DepartPara.style.background  = "#BCDDFD"
-					
-					if (EtapeObj1.Image != null &&  EtapeObj1.Image.length > 0)
-					{
-					
-						let RowsTableEtape =	document.createElement('tr');
-						let ColimgEtapePara =	document.createElement('td');
-						ColimgEtapePara.width = "80%";
-						let ImageEtape = document.createElement('img');
-						ImageEtape.src =  EtapeObj1.Image;
-						ImageEtape.className += "imgCenter";
-						ImageEtape.style.margin = "20px";
-						ImageEtape.style.marginLeft= "auto";
-						ImageEtape.style.marginRight= "auto";
-						ImageEtape.style.maxWidth = "500px";
-						ImageEtape.style.borderRadius =  "10px";
-						ImageEtape.style.textAlign  ="center";
-						ColimgEtapePara.append(ImageEtape);
-						RowsTableEtape.append(ColimgEtapePara);
-						TableEtape.append(RowsTableEtape);			
-					}
-
-					if (EtapeObj1.GPX != null && EtapeObj1.GPX.length > 0) {
-						const cellule = TableEtape.insertRow().insertCell();
-						ajouterCarte(cellule, `carte_${i}_${h}_${j}`, EtapeObj1.GPX);
-					}
-					if (EtapeObj1.Graph != null && EtapeObj1.Graph.length > 0) {
-						const cellule = TableEtape.insertRow().insertCell();
-						const image = document.createElement("img");
-						image.src = EtapeObj1.Graph;
-						image.className = "imgCenter";
-						image.style.width = "80%";
-						image.style.borderRadius = "10px";
-						cellule.append(image);
-					}
-				
-				}
-			}						
-			
-		
-			//********************* Discpline *****************/
-			if (EtapeObj1.info != null && EtapeObj1.info.ListDiscipline != null && EtapeObj1.info.ListDiscipline.ListItem.length > 1)
-			{
-				
-				for (var d = 0; d < EtapeObj1.info.ListDiscipline.ListItem.length; d++)
-				{
-					var	DisciplineObj =  new Object();
-					DisciplineObj = EtapeObj1.info.ListDiscipline.ListItem[d];
-					// Si plus de 1 discipline afficher celle-ci en en tête
-					if (DisciplineObj.Nom._Value.length > 0 )
-					{
-						let NomPara =	document.createElement('div');
-						
-						NomPara.textContent =  DisciplineObj.Nom._Value;
-						NomPara.className += "title";
-						DepartPara.append(NomPara);
-
-					
-			
-					// ************  AFFICHAGE INFORMATION Discipline  ************
-
-						let TableDisc = document.createElement('table');			
-						TableDisc.width = "100%";
-						
-						let TableInfoDisc = document.createElement('table');
-							TableInfoDisc.style.borderSpacing  = "10px";
-							TableInfoDisc.style.width = "100%";	
-						let ColInfoDisc =	document.createElement('td');
-						ColInfoDisc.style.width = "20%";
-						if (DisciplineObj.Distance._Value.length > 0)
-						{
-							ColInfoDisc.style.verticalAlign ="Top";
-							let RowsDiscDistance =	document.createElement('tr');
-							RowsDiscDistance.style.background  = "#58b8e7"
-							
-							let ColInfoDistance =	document.createElement('td');
-							ColInfoDistance.innerHTML = echapperHtml(DisciplineObj.Distance._Value)  ;
-							ColInfoDistance.style.padding ="10px";
-							
-							RowsDiscDistance.append(ColInfoDistance);
-							TableInfoDisc.append(RowsDiscDistance);
-						}
-						if (DisciplineObj.Denivelle._Value.length > 0)
-						{
-							RowsDiscDistance =	document.createElement('tr');
-							RowsDiscDistance.style.background  = "#58b8e7"
-							
-							ColInfoDistance =	document.createElement('td');
-							RowsDiscDistance.style.width = "100%";	
-							ColInfoDistance.style.width = "100%";	
-							ColInfoDistance.innerHTML =  echapperHtml(DisciplineObj.Denivelle._Value) ;
-							ColInfoDistance.style.padding ="10px";
-							RowsDiscDistance.append(ColInfoDistance);
-							
-							TableInfoDisc.append(RowsDiscDistance);
-						}
-
-							ColInfoDisc.append(TableInfoDisc);
-							//RowsTableDisc.append(ColInfoDisc);
-
-						if ( DisciplineObj.Image != null && DisciplineObj.Image.length > 0)
-						{
-							let RowsTableDisc =	document.createElement('tr');
-							let ColimgDiscPara =	document.createElement('td');
-							ColimgDiscPara.width = "80%";
-							let ImageDisc = document.createElement('img');
-							ImageDisc.src =  DisciplineObj.Image;
-							ImageDisc.className += "imgCenter";
-							ImageDisc.style.width = "80%"
-							ImageDisc.style.textAlign  ="center";
-							ColimgDiscPara.append(ImageDisc);
-							RowsTableDisc.append(ColimgDiscPara);
-							TableDisc.append(RowsTableDisc);	
-						}
-
-						if (DisciplineObj.GPX != null &&   DisciplineObj.GPX.length > 0)
-						{
-							let RowsTableDisc1 =	document.createElement('tr');
-							let ColimgDiscPara1 =	document.createElement('td');
-							ColimgDiscPara1.width = "80%";
-							let DivDisc = document.createElement('div');
-							DivDisc.style.width = "80%"
-							DivDisc.style.textAlign  ="center";
-							// Remplace : funReadGPXFile("Disc" + (d +1) + ..., EtapeObj.GPX);
-							ajouterCarte(DivDisc, `carte_${i}_${h}_${j}_${d}`, DisciplineObj.GPX);
-							ColimgDiscPara1.append(DivDisc);
-							RowsTableDisc1.append(ColimgDiscPara1);
-							TableDisc.append(RowsTableDisc1);	
-						}	
-
-						DepartPara.append(TableDisc);
-					}			
-				}
-		
-			}
-		}
-			/*************** Catégorie *********************/
-			if (DepartObj.info.ListCategorie != null && DepartObj.info.ListCategorie.ListItem.length > 1) 	
-			{
-						//***************** Titre du tableau de catégorie  ****************
-				let ZoneTaifStartPara1 =	document.createElement('p');	
-
-				let TableCat =	document.createElement('table');
-				TableCat.id = "TableauCat";
-				TableCat.width = "100%";
-				TableCat.style.maxWidth = "600px";
-
-				TableCat.style.margin = "auto";
-				TableCat.style.margintop = "10px";
-				TableCat.style.marginbottom = "10px";
-				let RowsTableCat =	document.createElement('tr');
-				RowsTableCat.style.background = "rgba(36, 174,232, 0.25)";
-				let HeaderTableCat =	document.createElement('th');
-				
-				HeaderTableCat.textContent = "N°";	
-				RowsTableCat.append(HeaderTableCat);
-				HeaderTableCat =	document.createElement('th');
-				HeaderTableCat.textContent = "Nom Catégorie";	
-		
-				RowsTableCat.append(HeaderTableCat);
-				HeaderTableCat =	document.createElement('th');
-				HeaderTableCat.textContent = "Sexe";	
-				
-				RowsTableCat.append(HeaderTableCat);
-		
-				HeaderTableCat =	document.createElement('th');
-				HeaderTableCat.textContent = "Année de naissance";	
-				RowsTableCat.append(HeaderTableCat);
-			
-				TableCat.append(RowsTableCat);
-				for (var d = 0; d < DepartObj.info.ListCategorie.ListItem.length; d++)
-				{
-					var CatObj = DepartObj.info.ListCategorie.ListItem[d];
-					let RowsTableCat =	document.createElement('tr');
-				
-					HeaderTableCat =	document.createElement('td');
-					HeaderTableCat.textContent = CatObj.NumCategorie._Value ;	
-					RowsTableCat.append(HeaderTableCat);
-					HeaderTableCat =	document.createElement('td');
-					HeaderTableCat.textContent = CatObj.NomCategorie._Value ;	
-					RowsTableCat.append(HeaderTableCat);
-					HeaderTableCat =	document.createElement('td');
-					HeaderTableCat.style.textAlign= "center";
-					if (CatObj.SexeCategorie._Value=="H")
-					{
-						HeaderTableCat.style.fontSize ="25px";
-						HeaderTableCat.innerHTML = '<i class="fa fa-male" ></i>';
-					}
-					else if (CatObj.SexeCategorie._Value =="D")
-					{
-						HeaderTableCat.style.fontSize ="25px";
-						HeaderTableCat.innerHTML = '<i class="fa fa-female" ></i>' ;
-					}
-					else
-					{
-						HeaderTableCat.style.fontSize ="25px";
-						HeaderTableCat.innerHTML ='<i class="fa fa-female" >' + '<i class="fa fa-male" ></i>' ;
-					}
-				
-					RowsTableCat.append(HeaderTableCat);
-
-
-					HeaderTableCat =	document.createElement('td');
-					HeaderTableCat.style.textAlign= "center";
-					if (CatObj.debutAnneeInternet._Value.length > 1)
-					{
-						HeaderTableCat.textContent = CatObj.debutAnneeInternet._Value ;	
-					}
-					else
-					{
-						HeaderTableCat.textContent = CatObj.debutAnnee._Value ;	
-					}
-			
-					if (CatObj.finAnneeInternet._Value.length > 1)
-					{
-						HeaderTableCat.textContent =  HeaderTableCat.textContent  + " - " +CatObj.finAnneeInternet._Value ;	
-					}
-					else
-					{
-						HeaderTableCat.textContent = HeaderTableCat.textContent  + " - " + CatObj.finAnnee._Value ;	
-					}	
-					RowsTableCat.append(HeaderTableCat);
-					TableCat.append(RowsTableCat);
-				}
-
-				//ZoneTaifStartPara1.textContent = "Catégories : ";
-				//DepartPara.append(ZoneTaifStartPara1);
-				DepartPara.append(TableCat);
-
-			
-			}
-			ParcoursPara.append(DepartPara);
-		
-		
-		
-	}
-
-	// ************* ARRAY TARIFS ************************
-	if (ParcoursObj.info.ListTariffZone != null && ParcoursObj.info.ListTariffZone.ListItem.length > 0 )
-	{
-		// Créer un Div Traif
-		let  DivTarifPara = document.createElement('div');
-		DivTarifPara.style.background =  "#BCDDFD";
-		DivTarifPara.style.margin = "20px";
-		DivTarifPara.style.borderRadius = "10px";
-	
-	
-		//***************** Titre de la zone de tarif ****************
-		let ZoneTaifStartPara =	document.createElement('p');	
-		ZoneTaifStartPara.style.padding = "0px"
-		ZoneTaifStartPara.className += "titleParcours";
-		ZoneTaifStartPara.style.margin = "0px";
-		ZoneTaifStartPara.innerHTML = "<table style='margin:0px;'><tr><td style='border-radius: 10px 0px 0px 0px;background:#3D6CA4;padding:5px;'><img src='/Icones/IconeMoneyBlanc.png'  style='width:50px;margin:5px;'/></td><td style='padding: 5px'>"+
-			
-		echapperHtml(ParcoursObj.info.Nom._Value)+"</td></tr></table>"
-
-		DivTarifPara.append(ZoneTaifStartPara);
-		ParcoursPara.append(DivTarifPara);
-	
-		var	ZoneTarifsObj =  new Object();
-		ZoneTarifsObj = ParcoursObj.info.ListTariffZone.ListItem[0];
-		let TableZoneTarif = document.createElement('table');			
-		TableZoneTarif.id = "TableauCat";
-		TableZoneTarif.style.margin = "auto";
-		TableZoneTarif.style.width = "90%";
-
-		let RowsTableTarif =	document.createElement('tr');
-		let HeaderTableTarif =	document.createElement('th');
-	
-	
-			HeaderTableTarif.textContent = "Type de paiement";
-			RowsTableTarif.append(HeaderTableTarif);
-		
-			if (ZoneTarifsObj.dateEndZone != null && ZoneTarifsObj.dateEndZone._Value.length > 0)
-			{
-				HeaderTableTarif =	document.createElement('th');
-				HeaderTableTarif.textContent = "Limite zone";	
-				RowsTableTarif.append(HeaderTableTarif);
-			}
-			// Affichage des options de paiement dans l en tete
-			if (ZoneTarifsObj.ListTarif != null && ZoneTarifsObj.ListTarif.length > 1 && ZoneTarifsObj.ListTarif.length < 6 )
-			{
-				for (var f = 0; f < ZoneTarifsObj.ListTarif.length; f++)
-				{
-					var	TarifsObj =  new Object();
-					TarifsObj = ZoneTarifsObj.ListTarif[f];
-					
-					if (TarifsObj != undefined && TarifsObj.NomOption._Value != null && TarifsObj.NomOption._Value.length > 0)
-					{
-						HeaderTableTarif =	document.createElement('th');
-						HeaderTableTarif.textContent = TarifsObj.NomOption._Value ;
-						RowsTableTarif.append(HeaderTableTarif);
-					}
-				}
-			}
-		
-		//*********** CONTENU DU TABLEAU TARIFS****************************
-			
-		for (var p= 0; p < ParcoursObj.info.ListTariffZone.ListItem.length; p++)
-		{
-			ZoneTarifsObj = ParcoursObj.info.ListTariffZone.ListItem[p];
-			TableZoneTarif.append(RowsTableTarif);
-			RowsTableTarif =	document.createElement('tr');
-			if ( ZoneTarifsObj.NomZone != null && ZoneTarifsObj.NomZone._Value.length > 0)
-			{
-				HeaderTableTarif =	document.createElement('td');
-				HeaderTableTarif.textContent = ZoneTarifsObj.NomZone._Value;	
-				RowsTableTarif.append(HeaderTableTarif);
-			}
-			
-			if ( ZoneTarifsObj.dateEndZone != null &&  ZoneTarifsObj.dateEndZone._Value.length > 0)
-			{
-				HeaderTableTarif =	document.createElement('td');
-
-				if ( !isNaN(ZoneTarifsObj.MaximumInscription._Value) &&  ZoneTarifsObj.MaximumInscription._Value > 0 )
-				{
-					HeaderTableTarif.textContent ="< "+ ZoneTarifsObj.MaximumInscription._Value+ " athlètes";							
-				}
-				else
-				{
-				
-
-					let date = new Date( ZoneTarifsObj.dateEndZone._Value);
-					const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-					HeaderTableTarif.textContent = date.toLocaleTimeString('fr-FR', options);
-				}						
-				RowsTableTarif.append(HeaderTableTarif);
-			}
-			// Affichage des options de paiement dans l en tete
-
-			if (ZoneTarifsObj.ListTarif.length > 0 && ZoneTarifsObj.ListTarif.length < 6 )
-			{
-				for (var e = 0; e < ZoneTarifsObj.ListTarif.length; e++)
-				{
-					var	TarifsObj =  new Object();
-					TarifsObj = ZoneTarifsObj.ListTarif[e];
-					
-					if ( TarifsObj != null && TarifsObj.NomOption._Value.length > 0)
-					{
-						HeaderTableTarif =	document.createElement('td');
-						HeaderTableTarif.textContent = TarifsObj.tarif._Value + " CHF";
-						RowsTableTarif.append(HeaderTableTarif);
-					
-					
-					}
-					
-				}
-			}
-			TableZoneTarif.append(RowsTableTarif);
-		
-		}
-		DivTarifPara.append(TableZoneTarif);
-	}
-		newDiv.append(ParcoursPara);
-		//	ParcoursPara.append(TableCat);
-	
-		
-	
+function creer(balise, classe, texte) {
+	const element = document.createElement(balise);
+	if (classe) { element.className = classe; }
+	if (texte !== undefined) { element.textContent = texte; }
+	return element;
 }
-	
-	
-newDiv.id = "Information";
-b.append(newDiv);
+
+/** Valeur d'un champ des info.json, ou '' s'il est absent. */
+function valeur(champ) {
+	return String((champ && champ._Value) ?? '').trim();
+}
+
+/** Icône suivie d'un texte. */
+function creerDetail(icone, texte) {
+	const detail = creer('span');
+	if (icone) { detail.append(creer('i', 'fa ' + icone), ' '); }
+	detail.append(texte);
+	return detail;
+}
+
+/** Icône à gauche, nom en gras et détails dessous. */
+function creerTitre(icone, nom, details) {
+	const titre = creer('div', 'titre-bloc');
+	const image = creer('img');
+	image.src = '/Icones/' + icone;
+	image.alt = '';
+	const texte = creer('div');
+	titre.details = creer('div', 'details-bloc');
+	titre.details.append(...(details || []));
+	texte.append(creer('div', 'nom-bloc', nom), titre.details);
+	titre.append(image, texte);
+	return titre;
+}
+
+function creerLienGpx(etape, nom) {
+	const lien = creer('a');
+	lien.href = etape.GPX;
+	lien.download = nom + '.gpx';
+	lien.append(creerDetail('fa-download', '.gpx'));
+	return lien;
+}
+
+function creerIconesSexe(sexe) {
+	const icones = creer('span');
+	if (sexe !== 'H') { icones.append(creer('i', 'fa fa-female')); }
+	if (sexe !== 'D') { icones.append(creer('i', 'fa fa-male')); }
+	return icones;
+}
+
+function ajouterImage(conteneur, adresse) {
+	if (adresse) {
+		const image = creer('img', 'image-parcours');
+		image.src = adresse;
+		image.alt = '';
+		conteneur.append(image);
+	}
+}
+
+function ajouterCarteParcours(conteneur, id, fichierGpx) {
+	if (fichierGpx) {
+		const carte = creer('div', 'carte-parcours');
+		conteneur.append(carte);
+		ajouterCarte(carte, id, fichierGpx);
+	}
+}
+
+function formaterDate(texte) {
+	return new Date(texte).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+function creerLigne(balise, cellules) {
+	const ligne = creer('tr');
+	cellules.forEach(function (cellule) {
+		const element = creer(balise, cellule.classe);
+		element.append(cellule.contenu);
+		ligne.append(element);
+	});
+	return ligne;
+}
+
+/* --------------------------------- Catégories --------------------------------- */
+
+// L'année « internet » remplace la vraie année quand elle est renseignée
+function anneeDebut(categorie) { return valeur(categorie.debutAnneeInternet) || valeur(categorie.debutAnnee); }
+function anneeFin(categorie) { return valeur(categorie.finAnneeInternet) || valeur(categorie.finAnnee); }
+
+/** Sexe (H, D ou mixte) et années de naissance de l'ensemble des catégories. */
+function creerResumeCategories(categories) {
+	const sexes = new Set(categories.map(function (categorie) { return valeur(categorie.SexeCategorie); }));
+	const debuts = categories.map(anneeDebut).sort(function (a, b) { return a - b; });
+	const fins = categories.map(anneeFin).sort(function (a, b) { return a - b; });
+	const resume = creerIconesSexe(sexes.size === 1 ? [...sexes][0] : '');
+	resume.append(' ' + debuts[0] + ' - ' + fins[fins.length - 1]);
+	return resume;
+}
+
+function creerTableauCategories(categories) {
+	const tableau = creer('table', 'tableau-parcours');
+	tableau.append(creerLigne('th', [
+		{ contenu: 'N°' },
+		{ contenu: 'Nom Catégorie' },
+		{ contenu: 'Sexe', classe: 'centre' },
+		{ contenu: 'Année de naissance', classe: 'centre' }
+	]));
+	categories.forEach(function (categorie) {
+		tableau.append(creerLigne('td', [
+			{ contenu: valeur(categorie.NumCategorie) },
+			{ contenu: valeur(categorie.NomCategorie) },
+			{ contenu: creerIconesSexe(valeur(categorie.SexeCategorie)), classe: 'centre' },
+			{ contenu: anneeDebut(categorie) + ' - ' + anneeFin(categorie), classe: 'centre' }
+		]));
+	});
+	return tableau;
+}
+
+/* ----------------------------------- Tarifs ----------------------------------- */
+
+/** Tarifs affichables d'une zone (au plus cinq options, comme sur le formulaire). */
+function tarifsDeLaZone(zone) {
+	const tarifs = zone.ListTarif || [];
+	return tarifs.length < 6 ? tarifs.filter(function (tarif) { return tarif && valeur(tarif.NomOption) !== ''; }) : [];
+}
+
+function limiteDeLaZone(zone, dateCourte) {
+	if (Number(valeur(zone.MaximumInscription)) > 0) {
+		return '< ' + valeur(zone.MaximumInscription) + ' athlètes';
+	}
+	// Un caractère en trop dans la date est ignoré
+	const date = new Date(valeur(zone.dateEndZone).replace(/[^\d: -]/g, '').trim().replace(' ', 'T'));
+	if (isNaN(date)) { return valeur(zone.dateEndZone); }
+	return date.toLocaleString('fr-FR', {
+		weekday: dateCourte ? undefined : 'long',
+		year: 'numeric', month: dateCourte ? 'short' : 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+	});
+}
+
+function creerTableauTarifs(zones) {
+	const avecLimite = zones.some(function (zone) { return valeur(zone.dateEndZone) !== ''; });
+	const options = tarifsDeLaZone(zones[0]);
+	const nombreTarifs = Math.max(...zones.map(function (zone) { return tarifsDeLaZone(zone).length; }));
+
+	const entetes = [{ contenu: 'Type de paiement' }];
+	if (avecLimite) { entetes.push({ contenu: 'Limite zone' }); }
+	for (let n = 0; n < nombreTarifs; n++) {
+		const nom = nombreTarifs > 1 && options[n] ? valeur(options[n].NomOption) : 'Tarif';
+		entetes.push({ contenu: nom, classe: 'prix' });
+	}
+
+	// Beaucoup de colonnes : dates courtes et cellules plus serrées pour que tout tienne
+	const serre = nombreTarifs > 2;
+	const tableau = creer('table', 'tableau-parcours' + (serre ? ' serre' : ''));
+	tableau.append(creerLigne('th', entetes));
+	zones.forEach(function (zone) {
+		const cellules = [{ contenu: valeur(zone.NomZone) }];
+		if (avecLimite) { cellules.push({ contenu: valeur(zone.dateEndZone) === '' ? '' : limiteDeLaZone(zone, serre) }); }
+		tarifsDeLaZone(zone).forEach(function (tarif) {
+			cellules.push({ contenu: valeur(tarif.tarif) + ' CHF', classe: 'prix' });
+		});
+		while (cellules.length < entetes.length) { cellules.push({ contenu: '' }); }
+		tableau.append(creerLigne('td', cellules));
+	});
+	return tableau;
+}
+
+/* ---------------------------------- Programme ---------------------------------- */
+
+ArrayParcours.forEach(function (parcours) {
+	parcours.ArrayDepart.forEach(function (depart) {
+		const nomParcours = valeur(parcours.info.Nom);
+		const nomDepart = valeur(depart.info.Nom);
+		const icone = creer('img');
+		icone.src = '/Icones/IconeDepartBlanc.png';
+		icone.alt = '';
+		const ligne = creer('a', 'ligne-programme');
+		ligne.href = '#div' + parcours.nom;
+		ligne.append(
+			icone,
+			creerDetail('fa-clock-o', valeur(depart.ArrayEtape[0].info.HeureDepart)),
+			creer('span', 'nom-programme', nomParcours === nomDepart ? nomDepart : nomParcours + ' ' + nomDepart),
+			creer('i', 'fa fa-info-circle')
+		);
+		document.getElementById('TableProgramme').append(ligne);
+	});
+});
+
+/* ----------------------------- Détails des parcours ----------------------------- */
+
+/** Ligne « Etape 1 | date | lieu | heure | gpx » ; les cases vides gardent l'alignement. */
+function creerTitreEtape(etape, numero) {
+	const info = etape.info;
+	const titre = creer('div', 'titre-etape');
+	titre.append(
+		creer('b', '', 'Etape ' + numero),
+		valeur(info.Date) ? creerDetail('fa-calendar-o', formaterDate(valeur(info.Date))) : creer('span'),
+		valeur(info.Lieu) ? creerDetail('fa-map-marker', valeur(info.Lieu)) : creer('span'),
+		valeur(info.HeureDepart) ? creerDetail('fa-clock-o', valeur(info.HeureDepart)) : creer('span'),
+		etape.GPX ? creerLienGpx(etape, etape.Nom) : creer('span')
+	);
+	return titre;
+}
+
+function creerDistances(info) {
+	return [valeur(info.Distance), valeur(info.Denivelle)]
+		.filter(Boolean)
+		.map(function (texte) { return creerDetail('', texte); });
+}
+
+const newDiv = creer('div');
+newDiv.id = 'Information';
+
+// Après un départ à plusieurs étapes, la date et le lieu sont rappelés dans le titre du parcours suivant (BCJ kids)
+let rappelerDate = false;
+
+ArrayParcours.forEach(function (parcours, i) {
+	const bloc = creer('div', 'FieldParcours');
+	bloc.id = 'div' + parcours.nom;
+
+	const titreParcours = creerTitre('IconeParcoursBlanc.png', valeur(parcours.info.Nom));
+	if (ArrayParcours.length > 1) {
+		bloc.append(titreParcours);
+	}
+	ajouterImage(bloc, parcours.image);
+	ajouterCarteParcours(bloc, `carte_${i}`, parcours.GPX);
+
+	parcours.ArrayDepart.forEach(function (depart, h) {
+		const etapes = depart.ArrayEtape;
+		const categories = (depart.info.ListCategorie && depart.info.ListCategorie.ListItem) || [];
+		const info = etapes[0].info;
+		const details = [];
+
+		if (etapes.length === 1) {
+			if (rappelerDate) {
+				if (valeur(info.Date)) { titreParcours.details.append(creerDetail('fa-calendar', formaterDate(valeur(info.Date)))); }
+				if (valeur(info.Lieu)) { titreParcours.details.append(creerDetail('fa-map-marker', valeur(info.Lieu))); }
+			}
+			rappelerDate = false;
+			if (valeur(info.HeureDepart)) { details.push(creerDetail('fa-clock-o', valeur(info.HeureDepart))); }
+			details.push(...creerDistances(info));
+		}
+		if (categories.length > 0) { details.push(creerResumeCategories(categories)); }
+		if (etapes.length === 1 && etapes[0].GPX) { details.push(creerLienGpx(etapes[0], depart.Nom)); }
+
+		const nomDepart = valeur(depart.info.Nom);
+		const blocDepart = creer('div', 'bloc-parcours');
+		blocDepart.append(creerTitre('IconeDepartBlanc.png', nomDepart === valeur(parcours.info.Nom) ? '' : nomDepart, details));
+
+		etapes.forEach(function (etape, j) {
+			if (etapes.length > 1) {
+				rappelerDate = true;
+				blocDepart.append(creerTitreEtape(etape, j + 1));
+				const distances = creerDistances(etape.info);
+				if (distances.length > 0) {
+					const ligne = creer('div', 'details-bloc infos-etape');
+					ligne.append(...distances);
+					blocDepart.append(ligne);
+				}
+			}
+			ajouterImage(blocDepart, etape.Image);
+			ajouterCarteParcours(blocDepart, `carte_${i}_${h}_${j}`, etape.GPX);
+			ajouterImage(blocDepart, etape.Graph);
+
+			const disciplines = (etape.info.ListDiscipline && etape.info.ListDiscipline.ListItem) || [];
+			if (disciplines.length > 1) {
+				disciplines.forEach(function (discipline, d) {
+					if (valeur(discipline.Nom)) {
+						blocDepart.append(creer('div', 'titre-discipline', valeur(discipline.Nom)));
+						ajouterImage(blocDepart, discipline.Image);
+						ajouterCarteParcours(blocDepart, `carte_${i}_${h}_${j}_${d}`, discipline.GPX);
+					}
+				});
+			}
+		});
+
+		if (categories.length > 1) {
+			blocDepart.append(creerTableauCategories(categories));
+		}
+		bloc.append(blocDepart);
+	});
+
+	const zones = (parcours.info.ListTariffZone && parcours.info.ListTariffZone.ListItem) || [];
+	if (zones.length > 0) {
+		const blocTarifs = creer('div', 'bloc-parcours');
+		blocTarifs.append(creerTitre('IconeMoneyBlanc.png', valeur(parcours.info.Nom)), creerTableauTarifs(zones));
+		bloc.append(blocTarifs);
+	}
+	newDiv.append(bloc);
+});
+
+document.body.append(newDiv);
 /*** Obtenir position de base des élément */
 
 	for (var i = 0; i < ArrayParcours.length; i++) 

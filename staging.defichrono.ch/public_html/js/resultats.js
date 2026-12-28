@@ -97,6 +97,8 @@
 			membres: membres.filter(function (membre) { return membre !== ''; }),
 			categorie: {
 				code: valeur(categorie.NumCategorie),
+				nom: valeur(categorie.NomCategorie),
+				annees: [valeur(categorie.debutAnnee), valeur(categorie.finAnnee)].filter(Boolean).join(' - '),
 				libelle: valeur(categorie.NomCategorie) + ' ' + valeur(categorie.debutAnnee) + ' - ' + valeur(categorie.finAnnee)
 			},
 			classement: resultat.CLassementScratch,
@@ -345,64 +347,135 @@
 		return entete;
 	}
 
-	function afficherCoureurs(coureurs, titre, avecPodium) {
-		if (titre) {
-			zoneResultats.append(titre);
-		}
-		if (coureurs.length === 0) {
-			zoneResultats.append(creer('p', 'resultats-message', 'Aucun coureur'));
-			return;
-		}
-		// En Sexe et Catégorie, la liste s'affiche une fois le groupe choisi
-		const visibles = estScratch ? coureurs : coureurs.filter(function (coureur) {
+	/** Coureurs à afficher : en Sexe et Catégorie, seulement ceux du groupe choisi. */
+	function coureursVisibles(coureurs) {
+		return estScratch ? coureurs : coureurs.filter(function (coureur) {
 			return groupeDuCoureur(coureur) === config.nomClassement;
 		});
-		if (visibles.length > 0) {
-			const liste = creer('div', 'liste-resultats cartes' + (estScratch ? ' avec-rangs' : ''), creerEntete());
-			visibles.forEach(function (coureur) {
-				liste.append(creerCarte(coureur, avecPodium));
-			});
-			zoneResultats.append(liste);
-		}
 	}
 
-	/** Boutons de choix du sexe ou de la catégorie. */
-	function afficherBoutonsGroupes(coureurs) {
-		if (estScratch) {
-			return;
+	/** « 40 arrivées », « 2 en course » ou « Aucun coureur » */
+	function texteNombre(section, coureurs) {
+		const nombre = coureurs.length;
+		if (nombre === 0) {
+			return 'Aucun coureur';
 		}
-		const conteneur = document.getElementById('NomClassement');
-		const dejaAjoutes = new Set();
+		if (!section.estArrivee) {
+			return nombre + (section.enCourse ? ' en course' : ' coureur' + (nombre > 1 ? 's' : ''));
+		}
+		const seulementFemmes = coureurs.every(function (coureur) { return coureur.sexe === 'D'; });
+		return nombre + ' arrivé' + (seulementFemmes ? 'e' : '') + (nombre > 1 ? 's' : '');
+	}
+
+	/** Bandeau d'un point de passage : icône, nom et nombre de coureurs. */
+	function creerBandeau(section, coureurs) {
+		const nom = creer('span', 'nom-point');
+		if (!section.estArrivee) {
+			nom.append(creer('small', '', 'Dernier passage'));
+		}
+		nom.append(section.nom);
+		return creer('div', 'bandeau-point' + (section.estArrivee ? ' arrivee' : ''),
+			creer('span', 'icone-point', icone(section.icone)),
+			nom,
+			creer('span', 'nombre-point', texteNombre(section, coureurs)));
+	}
+
+	/** Une section : le bandeau du point de passage (sauf au classement général) puis les coureurs. */
+	function afficherSection(section) {
+		const coureurs = coureursVisibles(section.coureurs);
+		const bloc = creer('section', 'point-passage');
+		const bandeau = section.nom ? creerBandeau(section, coureurs) : '';
+		if (coureurs.length === 0) {
+			bloc.append(bandeau || creer('p', 'resultats-message', 'Aucun coureur'));
+		} else {
+			// Le bandeau et les titres de colonnes restent visibles ensemble pendant le défilement
+			const tete = creer('div', 'tete-cartes', bandeau, creerEntete());
+			const liste = creer('div', 'liste-resultats cartes' + (estScratch ? ' avec-rangs' : ''), tete);
+			coureurs.forEach(function (coureur) {
+				liste.append(creerCarte(coureur, section.estArrivee));
+			});
+			bloc.append(liste);
+		}
+		zoneResultats.append(bloc);
+	}
+
+	/** Sexes et catégories présents : [{ code, nom, annees, nombre, sexe }], les plus jeunes d'abord. */
+	function lireGroupes(coureurs) {
+		const groupes = new Map();
 		coureurs.forEach(function (coureur) {
-			const groupe = groupeDuCoureur(coureur);
-			if (groupe === '' || dejaAjoutes.has(groupe)) {
+			const code = groupeDuCoureur(coureur);
+			if (code === '') {
 				return;
 			}
-			dejaAjoutes.add(groupe);
-
-			const selectionne = groupe === config.nomClassement;
-			const bouton = creer('button', selectionne ? 'ButtonResultatSelected' : 'ButtonResultat');
-			bouton.type = 'button';
-			if (config.typeClassement === 'Sexe') {
-				bouton.append(iconeSexe(groupe));
-				bouton.setAttribute('aria-label', groupe === 'H' ? 'Hommes' : 'Femmes');
-			} else {
-				bouton.append(coureur.categorie.libelle);
+			if (!groupes.has(code)) {
+				const parSexe = config.typeClassement === 'Sexe';
+				groupes.set(code, {
+					code: code,
+					nom: parSexe ? (code === 'H' ? 'Hommes' : 'Femmes') : coureur.categorie.nom || code,
+					annees: parSexe ? '' : coureur.categorie.annees,
+					nombre: 0,
+					femmes: 0,
+					hommes: 0
+				});
 			}
-			bouton.addEventListener('click', function () {
-				envoyer({ NomClassement: groupe });
-			});
-			conteneur.append(bouton);
+			const groupe = groupes.get(code);
+			groupe.nombre++;
+			groupe.femmes += coureur.sexe === 'D' ? 1 : 0;
+			groupe.hommes += coureur.sexe === 'H' ? 1 : 0;
+		});
+		// Mixte seulement s'il y a vraiment les deux : une erreur de saisie ne doit pas déplacer une catégorie
+		groupes.forEach(function (groupe) {
+			const seuil = groupe.nombre * 0.9;
+			groupe.sexe = groupe.femmes >= seuil ? 'D' : groupe.hommes >= seuil ? 'H' : '';
+		});
+		return [...groupes.values()].sort(function (a, b) {
+			return b.annees.localeCompare(a.annees) || a.code.localeCompare(b.code, 'fr', { numeric: true });
 		});
 	}
 
-	function titrePointPassage(point, estDernier) {
-		if (estDernier && point.EType === POINT_ARRIVEE) {
-			return creer('p', 'titre-classement', icone('flag'),
-				' ' + point.Name + ' (Finishers : ' + point.ListCoureursArrivee.length + ')');
+	function creerBoutonGroupe(groupe) {
+		const selectionne = groupe.code === config.nomClassement;
+		const bouton = creer('button', 'bouton-groupe' + (selectionne ? ' actif' : ''),
+			creer('span', 'nom-groupe', groupe.nom),
+			creer('span', 'annees-groupe', groupe.annees),
+			creer('span', 'nombre-groupe', String(groupe.nombre)));
+		bouton.type = 'button';
+		bouton.title = groupe.nombre + ' coureur' + (groupe.nombre > 1 ? 's' : '');
+		bouton.setAttribute('aria-pressed', String(selectionne));
+		bouton.addEventListener('click', function () {
+			envoyer({ NomClassement: groupe.code });
+		});
+		return bouton;
+	}
+
+	/** Sous-menu : femmes à gauche, hommes à droite, catégories mixtes en dessous. */
+	function afficherBoutonsGroupes(coureurs) {
+		const groupes = estScratch ? [] : lireGroupes(coureurs);
+		if (groupes.length === 0) {
+			return;
 		}
-		return creer('p', 'titre-classement', icone(point.EType === POINT_DEPART ? 'play' : 'spinner'),
-			' Vu au point de passage : ' + point.Name);
+		if (groupes.length === 1) {
+			config.nomClassement = groupes[0].code; // rien à choisir : le classement s'affiche directement
+		}
+		const parSexe = config.typeClassement === 'Sexe';
+		const conteneur = document.getElementById('NomClassement');
+		if (!groupes.some(function (groupe) { return groupe.code === config.nomClassement; })) {
+			conteneur.append(creer('div', 'invite-groupes', parSexe ? 'Choisis un classement' : 'Choisis une catégorie'));
+		}
+		[['D', 'groupes-femmes', 'Femmes', 'female'], ['H', 'groupes-hommes', 'Hommes', 'male'], ['', 'groupes-mixtes', 'Mixte', 'users']].forEach(function (colonne) {
+			const liste = groupes.filter(function (groupe) {
+				return groupe.sexe === colonne[0];
+			});
+			if (liste.length === 0) {
+				return;
+			}
+			const bloc = creer('div', 'groupes ' + colonne[1]);
+			if (!parSexe) {
+				bloc.append(creer('div', 'titre-groupes', icone(colonne[3]), ' ' + colonne[2]));
+			}
+			bloc.append(...liste.map(creerBoutonGroupe));
+			conteneur.append(bloc);
+		});
 	}
 
 	/** Du dernier point de passage au premier : les arrivés, puis ceux encore en course. */
@@ -413,10 +486,14 @@
 		const sections = [];
 		for (let i = points.length - 1; i >= 0; i--) {
 			const estDernier = i === points.length - 1;
+			const estArrivee = estDernier && points[i].EType === POINT_ARRIVEE;
+			const estDepart = points[i].EType === POINT_DEPART;
 			sections.push({
-				titre: titrePointPassage(points[i], estDernier),
-				// Pas de médaille pour ceux encore en course
-				avecPodium: estDernier && points[i].EType === POINT_ARRIVEE,
+				nom: valeur(points[i].Name) || (estArrivee ? 'Arrivée' : estDepart ? 'Départ' : 'Point de passage'),
+				icone: estArrivee ? 'flag' : estDepart ? 'play' : 'map-marker',
+				// Podium à l'arrivée seulement : pas de médaille pour ceux encore en course
+				estArrivee: estArrivee,
+				enCourse: !estDernier,
 				coureurs: lireCoureurs(estDernier ? points[i].ListCoureursArrivee : points[i + 1].ListCoureursRestant)
 			});
 		}
@@ -426,15 +503,17 @@
 	function afficherLive(donnees) {
 		const sections = sectionsLive(donnees);
 		afficherBoutonsGroupes([].concat(...sections.map(function (section) { return section.coureurs; })));
-		sections.forEach(function (section) {
-			afficherCoureurs(section.coureurs, section.titre, section.avecPodium);
-		});
+		// Une fois tout le monde arrivé, les points de passage vides n'apportent plus rien
+		const arrivee = sections.find(function (section) { return section.estArrivee; });
+		const tousArrives = arrivee !== undefined && coureursVisibles(arrivee.coureurs).length > 0
+			&& sections.every(function (section) { return section === arrivee || coureursVisibles(section.coureurs).length === 0; });
+		(tousArrives ? [arrivee] : sections).forEach(afficherSection);
 	}
 
 	function afficherGeneral(donnees) {
 		const coureurs = lireCoureurs(donnees);
 		afficherBoutonsGroupes(coureurs);
-		afficherCoureurs(coureurs, null, true);
+		afficherSection({ nom: '', estArrivee: true, coureurs: coureurs });
 	}
 
 	/* --------------------------------- PDF --------------------------------- */
@@ -467,21 +546,26 @@
 		return { cellules: cellules, style: avecPodium && position >= 1 && position <= 3 ? 'podium' : undefined };
 	}
 
+	/** « Arrivée (40 arrivées) » ou « Dernier passage : Km 10 (2 en course) » */
+	function titrePdf(section, coureurs) {
+		return (section.estArrivee ? '' : 'Dernier passage : ') + section.nom + ' (' + texteNombre(section, coureurs) + ')';
+	}
+
 	/** Sections du PDF : une par point de passage et, en Sexe ou Catégorie, une par groupe. */
 	function sectionsPdf() {
 		const entetes = ['Rang', 'Dos.', 'Nom', 'Année', 'Localité', 'Club / équipe']
 			.concat(estScratch ? ['Catégorie', 'Sexe'] : [], ['Temps', 'Écart']);
 		const sources = config.general
-			? [{ titre: null, avecPodium: true, coureurs: lireCoureurs(config.resultats) }]
+			? [{ nom: '', estArrivee: true, coureurs: lireCoureurs(config.resultats) }]
 			: sectionsLive(config.resultats);
 
 		const sections = [];
 		const ajouter = function (source, coureurs, nomGroupe) {
 			if (coureurs.length > 0) {
 				sections.push({
-					titre: [nomGroupe, source.titre && source.titre.textContent.trim()].filter(Boolean).join(' - '),
+					titre: [nomGroupe, source.nom && titrePdf(source, coureurs)].filter(Boolean).join(' - '),
 					entetes: entetes,
-					lignes: coureurs.map(function (coureur) { return ligneCoureurPdf(coureur, source.avecPodium); })
+					lignes: coureurs.map(function (coureur) { return ligneCoureurPdf(coureur, source.estArrivee); })
 				});
 			}
 		};
@@ -572,6 +656,7 @@
 	/** Garde les groupes dont le texte contient tous les mots saisis. */
 	function rechercher(saisie) {
 		const mots = normaliserTexte(saisie).split(/\s+/).filter(Boolean);
+		let personneTrouvee = false;
 		zoneResultats.querySelectorAll('.liste-resultats').forEach(function (liste) {
 			let trouve = false;
 			liste.querySelectorAll('.groupe').forEach(function (groupe) {
@@ -587,7 +672,15 @@
 				trouve = trouve || visible;
 			});
 			liste.hidden = !trouve;
+			personneTrouvee = personneTrouvee || trouve;
 		});
+		// Pendant une recherche, seuls les points de passage où quelqu'un est trouvé restent affichés
+		zoneResultats.querySelectorAll('.point-passage').forEach(function (bloc) {
+			bloc.hidden = mots.length > 0 && !bloc.querySelector('.liste-resultats:not([hidden])');
+		});
+		const rienTrouve = mots.length > 0 && !personneTrouvee;
+		document.getElementById('AucunePersonne').hidden = !rienTrouve;
+		zoneResultats.hidden = rienTrouve;
 	}
 
 	/* ------------------------------ Démarrage ------------------------------ */
@@ -643,7 +736,21 @@
 				afficherLive(donnees);
 			}
 		}
+		cacherSansChoix();
 		afficherGraphique(donnees);
+	}
+
+	/** Tant qu'aucun sexe ou catégorie n'est choisi : ni recherche, ni PDF, ni points de passage. */
+	function cacherSansChoix() {
+		if (estScratch || document.querySelector('.bouton-groupe.actif')) {
+			return;
+		}
+		const barre = document.getElementById('FilterDepart');
+		if (barre) {
+			barre.hidden = true;
+		}
+		// Sans aucun coureur il n'y a rien à choisir : « Aucun coureur » reste affiché
+		zoneResultats.hidden = document.querySelector('.bouton-groupe') !== null;
 	}
 
 	brancherEvenements();

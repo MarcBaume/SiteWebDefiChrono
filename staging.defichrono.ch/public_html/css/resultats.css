@@ -97,8 +97,86 @@
 .selection:hover { background-color: #DCEBFB; }
 .selection:focus-within { outline: 3px solid #22364F; outline-offset: 2px; }
 
-#TypeClassement .fa { font-size: 20px; }
-#NomClassement .fa { font-size: 24px; }
+/* Type de classement : boutons de même taille, alignés avec le menu */
+#TypeClassement {
+  display: grid;
+  grid-template-columns: repeat(var(--colonnes, 4), minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 12px 12px;
+}
+.onglet-classement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 4px 8px;
+  border: 1px solid #3D6CA4;
+  border-radius: 5px;
+  background-color: #FFFFFF;
+  color: #3D6CA4;
+  font-family: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+.onglet-classement:hover { background-color: #DCEBFB; }
+.onglet-classement.actif { background-color: #3D6CA4; color: #FFFFFF; }
+
+/* Sous-menu : femmes à gauche, hommes à droite */
+#NomClassement {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 10px 14px;
+  align-items: start;
+  margin: 0 12px 12px;
+  padding: 12px;
+  border-radius: 5px;
+  background-color: #BCDDFD;
+}
+#NomClassement:empty { display: none; }
+.invite-groupes, .groupes-mixtes { grid-column: 1 / -1; }
+.invite-groupes { color: #22364F; font-size: 17px; }
+.groupes { display: grid; gap: 6px; }
+.titre-groupes { font-size: 17px; font-weight: bold; }
+.titre-groupes .fa { font-size: 20px; }
+.bouton-groupe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 12px;
+  border: 1px solid #3D6CA4;
+  border-radius: 5px;
+  background-color: #FFFFFF;
+  color: #254A78;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.nom-groupe { flex: 1; min-width: 0; font-size: 18px; font-weight: bold; overflow-wrap: anywhere; }
+.annees-groupe { flex: none; font-size: 15px; }
+.nombre-groupe {
+  flex: none;
+  min-width: 36px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  background-color: #E3EEFA;
+  font-size: 14px;
+  text-align: center;
+}
+.bouton-groupe:hover { background-color: #DCEBFB; }
+.bouton-groupe.actif { background-color: #3D6CA4; color: #FFFFFF; }
+.bouton-groupe.actif .nombre-groupe { color: #254A78; }
+
+.groupes-femmes .titre-groupes { color: #9B1B63; }
+.groupes-hommes .titre-groupes, .groupes-mixtes .titre-groupes { color: #254A78; }
+.groupes-femmes .bouton-groupe { border-color: #C2559A; color: #9B1B63; }
+.groupes-femmes .nombre-groupe { background-color: #FCE4F1; }
+.groupes-femmes .bouton-groupe:hover { background-color: #FCE4F1; }
+.groupes-femmes .bouton-groupe.actif { border-color: #9B1B63; background-color: #9B1B63; color: #FFFFFF; }
+.groupes-femmes .bouton-groupe.actif .nombre-groupe { color: #9B1B63; }
+
+.onglet-classement:focus-visible, .bouton-groupe:focus-visible { outline: 3px solid #22364F; outline-offset: 2px; }
 
 /* Recherche */
 #FilterDepart {
@@ -129,10 +207,47 @@
 #BoutonPdf:disabled { opacity: 0.6; cursor: wait; }
 
 .resultats-message { padding: 10px; }
-.titre-classement .fa {
-  margin: 2px 20px;
-  color: black;
-  font-size: 25px;
+
+/* Bandeau d'un point de passage ; .titre-classement : titre des classements spéciaux */
+.point-passage { margin-bottom: 20px; }
+.bandeau-point, .titre-classement {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin: 12px 12px 8px;
+  overflow: hidden;
+  border: 1px solid #3D6CA4;
+  border-radius: 5px;
+  background-color: #FFFFFF;
+  color: #22364F;
+  font-size: 19px;
+  font-weight: bold;
+}
+.bandeau-point.arrivee, .titre-classement { background-color: #BCDDFD; }
+.titre-classement { padding: 6px 14px; }
+.icone-point {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  width: 52px;
+  background-color: #3D6CA4;
+  color: #FFFFFF;
+  font-size: 24px;
+}
+.nom-point { flex: 1; min-width: 0; padding: 4px 0; overflow-wrap: anywhere; }
+.nom-point small { display: block; color: #254A78; font-size: 14px; font-weight: normal; }
+.nombre-point {
+  flex: none;
+  margin-right: 12px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background-color: #E3EEFA;
+  color: #254A78;
+  font-size: 15px;
+  font-weight: normal;
 }
 
 /* ---------- Cartes des coureurs ---------- */
@@ -152,12 +267,16 @@
   align-items: center;
 }
 
-/* Reste visible pendant le défilement */
-.entete-cartes {
+/* Bandeau du point de passage et titres de colonnes : restent visibles pendant le défilement */
+.tete-cartes {
   position: sticky;
   top: 0;
   z-index: 10;
   margin-bottom: 8px;
+  background-color: #ECF2F8;
+}
+.tete-cartes .bandeau-point { margin: 0 0 4px; }
+.entete-cartes {
   padding: 8px 13px;
   border-radius: 8px;
   background-color: #3D6CA4;

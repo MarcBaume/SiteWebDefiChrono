@@ -167,17 +167,14 @@ if ($depart === null) {
 <div id="ViewGraphique"></div>
 
 <?php if ($resultatsDisponibles): ?>
-    <div id="TypeClassement">
+    <?php $nombreBoutons = count($boutonsClassement); // 6 boutons : deux lignes de 3 ?>
+    <div id="TypeClassement" style="--colonnes: <?= $nombreBoutons <= 4 ? $nombreBoutons : ($nombreBoutons <= 6 ? 3 : 4) ?>">
         <?php foreach ($boutonsClassement as $type => $libelle): ?>
             <button type="button"
-                    class="<?= $type === $typeClassement ? 'ButtonResultatSelected' : 'ButtonResultat' ?>"
+                    class="onglet-classement<?= $type === $typeClassement ? ' actif' : '' ?>"
                     data-type-classement="<?= echapper($type) ?>"
-                    aria-label="<?= echapper($libelle) ?>">
-                <?php if ($type === 'Sexe'): ?>
-                    <i class="fa fa-male"></i><i class="fa fa-female"></i>
-                <?php else: ?>
-                    <b><?= echapper($libelle) ?></b>
-                <?php endif; ?>
+                    aria-pressed="<?= $type === $typeClassement ? 'true' : 'false' ?>">
+                <?= echapper($libelle) ?>
             </button>
         <?php endforeach; ?>
     </div>
@@ -189,6 +186,7 @@ if ($depart === null) {
             <button type="button" id="BoutonPdf"><i class="fa fa-file-pdf-o"></i> PDF</button>
         <?php endif; ?>
     </div>
+    <p id="AucunePersonne" class="resultats-message" role="status" hidden>Aucune personne trouvée</p>
 <?php endif; ?>
 
 <p id="Informations" class="resultats-message"<?= $numEtape > 0 && !$resultatsDisponibles ? '' : ' hidden' ?>>Les résultats ne sont pas encore disponibles pour ce départ.</p>

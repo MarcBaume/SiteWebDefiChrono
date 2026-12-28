@@ -25,7 +25,7 @@ if ($course["InformationsComingSoon"])
 }
 else
 {?>
-<table style="width:90%; margin-Top:120px">
+<table style="width:90%; margin-Top:20px">
 
 	<?php $Nbr_etape = intval ($course ["nbr_etape"]);		
 	// ******************** POUR COURSE 1 ETAPE **********************************/		

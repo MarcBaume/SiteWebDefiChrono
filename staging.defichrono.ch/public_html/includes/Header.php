@@ -43,118 +43,20 @@ require_once   "functions.php";
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/4.2.2/d3.min.js" charset="utf-8"></script>
   	<?php $css = '/css/style.css'; ?>
 	<link rel="stylesheet" href="<?= $css ?>?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . $css) ?>">
-
-	<script>
-	function getURLHeader( ValueFind, IDElement) 
-	{
-		if (window.location.href.search(ValueFind)>-1)
-		{
-			document.getElementById(IDElement).classList.add("dotDisplayedHeader");
-			document.getElementById(IDElement).classList.remove("dotHeader");
-		}
-		else
-		{
-			document.getElementById(IDElement).classList.add("dotHeader");
-			document.getElementById(IDElement).classList.remove("dotDisplayedHeader");
-		}
-	}
-	function getURLHeader4( ValueFind,  ValueFind2,ValueFind3,ValueFind4,IDElement) 
-	{
-		if (window.location.href.search(ValueFind)>-1 || window.location.href.search(ValueFind2)>-1|| window.location.href.search(ValueFind3)>-1|| window.location.href.search(ValueFind4)>-1)
-		{
-			document.getElementById(IDElement).classList.add("dotDisplayedHeader");
-			document.getElementById(IDElement).classList.remove("dotHeader");
-
-		}
-		else
-		{
-			document.getElementById(IDElement).classList.add("dotHeader");
-			document.getElementById(IDElement).classList.remove("dotDisplayedHeader");
-		}
-	}
-</script>
-<Div id= "Header" style="  z-index:1035;">
-<table style= "width: 100%;">
-<tr>
-<td>
-<Div id = "logo">
-<a href="/index.php">
-<img src="../images/LogoDefiChrono.svg" style="height:90px;" alt="" />
-</a>
-</div>
-</td>
-<td>
-<Div id = "User">
-<table>	
-	<tr>	
-		<td> 	
-			<a href="/index.php">
-				<span class="dotHeader"  id="ButtonIndex" >
-					<i class="fa fa-home" style= "font-size: 28px;margin:7px;margin-top:5px ; "></i>
-				</span>
-				<script>
-							getURLHeader( "index", "ButtonIndex" ) ;
-				</script>
-			</a>
-		</td> 		
-		<td> 
-			<?php
-			if ( ! isset($_SESSION['user']['login']))
-			{?>
-		<a href="https://defichrono.ch/auth/oidc-login.php?destination=/pages/membres/index.php">
-			<?php
-			}
-			else{
-				?>
-				<a href="/pages/member/index.php">
-				<?php
-			}?>
-			<table>
-				<tr>
-					<td>
-						<span class="dotHeader"  id="ButtonUser">
-							<i class="fa fa-user-circle" style= "font-size: 25px;margin:8px; margin-top: 8px; "></i>
-							<a style="vertical-align :center;">
-							<?php
-								if (  isset($_SESSION['user']['login']))
-								{
-									$pos = strpos($_SESSION['user']['login'],'@');
-									$login = substr($_SESSION['user']['login'], 0, $pos) ;
-									 echo  	$login ;
-								
-								}
-								?>
-								</A>
-						</span>
-						<script>
-							getURLHeader4( "login","membres","ListResultat","Pannier", "ButtonUser" ) ;
-						</script>
-					</td>
-				</tr>
-					
-			
-			</table>
-		</a>
-		</td> 
-		<td> 	
-			<a href="pages/contacts.php">
-				<span class="dotHeader" id="ButtonContact">
-					<i class="fa fa-info-circle" style= "font-size: 28px;margin:8px; margin-top: 6px; "></i>
-				</span>
-			</a>
-			<script>
-							getURLHeader( "contact", "ButtonContact" ) ;
-				</script>
-		</td> 
-
-		<td>
-		
-		</td>
-	</tr>
-
-</table >
-
-</div>
-</td>
-</table>
-</div>
+	<link rel="stylesheet" href="/css/menu.css?v=<?= filemtime(__DIR__ . '/../css/menu.css') ?>">
+<?php
+$pageEntete   = basename($_SERVER['SCRIPT_NAME']);
+$estConnecte  = isset($_SESSION['user']['login']);
+$nomConnecte  = $estConnecte ? explode('@', $_SESSION['user']['login'])[0] : '';
+$lienMembre   = $estConnecte
+	? '/pages/member/index.php'
+	: 'https://defichrono.ch/auth/oidc-login.php?destination=/pages/membres/index.php';
+?>
+<header class="entete-site">
+	<a class="logo-site" href="/index.php"><img src="/images/LogoDefiChrono.svg" alt="Défi Chrono, accueil"></a>
+	<nav class="boutons-site">
+		<a class="bouton-site<?= $pageEntete === 'index.php' ? ' actif' : '' ?>" href="/index.php" title="Accueil" aria-label="Accueil"><i class="fa fa-home"></i></a>
+		<a class="bouton-site<?= $pageEntete === 'oidc-login.php' ? ' actif' : '' ?>" href="<?= $lienMembre ?>" title="Mon compte" aria-label="Mon compte"><i class="fa fa-user-circle"></i><?= htmlspecialchars($nomConnecte) ?></a>
+		<a class="bouton-site<?= $pageEntete === 'contacts.php' ? ' actif' : '' ?>" href="/pages/contacts.php" title="À propos" aria-label="À propos"><i class="fa fa-info-circle"></i></a>
+	</nav>
+</header>

@@ -1,0 +1,59 @@
+/* En-tête du site, bandeau de la course et menu (Header.php et menuPages.php) */
+
+.entete-site {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 12px;
+}
+.logo-site img { display: block; height: 90px; }
+.boutons-site { display: flex; gap: 16px; }
+
+/* Même apparence pour tous les boutons */
+.bouton-site, .bouton-editions, .menu-course a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #3D6CA4;
+  border-radius: 5px;
+  background-color: #FFFFFF;
+  color: #3D6CA4;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bouton-site { min-width: 52px; height: 44px; padding: 0 10px; font-size: 16px; }
+.bouton-site .fa { font-size: 28px; }
+
+/* Bandeau de la course */
+.bandeau-course {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 12px;
+  background-color: #BCDDFD;
+  color: #000000;
+}
+.logo-course {
+  flex: none;
+  max-width: 130px;
+  height: 64px;
+  border-radius: 10px;
+}
+.nom-course { flex: 1; min-width: 0; font-size: 26px; font-weight: bold; overflow-wrap: anywhere; }
+.bouton-editions { flex: none; height: 44px; padding: 0 14px; background-color: #BCDDFD; font-size: 14px; }
+.bouton-editions .fa { font-size: 18px; }
+
+/* Menu : tous les boutons ont la même largeur et la même hauteur */
+.menu-course { display: flex; gap: 8px; margin: 0 12px 20px; }
+.menu-course a { flex: 1 1 0; min-height: 58px; padding: 4px; font-size: 18px; }
+.menu-course .fa { font-size: 26px; }
+
+.bouton-site:hover, .bouton-editions:hover, .menu-course a:hover { background-color: #DCEBFB; }
+.bouton-site:focus-visible, .bouton-editions:focus-visible, .menu-course a:focus-visible {
+  outline: 3px solid #22364F;
+  outline-offset: 2px;
+}
+.bouton-site.actif, .menu-course a.actif { background-color: #3D6CA4; color: #FFFFFF; }

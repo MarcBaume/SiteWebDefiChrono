@@ -2,7 +2,20 @@
 <html>
 	<?php
 		require_once __DIR__ . "/includes/Header.php";
+
+		/** Texte dans lequel la recherche se fait : nom, lieu et date de la course. */
+		function texteRecherche(array $course): string
+		{
+			$texte = $course['Nom_Course'] . ' ' . $course['Lieu'] . ' ' . formatMysqlDate($course['Date']);
+			return htmlspecialchars($texte, ENT_QUOTES, 'UTF-8');
+		}
 	?>
+<link rel="stylesheet" href="/css/index.css?v=<?= filemtime(__DIR__ . '/css/index.css') ?>">
+<div class="recherche-courses" role="search">
+	<i class="fa fa-search"></i>
+	<input type="search" id="RechercheCourse" placeholder="Chercher une course, un lieu, une date..." aria-label="Chercher une course" autocomplete="off">
+</div>
+<p id="AucuneCourse" class="aucune-course" role="status" hidden>Aucune course trouvée</p>
 <script>
 function ChoiceRace(idRace)
 {
@@ -38,7 +51,7 @@ function ChoiceRace(idRace)
 		$chemin= 'courses/'.$val ["Nom_Course"].$Year."/info/images";?>
 			
 		<!-- Bloque de course -->
-		<div style="width:90%;
+		<div class="carte-course" data-recherche="<?= texteRecherche($val) ?>" style="width:90%;
 				cursor: pointer;
 				border: 0px solid #406CA4;
 				display: flex;
@@ -149,8 +162,8 @@ function ChoiceRace(idRace)
  * 
  ***********************************************************************************************/
 ?>
-<center>
-<div class="title" style="margin: 20px;padding:20px; font-size:28px;">Anciennes évenements </div>
+<center id="TitreAnciennes">
+<div class="title" style="margin: 20px;padding:20px; font-size:28px;">Anciens évenements </div>
 </center>
 <?php
 
@@ -171,7 +184,7 @@ function ChoiceRace(idRace)
 		$chemin= 'courses/'.$val ["Nom_Course"].$Year."/info/images";?>
 			
 				<!-- Bloque de course -->
-				<div style="width:90%;
+				<div class="carte-course" data-recherche="<?= texteRecherche($val) ?>" style="width:90%;
 						cursor: pointer;
 						border: 0px solid #406CA4;
 						display: flex;
@@ -272,7 +285,7 @@ function ChoiceRace(idRace)
 	}
 	
 	?>
-	
+<script src="/js/index.js?v=<?= filemtime(__DIR__ . '/js/index.js') ?>"></script>
 </body>
 
 </html>

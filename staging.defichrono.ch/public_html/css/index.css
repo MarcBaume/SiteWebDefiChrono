@@ -1,0 +1,43 @@
+/* Page d'accueil : recherche d'une course */
+.recherche-courses {
+  position: relative;
+  width: 90%;
+  margin: 24px auto 0;
+}
+.recherche-courses .fa {
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  transform: translateY(-50%);
+  color: #3D6CA4;
+  font-size: 24px;
+  pointer-events: none;
+}
+#RechercheCourse {
+  box-sizing: border-box;
+  width: 100%;
+  height: 58px;
+  padding: 0 16px 0 54px;
+  border: 1px solid #3D6CA4;
+  border-radius: 10px;
+  background-color: #FFFFFF;
+  color: #22364F;
+  font-family: inherit;
+  font-size: 22px;
+}
+#RechercheCourse::placeholder { color: #5B6F8A; }
+#RechercheCourse:focus { outline: 3px solid #BCDDFD; }
+
+.aucune-course {
+  box-sizing: border-box;
+  width: 90%;
+  margin: 24px auto;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background-color: #BCDDFD;
+  color: #22364F;
+  font-size: 20px;
+}
+
+/* Plus fort que les styles écrits directement dans les cartes */
+.carte-course[hidden], .aucune-course[hidden], #TitreAnciennes[hidden] { display: none !important; }

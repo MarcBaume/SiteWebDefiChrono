@@ -1,0 +1,19 @@
+/* Page « Protection des données » */
+.page-confidentialite { max-width: 860px; margin: 0 auto; padding: 0 12px; color: #22364F; }
+.page-confidentialite h1 { margin: 0 0 12px; font-size: 28px; }
+.page-confidentialite section {
+  margin-bottom: 14px;
+  padding: 16px 20px;
+  border: 1px solid #C9DDF3;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+}
+.page-confidentialite h2 { margin: 0 0 10px; color: #3D6CA4; font-size: 21px; }
+.page-confidentialite p { margin: 0 0 10px; padding: 0; background: none; font-size: 18px; line-height: 1.5; }
+.page-confidentialite section p:last-child, .page-confidentialite dl { margin-bottom: 0; }
+.page-confidentialite dl { margin-top: 0; font-size: 18px; line-height: 1.5; }
+.page-confidentialite dt { font-weight: bold; }
+.page-confidentialite dd { margin: 0 0 10px; }
+.page-confidentialite dd:last-child { margin-bottom: 0; }
+.page-confidentialite a { color: #3D6CA4; }
+.page-confidentialite p.mise-a-jour { color: #44566C; font-size: 16px; }

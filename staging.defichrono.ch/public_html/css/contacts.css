@@ -1,0 +1,58 @@
+/* Page « À propos » */
+.page-contacts { max-width: 1000px; margin: 0 auto; padding: 0 12px; color: #22364F; }
+.page-contacts p { margin: 0 0 10px; padding: 0; background: none; font-size: 18px; line-height: 1.5; }
+.page-contacts p:last-child { margin-bottom: 0; }
+.page-contacts h1 { margin: 0 0 12px; font-size: 30px; }
+.page-contacts h2 { margin: 32px 0 12px; font-size: 24px; }
+.page-contacts h3 { margin: 0 0 4px; padding: 0; background: none; color: #3D6CA4; font-size: 19px; }
+
+/* Présentation et photo */
+.presentation { display: grid; grid-template-columns: 1fr 300px; align-items: center; gap: 24px; }
+.presentation img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.bouton-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  margin-top: 8px;
+  padding: 6px 20px;
+  border: 1px solid #3D6CA4;
+  border-radius: 5px;
+  background-color: #3D6CA4;
+  color: #FFFFFF;
+  font-size: 18px;
+  text-decoration: none;
+}
+.bouton-contact:hover { background-color: #2F5686; }
+.bouton-contact:focus-visible, .page-contacts a:focus-visible { outline: 3px solid #22364F; outline-offset: 2px; }
+
+/* Services et équipe */
+.grille-contacts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.carte-contacts {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #C9DDF3;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+}
+.carte-contacts .fa { flex: none; width: 36px; color: #3D6CA4; font-size: 30px; text-align: center; }
+.carte-contacts p { font-size: 17px; line-height: 1.4; }
+
+/* Histoire */
+.etape-histoire { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid #A9C2DF; }
+.etape-histoire strong { color: #3D6CA4; font-size: 22px; }
+
+/* Contact */
+.bloc-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 32px;
+  padding: 20px;
+  border-radius: 10px;
+  background-color: #BCDDFD;
+}
+.bloc-contact h2 { margin: 0 0 8px; }
+.bloc-contact address { flex: none; font-size: 18px; font-style: normal; line-height: 1.5; }

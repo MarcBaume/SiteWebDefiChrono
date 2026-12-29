@@ -1,0 +1,64 @@
+/* Mes résultats (avec css/membre.css) */
+.carte-athlete > .fa-trophy { color: #3D6CA4; font-size: 24px; }
+#ResultatsAthlete { margin-top: 24px; }
+#ResultatsAthlete h2 { margin: 0 0 12px; padding: 0; background: none; color: #22364F; font-size: 24px; text-align: left; }
+
+/* Une course */
+.edition { margin-bottom: 8px; border: 1px solid #C9DDF3; border-radius: 8px; background-color: #FFFFFF; overflow: hidden; }
+.edition summary { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 14px; cursor: pointer; list-style: none; }
+.edition summary::-webkit-details-marker { display: none; }
+.edition summary:hover { background-color: #EEF5FD; }
+.edition summary:focus-visible { outline: 3px solid #7FB2E8; outline-offset: -3px; }
+.edition[open] summary { background-color: #BCDDFD; }
+.edition summary strong { flex: 1; min-width: 0; font-size: 20px; overflow-wrap: anywhere; }
+.annee-edition { color: #3D6CA4; font-size: 20px; font-weight: bold; }
+.edition .fa-chevron-down { color: #3D6CA4; font-size: 20px; }
+.edition[open] .fa-chevron-down { transform: rotate(180deg); }
+
+/* Une étape */
+.etape-edition { padding: 14px; }
+.entete-etape { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.bouton-diplome {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 1px solid #3D6CA4;
+  border-radius: 5px;
+  background-color: #FFFFFF;
+  color: #3D6CA4;
+  font-family: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+.bouton-diplome:hover { background-color: #DCEBFB; }
+.bouton-diplome:disabled { opacity: 0.6; cursor: wait; }
+.page-membre .details-etape { margin: 0; padding: 0; background: none; color: #44566C; font-size: 16px; }
+
+.tableau-resultats { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.tableau-resultats th { padding: 6px 8px; background: none; color: #44566C; font-size: 15px; font-weight: normal; text-align: left; }
+.tableau-resultats td { padding: 8px; border-top: 1px solid #E3EEFA; font-size: 18px; text-align: left; overflow-wrap: anywhere; }
+.tableau-resultats th:first-child, .tableau-resultats td:first-child { width: 70px; text-align: center; }
+.tableau-resultats .rang { font-weight: bold; }
+
+/* Course à étapes */
+.cadre-tableau { overflow-x: auto; }
+.page-membre .etape-edition > .details-etape { margin-bottom: 8px; }
+.tableau-etapes { width: 100%; border-collapse: collapse; }
+.tableau-etapes th { padding: 6px 8px; background: none; color: #44566C; font-size: 15px; font-weight: normal; text-align: center; }
+.tableau-etapes td { padding: 8px; border-top: 1px solid #C9DDF3; font-size: 18px; text-align: center; }
+.tableau-etapes th:first-child, .tableau-etapes td:first-child { text-align: left; }
+.tableau-etapes small { display: block; margin-top: 2px; color: #44566C; font-size: 14px; font-weight: normal; }
+.tableau-etapes .temps { white-space: nowrap; }
+.tableau-etapes .rang { font-weight: bold; }
+.tableau-etapes .cellule-diplome { width: 1%; }
+.ligne-generale td { background-color: #E3EEFA; }
+.ligne-generale .temps { font-weight: bold; }
+
+/* Podium : mêmes couleurs que la page Résultats */
+.medaille { display: inline-block; width: 36px; height: 36px; border-radius: 50%; line-height: 36px; }
+.medaille-1 { background-color: #F6D365; color: #5C4300; }
+.medaille-2 { background-color: #D5DAE0; color: #3A434D; }
+.medaille-3 { background-color: #E6B28A; color: #5A2E0E; }

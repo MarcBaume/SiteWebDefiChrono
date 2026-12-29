@@ -100,5 +100,6 @@ $libelleFrais = 'Frais de traitement (' . FRAIS_FIXES . ' CHF + ' . FRAIS_POURCE
         <script src="/js/facture.js?v=<?= filemtime(__DIR__ . '/../../js/facture.js') ?>"></script>
     <?php endif; ?>
 </main>
+<?php require __DIR__ . '/../../includes/footer.php'; ?>
 </body>
 </html>

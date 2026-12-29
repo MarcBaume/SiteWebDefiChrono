@@ -1,5 +1,5 @@
 /**
- * Création des PDF : résultats (resultats.js) et factures (facture.js).
+ * Création des PDF : résultats (resultats.js) et factures (facture.js). Outils partagés avec les diplômes (diplome.js).
  *
  * ResultatsPdf.telecharger({
  *   titre, sousTitres: [], fichier,
@@ -216,5 +216,11 @@ window.ResultatsPdf = (function () {
 		pdf.save(contenu.fichier);
 	}
 
-	return { telecharger: telecharger };
+	return {
+		telecharger: telecharger,
+		// Utilisés aussi par diplome.js
+		chargerBibliotheques: chargerBibliotheques,
+		chargerLogo: chargerLogo,
+		versLatin: versLatin
+	};
 })();

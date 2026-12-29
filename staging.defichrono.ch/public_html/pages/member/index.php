@@ -111,5 +111,6 @@ $message = is_string($_GET['message'] ?? null) ? ($messages[$_GET['message']] ??
     window.ATHLETES = <?= json_encode($athletes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 </script>
 <script src="/js/membre.js?v=<?= filemtime(__DIR__ . '/../../js/membre.js') ?>"></script>
+<?php require __DIR__ . '/../../includes/footer.php'; ?>
 </body>
 </html>

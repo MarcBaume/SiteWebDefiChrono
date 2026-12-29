@@ -194,5 +194,6 @@ $reference   = $aPayer ? $prenomLogin . end($aPayer)['course'] . date('YmdHis') 
     ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 </script>
 <script src="/js/panier.js?v=<?= filemtime(__DIR__ . '/../../js/panier.js') ?>"></script>
+<?php require __DIR__ . '/../../includes/footer.php'; ?>
 </body>
 </html>

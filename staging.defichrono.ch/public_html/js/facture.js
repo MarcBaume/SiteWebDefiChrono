@@ -24,7 +24,8 @@
 		bouton.disabled = true;
 		const infos = ['Facture n° ' + FACTURE.numero];
 		if (FACTURE.date) { infos.push('Date : ' + FACTURE.date); }
-		infos.push('Client : ' + FACTURE.client, 'Paiement en ligne reçu', '', 'Défi Chrono, info@defichrono.ch');
+		infos.push('Client : ' + FACTURE.client, 'Paiement en ligne reçu', '',
+			'Défichrono Baume', 'Rue des Alisiers 37', '2340 Le Noirmont', 'info@defichrono.ch');
 		const montant = function (libelle, valeur, style) {
 			return { cellules: [libelle, '', '', valeur], style: style };
 		};

@@ -18,5 +18,6 @@ $enAttente = in_array($_GET['StatusPaiement'] ?? '', ['waiting', 'reserved'], tr
     <p>Vous pouvez réessayer depuis <a href="/pages/member/cart.php">Mes inscriptions</a>.</p>
 <?php endif; ?>
 </div>
+<?php require __DIR__ . '/../../includes/footer.php'; ?>
 </body>
 </html>

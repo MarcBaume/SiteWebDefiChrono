@@ -22,9 +22,9 @@ function checkForm(action, idRace)
 	<h3>
 
 	<?php
-	if ($_SESSION["user"]['niveau'] == 2 || $_SESSION["user"]['Niveau'] ==0)
+	if ($_SESSION["user"]['niveau'] == 2 || $_SESSION["user"]['niveau'] ==0)
 	{
-		echo 'Course de '. $_SESSION["user"]['login'] . ' / '. $_SESSION["user"]['NomEntreprise'];
+		echo 'Course de '. $_SESSION["user"]['login'] . ' / '. $_SESSION["user"]['NomEntreprise']."/". $_SESSION["user"]['niveau'];
 	}
 	else if ($_SESSION["user"]['niveau'] > 3)
 	{
@@ -37,6 +37,9 @@ function checkForm(action, idRace)
 		
 	}?>
 	</h3>
+	<?php if ((string) ($_SESSION["user"]["niveau"] ?? "") === "4"): ?>
+		<p><a href="/pages/admin/import-resultats.php">Importer les résultats dans la base de données</a></p>
+	<?php endif; ?>
 	<table border="0">
 	<th width="10%"> Date</th>
 	<th width="30%"> Evénements</th>

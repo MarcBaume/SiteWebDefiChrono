@@ -93,11 +93,16 @@ try {
         repondre(ATHLETE_INTROUVABLE);
     }
 
-    $stmt = $pdo->prepare('SELECT * FROM Resultat WHERE Nom = :nom AND Prenom = :prenom AND Annee = :annee');
+    // Le nom et le prénom sont parfois inversés, dans le compte ou dans les résultats
+    $stmt = $pdo->prepare('SELECT * FROM Resultat
+        WHERE Annee = :annee
+        AND ((Nom = :nom AND Prenom = :prenom) OR (Nom = :prenomInverse AND Prenom = :nomInverse))');
     $stmt->execute([
-        'nom'    => $athlete['Nom'],
-        'prenom' => $athlete['Prenom'],
-        'annee'  => substr((string) $athlete['DateNaissance'], 0, 4),
+        'annee'         => substr((string) $athlete['DateNaissance'], 0, 4),
+        'nom'           => $athlete['Nom'],
+        'prenom'        => $athlete['Prenom'],
+        'nomInverse'    => $athlete['Nom'],
+        'prenomInverse' => $athlete['Prenom'],
     ]);
     repondre(ATHLETE_OK, grouperResultats($stmt->fetchAll(PDO::FETCH_ASSOC)));
 } catch (Throwable $e) {

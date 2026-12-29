@@ -1,0 +1,19 @@
+/* Administration : import des résultats (avec css/membre.css) */
+.course-import {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 1px solid #C9DDF3;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+}
+.course-import button { flex: none; }
+.course-import button:disabled { opacity: 0.6; cursor: wait; }
+.tableau-import { width: 100%; border-collapse: collapse; background-color: #FFFFFF; }
+.tableau-import th, .tableau-import td { padding: 8px 10px; border: 1px solid #C9DDF3; background-color: #FFFFFF; font-size: 17px; text-align: right; }
+.tableau-import th { background-color: #BCDDFD; color: #22364F; font-weight: bold; }
+.tableau-import th:first-child, .tableau-import td:first-child, .tableau-import .erreur-import { text-align: left; }
+.tableau-import .erreur-import { color: #B3261E; }
+.page-membre .note-import { margin: 6px 0 24px; padding: 0; background: none; color: #44566C; font-size: 15px; }

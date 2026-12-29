@@ -47,7 +47,7 @@ $membreConnecte = $_SESSION['user']['login'] ?? '';
 		<a class="bouton-site" href="/index.php" title="Accueil" aria-label="Accueil"><i class="fa fa-home"></i></a>
 		<a class="bouton-site<?= str_contains($_SERVER['SCRIPT_NAME'], '/member/') ? ' actif' : '' ?>" href="/pages/member/index.php" title="Mon compte" aria-label="Mon compte"><i class="fa fa-user-circle"></i><?= htmlspecialchars(explode('@', $membreConnecte)[0]) ?></a>
 		<a class="bouton-site" href="/pages/contacts.php" title="À propos" aria-label="À propos"><i class="fa fa-info-circle"></i></a>
-		<?php if ($membreConnecte !== '' && $_SESSION['user']['niveau'] < 3): ?>
+		<?php if ($membreConnecte !== '' && in_array((int) $_SESSION['user']['niveau'], [2, 4], true)): ?>
 			<a class="bouton-site<?= str_contains($_SERVER['SCRIPT_NAME'], '/admin/') ? ' actif' : '' ?>" href="/pages/admin/index.php" title="Administration" aria-label="Administration"><i class="fa fa-lock"></i></a>
 		<?php endif; ?>
 	</nav>

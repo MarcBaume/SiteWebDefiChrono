@@ -226,5 +226,6 @@ if ($depart === null) {
 <script src="../js/maps.js?v=<?= filemtime(__DIR__ . '/../js/maps.js') ?>"></script>
 <script src="../js/resultats-pdf.js?v=<?= filemtime(__DIR__ . '/../js/resultats-pdf.js') ?>"></script>
 <script src="../js/resultats.js?v=<?= filemtime(__DIR__ . '/../js/resultats.js') ?>"></script>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
 </body>
 </html>

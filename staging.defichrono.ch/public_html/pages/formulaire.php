@@ -2251,5 +2251,6 @@ else if(radio.value == 3)
   <?php //include("sponsors.php"); ?> 
 
 </div>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
 </body>
 </html>

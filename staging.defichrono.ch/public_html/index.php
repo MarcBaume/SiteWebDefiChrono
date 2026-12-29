@@ -286,6 +286,7 @@ function ChoiceRace(idRace)
 	
 	?>
 <script src="/js/index.js?v=<?= filemtime(__DIR__ . '/js/index.js') ?>"></script>
+<?php require __DIR__ . '/includes/footer.php'; ?>
 </body>
 
 </html>

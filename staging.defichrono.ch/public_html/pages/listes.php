@@ -232,5 +232,6 @@ window.addEventListener('scroll', function () {
     filtrer();
 })();
 </script>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
 </body>
 </html>

@@ -762,6 +762,7 @@ document.body.append(newDiv);
  include("../includes/sponsorsPagesInfo.php"); ?> 
 </div>
 
+<?php require __DIR__ . '/../includes/footer.php'; ?>
 </body>
 </html>
 

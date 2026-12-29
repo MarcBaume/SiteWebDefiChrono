@@ -1,5 +1,5 @@
 /**
- * Création du PDF des résultats, utilisée par resultats.js.
+ * Création des PDF : résultats (resultats.js) et factures (facture.js).
  *
  * ResultatsPdf.telecharger({
  *   titre, sousTitres: [], fichier,
@@ -36,8 +36,8 @@ window.ResultatsPdf = (function () {
 	const TAILLE_TEXTE = 8;
 
 	// Colonnes ajustées à leur contenu, jamais coupées ; les autres se partagent la place restante
-	const AJUSTEES = ['pos', 'Rang', 'Dos.', 'Année', 'Catégorie', 'Sexe', 'Temps', 'Écart'];
-	const ALIGNEES_A_DROITE = ['Temps', 'Écart'];
+	const AJUSTEES = ['pos', 'Rang', 'Dos.', 'Année', 'Catégorie', 'Sexe', 'Temps', 'Écart', 'Prix'];
+	const ALIGNEES_A_DROITE = ['Temps', 'Écart', 'Prix'];
 
 	let chargement = null;
 

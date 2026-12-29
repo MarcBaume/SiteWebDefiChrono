@@ -1,1 +1,6 @@
 config.php
+
+# Fichiers de mots de passe
+.env
+.env.*
+*.env

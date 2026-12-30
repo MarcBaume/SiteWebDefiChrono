@@ -1,7 +1,7 @@
 <?php
 /*
  * Résultats d'un athlète du compte connecté (POST « ID »).
- * Répond en JSON : { code, editions } ; code vaut 1 si tout va bien, sinon une erreur (voir athlete-fonctions.php).
+ * Répond en JSON : { code, editions, niveau } ; code vaut 1 si tout va bien, sinon une erreur (voir athlete-fonctions.php).
  */
 require_once __DIR__ . "/../includes/athlete-fonctions.php";
 // La session d'abord : elle ne démarre plus si un fichier inclus a déjà affiché quelque chose
@@ -9,14 +9,15 @@ $login = loginPourAction();
 ob_start();
 require_once __DIR__ . "/../includes/MysqlConnect.php";
 require_once __DIR__ . "/../includes/resultats-fonctions.php";
+require_once __DIR__ . "/../includes/niveau-athlete.php";
 
 const ETAPE_GENERALE = '99';
 
-function repondre(int $code, array $editions = []): void
+function repondre(int $code, array $editions = [], ?array $niveau = null): void
 {
     ob_end_clean(); // rien d'autre que le JSON ne doit être envoyé
     header('Content-Type: application/json; charset=utf-8');
-    exit(json_encode(['code' => $code, 'editions' => $editions], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+    exit(json_encode(['code' => $code, 'editions' => $editions, 'niveau' => $niveau], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
 }
 
 /** Logo de la course, ou null ; « course » est aussi le nom de son dossier. */
@@ -104,7 +105,14 @@ try {
         'nomInverse'    => $athlete['Nom'],
         'prenomInverse' => $athlete['Prenom'],
     ]);
-    repondre(ATHLETE_OK, grouperResultats($stmt->fetchAll(PDO::FETCH_ASSOC)));
+    $lignes = array_map('array_change_key_case', $stmt->fetchAll(PDO::FETCH_ASSOC));
+    $niveau = null;
+    if ($lignes !== []) {
+        $classement = classementAthletes($pdo);
+        $cle        = cleAthlete((string) $athlete['Nom'], (string) $athlete['Prenom'], substr((string) $athlete['DateNaissance'], 0, 4));
+        $niveau     = ['place' => $classement[$cle]['place'] ?? null, 'total' => count($classement)];
+    }
+    repondre(ATHLETE_OK, grouperResultats($lignes), $niveau);
 } catch (Throwable $e) {
     error_log("Résultats de l'athlète : " . $e->getMessage());
     repondre(ATHLETE_ERREUR);

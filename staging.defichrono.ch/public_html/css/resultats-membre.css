@@ -3,6 +3,17 @@
 #ResultatsAthlete { margin-top: 24px; }
 #ResultatsAthlete h2 { margin: 0 0 12px; padding: 0; background: none; color: #22364F; font-size: 24px; text-align: left; }
 
+/* Titre à gauche, petite vignette avec la place à droite */
+.entete-resultats { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; padding-right: 8px; }
+#ResultatsAthlete .entete-resultats h2 { margin: 0; overflow-wrap: anywhere; }
+.niveau-athlete { flex: none; display: grid; grid-template-columns: 76px auto; align-items: center; padding: 0 14px 8px 0; border-radius: 18px; background-color: #E5E7E6; color: #22364F; font-size: 16px; }
+/* Mêmes colonnes que dessous : trophée au-dessus du rond, titre au-dessus du texte */
+.page-membre .niveau-athlete .titre-niveau { grid-column: 1 / -1; display: grid; grid-template-columns: 76px auto; align-items: center; margin: 0 -22px 8px 0; padding: 6px 16px 6px 0; border-radius: 18px; background: #3D6CA4; color: #FFFFFF; font-size: 19px; line-height: 1.4; white-space: nowrap; }
+.titre-niveau i { font-size: 24px; text-align: center; }
+.place-niveau { grid-row: 2 / 4; justify-self: center; width: 56px; height: 56px; border-radius: 50%; background-color: #3D6CA4; color: #FFFFFF; font-size: 28px; line-height: 56px; text-align: center; }
+.place-niveau.longue { font-size: 20px; }
+.niveau-athlete a { color: #3D6CA4; font-size: 15px; text-decoration: underline; }
+
 /* Une course */
 .edition { margin-bottom: 8px; border: 1px solid #C9DDF3; border-radius: 8px; background-color: #FFFFFF; overflow: hidden; }
 .edition summary { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 14px; cursor: pointer; list-style: none; }

@@ -37,6 +37,7 @@ require_once __DIR__ . '/../includes/Header.php';
 	<section>
 		<h2>Qu'est-ce qui est visible sur le site ?</h2>
 		<p>Les listes de départ et les résultats sont publics. Ils peuvent montrer le nom, le prénom, l'année de naissance, le sexe, la localité, le club, l'équipe, la catégorie, le numéro de dossard, les temps et le classement.</p>
+		<p>Les membres connectés peuvent aussi voir un classement des athlètes sur les 12 derniers mois, avec le nom, les points, le nombre de courses et de podiums. Le nom des moins de 18 ans n'y est pas affiché.</p>
 		<p>Votre adresse, votre e-mail, votre téléphone et votre contact d'urgence n'y sont pas affichés.</p>
 	</section>
 

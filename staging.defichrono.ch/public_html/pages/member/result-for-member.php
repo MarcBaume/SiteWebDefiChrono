@@ -40,7 +40,15 @@ $athletes = array_map('array_change_key_case', $stmt->fetchAll(PDO::FETCH_ASSOC)
     </div>
 
     <section id="ResultatsAthlete" aria-live="polite" hidden>
-        <h2 id="TitreResultats"></h2>
+        <div class="entete-resultats">
+            <h2 id="TitreResultats"></h2>
+            <div id="NiveauAthlete" class="niveau-athlete" hidden>
+                <p class="titre-niveau"><i class="fa fa-trophy"></i><span>Classement Défi Chrono</span></p>
+                <strong id="PlaceNiveau" class="place-niveau"></strong>
+                <span id="TotalNiveau" class="total-niveau"></span>
+                <a id="LienClassement" href="/pages/member/classement.php">en savoir plus</a>
+            </div>
+        </div>
         <p id="MessageResultats" class="message-membre" hidden></p>
         <div id="ListeResultats"></div>
     </section>

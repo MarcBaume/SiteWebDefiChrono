@@ -6,6 +6,7 @@
 	const titre = document.getElementById('TitreResultats');
 	const message = document.getElementById('MessageResultats');
 	const liste = document.getElementById('ListeResultats');
+	const blocNiveau = document.getElementById('NiveauAthlete');
 	const cartes = document.querySelectorAll('.carte-athlete');
 
 	// Codes de action-read-racer-race-result-list (voir includes/athlete-fonctions.php)
@@ -150,6 +151,19 @@
 		return bloc;
 	}
 
+	/** niveau : { place, total } ; place vide si l'athlète n'est pas classé, niveau null s'il n'a aucun résultat */
+	function afficherNiveau(niveau, idAthlete) {
+		blocNiveau.hidden = !niveau;
+		if (!niveau) { return; }
+		const place = document.getElementById('PlaceNiveau');
+		place.textContent = niveau.place || '–';
+		place.classList.toggle('longue', niveau.place > 99);
+		document.getElementById('TotalNiveau').textContent = niveau.place
+			? niveau.total + (niveau.total > 1 ? ' coureurs classés' : ' coureur classé')
+			: 'Pas encore classé';
+		document.getElementById('LienClassement').href = '/pages/member/classement.php?athlete=' + idAthlete;
+	}
+
 	async function choisir(carteChoisie) {
 		const demande = ++derniereDemande;
 		cartes.forEach(function (carte) {
@@ -159,8 +173,11 @@
 		titre.textContent = 'Résultats de ' + carteChoisie.dataset.nom;
 		titre.dataset.nom = carteChoisie.dataset.nom;
 		liste.replaceChildren();
+		afficherNiveau(null);
 		afficherMessage('Chargement des résultats...');
 		section.hidden = false;
+		// Pour retrouver cet athlète en revenant de la page du classement
+		history.replaceState(null, '', '#athlete-' + carteChoisie.dataset.id);
 
 		let donnees = null;
 		try {
@@ -180,6 +197,7 @@
 			return;
 		}
 		afficherMessage(donnees.editions.length === 0 ? 'Aucun résultat trouvé pour cet athlète.' : '');
+		afficherNiveau(donnees.niveau, carteChoisie.dataset.id);
 		liste.append(...donnees.editions.map(function (edition, index) { return creerEdition(edition, index === 0); }));
 		section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 	}
@@ -187,5 +205,6 @@
 	cartes.forEach(function (carte) {
 		carte.addEventListener('click', function () { choisir(carte); });
 	});
-	if (cartes.length === 1) { choisir(cartes[0]); }
+	const dejaChoisie = Array.from(cartes).find(function (carte) { return location.hash === '#athlete-' + carte.dataset.id; });
+	if (dejaChoisie || cartes.length === 1) { choisir(dejaChoisie || cartes[0]); }
 })();

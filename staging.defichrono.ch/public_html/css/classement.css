@@ -1,0 +1,19 @@
+/* Classement Défi Chrono (avec css/membre.css) */
+.retour-resultats { display: inline-block; margin-bottom: 6px; color: #3D6CA4; font-size: 17px; }
+.explication-classement { margin-bottom: 16px; padding: 14px 18px; border: 1px solid #C9DDF3; border-radius: 8px; background-color: #FFFFFF; }
+.explication-classement h2 { margin: 0 0 6px; padding: 0; background: none; color: #22364F; font-size: 20px; text-align: left; }
+.page-membre .explication-classement p { margin: 6px 0; padding: 0; background: none; font-size: 16px; line-height: 1.4; }
+.explication-classement table { width: 100%; margin: 8px 0; border-collapse: collapse; }
+.explication-classement :is(th, td) { padding: 5px 0; border: 0; border-bottom: 1px solid #DCEBFB; background: none; color: #22364F; font-size: 16px; font-weight: normal; text-align: left; }
+.explication-classement td { font-weight: bold; text-align: right; }
+
+/* L'en-tête reste visible quand on fait défiler le tableau */
+.cadre-classement { position: relative; max-height: 560px; overflow-y: auto; border: 1px solid #C9DDF3; border-radius: 8px; background-color: #FFFFFF; }
+.tableau-classement { width: 100%; border-collapse: collapse; }
+.tableau-classement :is(th, td) { padding: 9px 12px; border: 0; border-bottom: 1px solid #DCEBFB; background: none; color: #22364F; font-size: 17px; text-align: center; }
+.tableau-classement :is(th, td):nth-child(2) { width: 60%; text-align: left; overflow-wrap: anywhere; }
+.tableau-classement th { position: sticky; top: 0; background-color: #3D6CA4; color: #FFFFFF; }
+.tableau-classement th img { height: 23px; vertical-align: middle; }
+.tableau-classement em { color: #44566C; }
+.tableau-classement .mien td { background-color: #E3EEFA; }
+.tableau-classement .choisi td { background-color: #BCDDFD; font-weight: bold; }

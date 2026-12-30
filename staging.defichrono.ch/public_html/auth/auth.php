@@ -109,7 +109,7 @@ unset(
     }
     else
     {
-    header('Location: ../index.php');
+    header('Location: ../pages/member/index.php');
     }
 
     exit;

@@ -1,9 +1,8 @@
-/* Page d'accueil : recherche d'une course */
-.recherche-courses {
-  position: relative;
-  width: 90%;
-  margin: 24px auto 0;
-}
+/* Page d'accueil : recherche et cartes des courses */
+.page-accueil { margin: 0 12px; color: #22364F; }
+.page-accueil [hidden] { display: none !important; }
+
+.recherche-courses { position: relative; margin-bottom: 20px; }
 .recherche-courses .fa {
   position: absolute;
   top: 50%;
@@ -16,28 +15,60 @@
 #RechercheCourse {
   box-sizing: border-box;
   width: 100%;
-  height: 58px;
+  height: 54px;
   padding: 0 16px 0 54px;
   border: 1px solid #3D6CA4;
-  border-radius: 10px;
+  border-radius: 8px;
   background-color: #FFFFFF;
   color: #22364F;
   font-family: inherit;
-  font-size: 22px;
+  font-size: 20px;
 }
 #RechercheCourse::placeholder { color: #5B6F8A; }
 #RechercheCourse:focus { outline: 3px solid #BCDDFD; }
+.page-accueil .aucune-course { margin: 0 0 20px; padding: 14px 16px; border-radius: 8px; background: #BCDDFD; color: #22364F; font-size: 18px; }
 
-.aucune-course {
-  box-sizing: border-box;
-  width: 90%;
-  margin: 24px auto;
-  padding: 14px 16px;
+/* Une carte : titre dans une barre bleue, puis image à gauche et texte à droite */
+.carte-course {
+  position: relative;
+  margin-bottom: 20px;
+  overflow: hidden;
+  border: 1px solid #C9DDF3;
   border-radius: 10px;
-  background-color: #BCDDFD;
-  color: #22364F;
-  font-size: 20px;
+  background-color: #FFFFFF;
 }
+.carte-course:hover { border-color: #3D6CA4; box-shadow: 0 3px 12px rgba(34, 54, 79, 0.18); }
+.carte-course:focus-within { outline: 3px solid #22364F; outline-offset: 2px; }
+.contenu-course { display: flex; gap: 18px; padding: 14px; }
+.image-course { flex: none; width: 200px; height: 200px; border-radius: 8px; object-fit: contain; }
+.sans-image { display: flex; align-items: center; justify-content: center; background-color: #E3EEFA; }
+.sans-image img { width: 60%; border-radius: 8px; }
+.texte-course { flex: 1; min-width: 0; }
+.carte-course h3 { display: flex; align-items: center; gap: 18px; margin: 0; padding: 4px 14px 4px 4px; background: #3D6CA4; font-size: 26px; font-weight: normal; text-align: left; overflow-wrap: anywhere; }
+.carte-course h3 a { min-width: 0; color: #FFFFFF; text-decoration: none; outline: none; }
+/* Le lien du titre couvre toute la carte */
+.carte-course h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
+.icone-sport { flex: none; width: 44px; height: 44px; border-radius: 8px; }
+.infos-course { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.infos-course span { display: flex; align-items: center; gap: 8px; font-size: 19px; }
+.infos-course .fa { width: 20px; color: #3D6CA4; font-size: 21px; text-align: center; }
+.presentation-course { margin-top: 12px; padding-top: 12px; border-top: 1px solid #DCEBFB; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+/* Listes dans la présentation (parcours) : étiquettes de même longueur */
+.presentation-course ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; height: auto; margin: 8px 0; padding: 0; list-style: none; }
+.presentation-course li { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; padding: 5px 14px 5px 12px; border: 0; border-radius: 18px; background: #DCEBFB; color: #22364F; font-size: 17px; line-height: 1.25; }
+.presentation-course li::before { flex: none; width: 24px; height: 19px; padding: 0; line-height: 0; }
+.presentation-course a { position: relative; z-index: 1; color: #3D6CA4; }
 
-/* Plus fort que les styles écrits directement dans les cartes */
-.carte-course[hidden], .aucune-course[hidden], #TitreAnciennes[hidden] { display: none !important; }
+/* Anciens événements par année : petites cartes sur deux colonnes */
+.annee-anciennes { margin-top: 28px; }
+/* Le titre reste en haut de l'écran tant qu'on est dans son année */
+.annee-anciennes h2 { position: sticky; z-index: 2; top: 0; display: flex; justify-content: space-between; margin: 0 0 12px; padding: 10px 14px; border-radius: 0 0 8px 8px; background: #BCDDFD; box-shadow: 0 3px 8px rgba(34, 54, 79, 0.15); color: #22364F; font-size: 22px; font-weight: normal; text-align: left; }
+.courses-anciennes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.carte-course.ancienne { margin: 0; }
+.ancienne .contenu-course { align-items: center; gap: 12px; padding: 10px; }
+.ancienne .image-course { width: 84px; height: 84px; }
+.ancienne h3 { gap: 10px; min-height: 44px; font-size: 18px; }
+.ancienne .icone-sport { width: 34px; height: 34px; }
+.ancienne .infos-course { flex-direction: column; gap: 6px; }
+.ancienne .infos-course span { font-size: 16px; }
+.ancienne .infos-course .fa { width: 16px; font-size: 15px; }

@@ -7,6 +7,12 @@
 .explication-classement :is(th, td) { padding: 5px 0; border: 0; border-bottom: 1px solid #DCEBFB; background: none; color: #22364F; font-size: 16px; font-weight: normal; text-align: left; }
 .explication-classement td { font-weight: bold; text-align: right; }
 
+/* Recherche : comme sur la page des résultats */
+.recherche-classement { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; padding: 5px 10px; background-color: #D6E9FA; }
+.recherche-classement .fa { font-size: 24px; }
+.recherche-classement input { flex: 1; min-width: 0; padding: 5px; font-size: 24px; }
+.page-membre [hidden] { display: none; }
+
 /* L'en-tête reste visible quand on fait défiler le tableau */
 .cadre-classement { position: relative; max-height: 560px; overflow-y: auto; border: 1px solid #C9DDF3; border-radius: 8px; background-color: #FFFFFF; }
 .tableau-classement { width: 100%; border-collapse: collapse; }
@@ -17,3 +23,15 @@
 .tableau-classement em { color: #44566C; }
 .tableau-classement .mien td { background-color: #E3EEFA; }
 .tableau-classement .choisi td { background-color: #BCDDFD; font-weight: bold; }
+
+/* Détail d'un coureur, caché jusqu'au clic */
+.tableau-classement [data-detail] { cursor: pointer; }
+.tableau-classement [data-detail]:not(.choisi):hover td { background-color: #ECF2F8; }
+.tableau-classement .bouton-detail { width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 8px; background-color: transparent; color: #3D6CA4; cursor: pointer; }
+.tableau-classement .bouton-detail[aria-expanded="true"] .fa { transform: rotate(180deg); }
+.tableau-classement .ligne-detail td { padding: 6px 16px 12px; background-color: #F7FAFD; text-align: left; }
+.course-detail { display: grid; grid-template-columns: minmax(0, 1fr) 150px 90px 70px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid #DCEBFB; font-size: 16px; }
+.course-detail.entete-detail { padding: 4px 0; border-top: 0; color: #44566C; font-size: 13px; }
+.course-detail .valeur { font-weight: bold; overflow-wrap: anywhere; }
+.course-detail .precision { color: #44566C; font-size: 14px; overflow-wrap: anywhere; }
+.course-detail .points { text-align: right; }

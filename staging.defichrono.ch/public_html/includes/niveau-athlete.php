@@ -73,16 +73,19 @@ function dateResultat(array $ligne, array $datesCourses): string
     return $datesCourses[mb_strtolower($course)] ?? (preg_match('/(\d{4})$/', $course, $m) ? $m[1] . '-07-01' : '');
 }
 
-/** Garde seulement les lignes de la période du niveau */
+/** Garde seulement les lignes de la période du niveau, avec leur date */
 function lignesDeLaPeriode(array $lignes, array $datesCourses, string $aujourdhui = 'today'): array
 {
     $debut = (new DateTimeImmutable($aujourdhui))->modify(PERIODE_NIVEAU)->format('Y-m-d');
-    $dates = [];
-    return array_values(array_filter($lignes, function ($ligne) use ($debut, $datesCourses, &$dates) {
+    $dates = $gardees = [];
+    foreach ($lignes as $ligne) {
         $cle = cleClassement($ligne, false);
         $dates[$cle] ??= dateResultat($ligne, $datesCourses);
-        return $dates[$cle] >= $debut;
-    }));
+        if ($dates[$cle] >= $debut) {
+            $gardees[] = $ligne + ['date' => $dates[$cle]];
+        }
+    }
+    return $gardees;
 }
 
 /** Classement à utiliser en premier : la catégorie (3), puis hommes / femmes (2), puis le scratch (1). 0 : pas individuel. */
@@ -118,6 +121,8 @@ function bonusClassement(int $place, int $classes): int
 /**
  * @param array $lignes  Lignes de Resultat de l'athlète, noms de colonnes en minuscules
  * @param array $tailles Voir taillesClassements()
+ * @return array 'points', 'courses', 'podiums' et 'detail' : une entrée par course ou étape comptée,
+ *               ['ligne' => classement retenu, 'priorite' => 0 si aucun rang individuel, 'classes', 'bonus']
  */
 function calculerNiveau(array $lignes, array $tailles): array
 {
@@ -130,27 +135,34 @@ function calculerNiveau(array $lignes, array $tailles): array
     }
 
     $points = $nombre = $podiums = 0;
+    $detail = [];
     foreach ($courses as $etapes) {
         // Le général ne compte pas si ses étapes sont connues
         $sansGeneral = array_filter($etapes, fn($etape) => trim((string) $etape[0]['etape']) !== '99');
         foreach ($sansGeneral ?: $etapes as $classements) {
             // La catégorie d'abord ; si elle est trop petite, le classement suivant
-            $choix = null;
+            $choix = $montre = null;
             foreach ($classements as $ligne) {
                 $priorite = prioriteClassement(trim((string) $ligne['type']));
                 $classes  = $tailles[cleClassement($ligne)] ?? 0;
+                $essai    = ['ligne' => $ligne, 'priorite' => $priorite, 'classes' => $classes, 'bonus' => 0];
                 if ($priorite > 0 && $classes >= CLASSES_MINIMUM && ($choix === null || $priorite > $choix['priorite'])) {
-                    $choix = ['priorite' => $priorite, 'bonus' => bonusClassement((int) $ligne['place'], $classes)];
+                    $choix = ['bonus' => bonusClassement((int) $ligne['place'], $classes)] + $essai;
+                }
+                // Tous les classements sont trop petits : le rang est montré quand même, sans bonus
+                if ($montre === null || $priorite > $montre['priorite']) {
+                    $montre = $essai;
                 }
             }
             $bonus   = $choix['bonus'] ?? 0;
             $points += POINTS_COURSE + $bonus;
             $podiums += $bonus === BONUS_PODIUM ? 1 : 0;
             $nombre++;
+            $detail[] = $choix ?? $montre;
         }
     }
 
-    return ['points' => $points, 'courses' => $nombre, 'podiums' => $podiums];
+    return ['points' => $points, 'courses' => $nombre, 'podiums' => $podiums, 'detail' => $detail];
 }
 
 /** Même personne malgré les majuscules, les accents ou le nom et le prénom inversés */
@@ -166,7 +178,7 @@ function cleAthlete(string $nom, string $prenom, string $annee): string
 /**
  * Classement de tous les athlètes qui ont des points sur la période, du premier au dernier.
  *
- * @return array [cleAthlete => ['nom', 'prenom', 'annee', 'points', 'courses', 'podiums', 'place']]
+ * @return array [cleAthlete => ['nom', 'prenom', 'annee', 'points', 'courses', 'podiums', 'detail', 'place']]
  */
 function classementAthletes(PDO $pdo): array
 {
@@ -181,7 +193,7 @@ function classementAthletes(PDO $pdo): array
     }
     $courses  = array_values(array_unique(array_column($etapes, 'course')));
 
-    $stmt = $pdo->prepare('SELECT Nom, Prenom, Annee, Place, Type, Course, Parcours, Depart, Etape FROM Resultat
+    $stmt = $pdo->prepare('SELECT Nom, Prenom, Annee, Place, Temps, Type, Course, Parcours, Depart, Etape FROM Resultat
         WHERE Course IN (' . implode(',', array_fill(0, count($courses), '?')) . ')');
     $stmt->execute($courses);
     $lignes = $types = $personnes = [];
@@ -198,7 +210,7 @@ function classementAthletes(PDO $pdo): array
                 'annee'  => (int) $ligne['annee'],
             ];
             // Textes partagés entre les lignes : beaucoup moins de mémoire
-            $lignes[$cle][] = $etape + ['type' => $types[$type] ??= $type, 'place' => $ligne['place']];
+            $lignes[$cle][] = $etape + ['type' => $types[$type] ??= $type, 'place' => $ligne['place'], 'temps' => $ligne['temps']];
         }
     }
     $stmt = null;

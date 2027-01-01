@@ -2166,10 +2166,10 @@ foreach ($files1  as $key => $Parcours)
 
 			// On utilise des marqueurs (?) pour la sécurité
 			$sql = "SELECT * FROM inscription 
-					WHERE course = ? AND parcours = ? 
+					WHERE course = ? AND parcours = ? AND Payer = ?
 					ORDER BY NomDepart ASC, nom ASC";
 			$stmt = $pdo->prepare($sql);
-			$stmt->execute([$nomCompletCourse, $Parcours]);
+			$stmt->execute([$nomCompletCourse, $Parcours, "Payé"]);
 			$result = $stmt->fetchAll();
 			$NumberCoureur = $stmt->rowCount(); 
 			?>

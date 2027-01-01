@@ -1,14 +1,22 @@
 <?php
+// Vrai depuis resultats-integration.php : page affichée dans le site d'un client, sans en-tête ni menu
+$modeIntegre = $modeIntegre ?? false;
+
 require_once __DIR__ . '/../includes/Header.php';
 require_once __DIR__ . '/../includes/dataRaceSelected.php';
 require_once __DIR__ . '/../includes/resultats-fonctions.php';
+
+// Vrai depuis resultats-live.php : les données viennent alors de l'API
+$modeLive = $modeLive ?? false;
 
 if (empty($NOM_COURSE)) {
     echo '<p class="resultats-message">Aucune course sélectionnée.</p>';
     exit;
 }
 
-require_once __DIR__ . '/../includes/menuPages.php';
+if (!$modeIntegre) {
+    require_once __DIR__ . '/../includes/menuPages.php';
+}
 
 /************************** Sélection : parcours, départ, étape **************************/
 
@@ -73,10 +81,12 @@ if ($fichierSpecial === null && !in_array($typeClassement, ['Categorie', 'Sexe',
 }
 
 $classementCsv = $fichierSpecial === null ? null : lireClassementCsv("$cheminEtape/ResultatWeb/$fichierSpecial");
-$resultatsDisponibles = $fichierResultats !== null || $classementsSpeciaux !== [];
+// En direct, la page s'affiche même avant les premiers résultats. Un classement spécial reste lu par PHP.
+$enDirect = $modeLive && $numEtape > 0 && $fichierSpecial === null;
+$resultatsDisponibles = $fichierResultats !== null || $classementsSpeciaux !== [] || $enDirect;
 
 $boutonsClassement = [];
-if ($fichierResultats !== null) {
+if ($fichierResultats !== null || $enDirect) {
     $boutonsClassement = ['Categorie' => 'Catégorie', 'Sexe' => 'Hommes / Femmes', 'Scratch' => 'Scratch'];
 }
 foreach ($classementsSpeciaux as $fichier => $libelle) {
@@ -86,7 +96,7 @@ foreach ($classementsSpeciaux as $fichier => $libelle) {
 /************************** Données transmises au JavaScript **************************/
 
 // Les JSON complets contiennent des données personnelles : seuls les champs publics sont transmis
-$resultats = $fichierResultats === null ? null : lireResultatsPublics($fichierResultats, $estGeneral);
+$resultats = $fichierResultats === null || $enDirect ? null : lireResultatsPublics($fichierResultats, $estGeneral);
 
 // Titres du PDF ; parcours et départ portent souvent le même nom
 $detailsPdf = $numEtape === 0 ? [] : array_values(array_unique(array_filter([
@@ -108,16 +118,26 @@ $configuration = [
     'logosPdf'       => $logosPdf,
     'typeClassement' => $typeClassement,
     'nomClassement'  => parametreTexte('NomClassement'),
+    'integre'        => $modeIntegre,
     'general'        => $estGeneral,
     'numEtape'       => $numEtape,
     'depart'         => $depart,
     'resultats'      => $resultats,
-    'erreurLecture'  => $fichierResultats !== null && $resultats === null,
+    'erreurLecture'  => $fichierResultats !== null && $resultats === null && !$enDirect,
+    'urlApi'         => !$enDirect ? null : '../api/api-resultats-live.php?' . http_build_query([
+        'course'   => $NOM_COURSE . $ANNEE_COURSE,
+        'parcours' => $parcours,
+        'depart'   => $depart,
+        'etape'    => $numEtape,
+    ]),
     'urlGpx'         => $fichierGpx === null ? null : cheminVersUrl($fichierGpx),
     'pointsPassage'  => $infoEtape['ListPointPassage']['ListItem'] ?? [],
 ];
 ?>
 <link rel="stylesheet" href="../css/resultats.css?v=<?= filemtime(__DIR__ . '/../css/resultats.css') ?>">
+<?php if ($modeIntegre): ?>
+<link rel="stylesheet" href="../css/resultats-integration.css?v=<?= filemtime(__DIR__ . '/../css/resultats-integration.css') ?>">
+<?php endif; ?>
 
 <div id="Top1"></div>
 <a href="#Top1" id="GoToTop" class="GoToTop" aria-label="Retour en haut de la page">
@@ -134,35 +154,56 @@ $configuration = [
 </form>
 
 <?php
-/************************** Listes déroulantes **************************/
+/************************** Choix du parcours, du départ et de l'étape **************************/
 
-echo '<div class="selections">';
+$niveaux = [];
 if (count($listeParcours) > 1) {
     $options = array_combine(range(1, count($listeParcours)), array_map('nomSansNumero', $listeParcours));
-    // Parcours et départ de même nom : un seul menu, appelé « Départ ».
+    // Parcours et départ de même nom : un seul choix, appelé « Départ ».
     // Tant que rien n'est choisi, il faut que ce soit le cas de tous les parcours.
     $memeNom = true;
     foreach ($parcours === null ? $listeParcours : [$parcours] as $dossier) {
         $memeNom = $memeNom && memeNomQueDepart($cheminCourse, $dossier);
     }
     if ($memeNom) {
-        afficherSelection('Parcours', 'Départ', 'Sélectionne un départ', $options, $numParcours);
+        $niveaux[] = ['parametre' => 'Parcours', 'legende' => 'Départ', 'invite' => 'Sélectionne un départ', 'options' => $options, 'selection' => $numParcours];
     } else {
-        afficherSelection('Parcours', 'Parcours', 'Sélectionne un parcours', $options, $numParcours);
+        $niveaux[] = ['parametre' => 'Parcours', 'legende' => 'Parcours', 'invite' => 'Sélectionne un parcours', 'options' => $options, 'selection' => $numParcours];
     }
 }
 if (count($listeDeparts) > 1) {
     $options = array_combine(range(1, count($listeDeparts)), array_map('nomSansNumero', $listeDeparts));
-    afficherSelection('Depart', 'Départ', 'Sélectionne un départ', $options, $numDepart);
+    $niveaux[] = ['parametre' => 'Depart', 'legende' => 'Départ', 'invite' => 'Sélectionne un départ', 'options' => $options, 'selection' => $numDepart];
 }
 if (count($listeEtapes) > 1) {
-    afficherSelection('Etape', 'Étape', 'Sélectionne une étape', $listeEtapes, $numEtape);
+    $niveaux[] = ['parametre' => 'Etape', 'legende' => 'Étape', 'invite' => 'Sélectionne une étape', 'options' => $listeEtapes, 'selection' => $numEtape];
 }
-echo '</div>';
-if ($depart === null) {
+afficherChoix($niveaux);
+
+// Un parcours ou un départ unique n'a pas de fenêtre de choix : son nom est rappelé au-dessus des résultats,
+// sauf s'il est déjà affiché dans la ligne des choix
+if ($numEtape > 0) {
+    $nomsUniques = [];
+    if (count($listeParcours) === 1) {
+        $nomsUniques[] = nomSansNumero($parcours);
+    }
+    if (count($listeDeparts) === 1) {
+        $nomsUniques[] = nomSansNumero($depart);
+    }
+    $nomsAffiches = array_map(fn($niveau) => $niveau['options'][$niveau['selection']] ?? '', $niveaux);
+    $nomsUniques  = array_diff(array_unique($nomsUniques), $nomsAffiches);
+    if ($nomsUniques !== []) {
+        echo '<div class="nom-unique">' . echapper(implode(' • ', $nomsUniques)) . '</div>';
+    }
+}
+if ($depart === null && !$modeIntegre) {
     include __DIR__ . '/../includes/sponsors.php';
 }
 ?>
+
+<?php if ($enDirect): ?>
+    <p id="EtatDirect" class="etat-direct attente" role="status"><span class="point-direct"></span> <span>Chargement des résultats…</span></p>
+<?php endif; ?>
 
 <div id="ViewGraphique"></div>
 
@@ -182,7 +223,7 @@ if ($depart === null) {
     <div id="FilterDepart">
         <i class="fa fa-search"></i>
         <input type="search" id="InputSearch" placeholder="Nom / prénom / dossard recherché...">
-        <?php if ($resultats !== null || $classementCsv !== null): ?>
+        <?php if ($resultats !== null || $classementCsv !== null || $enDirect): ?>
             <button type="button" id="BoutonPdf"><i class="fa fa-file-pdf-o"></i> PDF</button>
         <?php endif; ?>
     </div>
@@ -226,6 +267,13 @@ if ($depart === null) {
 <script src="../js/maps.js?v=<?= filemtime(__DIR__ . '/../js/maps.js') ?>"></script>
 <script src="../js/resultats-pdf.js?v=<?= filemtime(__DIR__ . '/../js/resultats-pdf.js') ?>"></script>
 <script src="../js/resultats.js?v=<?= filemtime(__DIR__ . '/../js/resultats.js') ?>"></script>
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+<?php if ($enDirect): ?>
+    <script src="../js/resultats-live.js?v=<?= filemtime(__DIR__ . '/../js/resultats-live.js') ?>"></script>
+<?php endif; ?>
+<?php
+if (!$modeIntegre) {
+    require __DIR__ . '/../includes/footer.php';
+}
+?>
 </body>
 </html>

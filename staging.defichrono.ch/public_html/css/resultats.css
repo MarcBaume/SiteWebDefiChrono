@@ -20,82 +20,82 @@
 }
 #GoToTop .fa { color: #3D6CA4; font-size: 22px; }
 
-/* Choix du parcours, du départ et de l'étape : côte à côte, alignés avec le menu */
+/* Choix du parcours, du départ et de l'étape : une ligne compacte, chaque bloc ouvre sa fenêtre */
 .selections {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 12px 12px;
 }
-.selections:empty { display: none; }
-/* Un choix seul sur sa ligne prend toute la largeur */
-.selection:last-child:nth-child(odd) { grid-column: 1 / -1; }
-
-.selection {
-  position: relative;
-  display: block;
-  height: 72px;
-  overflow: hidden;
+.selection, .bouton-retour, .fermer-choix {
+  box-sizing: border-box;
+  min-height: 52px;
   border: 1px solid #3D6CA4;
   border-radius: 5px;
+  background-color: #FFFFFF;
+  color: #3D6CA4;
+  font-family: inherit;
+  cursor: pointer;
+}
+.selection {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 12px;
   background-color: #BCDDFD;
   color: #000000;
+  text-align: left;
 }
-.icone-selection {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 60px;
-  background-color: #3D6CA4;
-  color: #FFFFFF;
-  font-size: 30px;
-  pointer-events: none;
-}
-.icone-selection img { width: 44px; height: 44px; object-fit: contain; }
-.legende-selection {
-  position: absolute;
-  top: 10px;
-  left: 76px;
-  color: #254A78;
-  font-size: 15px;
-  pointer-events: none;
-}
-/* Le menu couvre tout le bloc : on peut cliquer n'importe où */
-.selection select {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 26px 44px 4px 76px;
-  border: 0;
-  border-radius: 0;
-  background-color: transparent;
-  color: #000000;
-  font-family: inherit;
-  font-size: 20px;
+.selection.a-choisir { background-color: #FFFFFF; color: #3D6CA4; }
+.legende-selection { display: block; color: #254A78; font-size: 13px; }
+.valeur-selection {
+  display: block;
+  overflow: hidden;
+  font-size: 18px;
   font-weight: bold;
   text-overflow: ellipsis;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
+  white-space: nowrap;
 }
-.selection select option { background-color: #FFFFFF; font-weight: normal; }
-.fleche-selection {
-  position: absolute;
-  top: 27px;
-  right: 16px;
-  color: #3D6CA4;
-  font-size: 18px;
-  pointer-events: none;
+.bouton-retour { flex: none; padding: 4px 14px; font-size: 17px; }
+.selection:hover, .bouton-retour:hover, .fermer-choix:hover { background-color: #DCEBFB; }
+.selection:focus-visible, .bouton-retour:focus-visible, .fermer-choix:focus-visible { outline: 3px solid #22364F; outline-offset: 2px; }
+
+/* Nom du parcours ou du départ quand il n'y a rien à choisir */
+.nom-unique { margin: 0 12px 10px; color: #254A78; font-size: 16px; font-weight: bold; overflow-wrap: anywhere; }
+
+/* Fenêtre pop-up d'un choix */
+.fenetre-choix {
+  box-sizing: border-box;
+  width: calc(100% - 24px);
+  max-width: 680px;
+  max-height: 85vh;
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 8px;
+  background-color: #EDF2FA;
+  color: #000000;
 }
-/* Pas encore choisi : fond blanc pour attirer l'œil */
-.selection.a-choisir { background-color: #FFFFFF; }
-.selection.a-choisir select { color: #3D6CA4; font-weight: normal; }
-.selection:hover { background-color: #DCEBFB; }
-.selection:focus-within { outline: 3px solid #22364F; outline-offset: 2px; }
+.fenetre-choix:focus { outline: none; }
+.fenetre-choix::backdrop { background-color: rgba(34, 54, 79, 0.6); }
+.entete-choix {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background-color: #BCDDFD;
+}
+.titre-choix { flex: 1; min-width: 0; color: #22364F; font-size: 20px; font-weight: bold; }
+.fermer-choix { flex: none; width: 52px; font-size: 20px; }
+.boutons-choix {
+  display: grid;
+  grid-template-columns: repeat(var(--colonnes, 3), minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 12px;
+}
+.boutons-choix .onglet-classement { min-width: 0; min-height: 60px; overflow-wrap: anywhere; }
 
 /* Type de classement : boutons de même taille, alignés avec le menu */
 #TypeClassement {
@@ -430,3 +430,29 @@
 .tableau-equipes .groupe tr:last-child td:last-child { border-bottom-right-radius: 12px; }
 .ligne-equipe td { font-size: 18px; font-weight: bold; }
 .ligne-membre td { color: #5A6C82; font-size: 14px; }
+
+/* ------------------------ Résultats en direct ------------------------ */
+
+.etat-direct {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	margin: 10px;
+	font-size: 16px;
+}
+
+.point-direct {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: #999;
+}
+
+.etat-direct.connecte .point-direct {
+	background: #2e9e44;
+}
+
+.etat-direct.coupe .point-direct {
+	background: #d02020;
+}

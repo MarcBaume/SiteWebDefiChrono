@@ -223,26 +223,71 @@ function cheminVersUrl(string $chemin): string
     return implode('/', array_map('rawurlencode', explode('/', $chemin)));
 }
 
-/** Affiche une liste déroulante qui recharge la page (voir js/resultats.js). */
-function afficherSelection(string $parametre, string $legende, string $invite, array $options, int $selection): void
+/**
+ * Affiche les choix (parcours, départ, étape) : une ligne compacte dans la page et une fenêtre pop-up par choix.
+ * Ouverture, retour et envoi sont gérés par js/resultats.js.
+ *
+ * Chaque niveau : ['parametre', 'legende', 'invite', 'options' (valeur => libellé), 'selection' (0 : rien de choisi)]
+ */
+function afficherChoix(array $niveaux): void
 {
+    if ($niveaux === []) {
+        return;
+    }
+    // Un numéro inconnu dans l'URL compte comme « rien de choisi »
+    foreach ($niveaux as $cle => $niveau) {
+        if (!isset($niveau['options'][$niveau['selection']])) {
+            $niveaux[$cle]['selection'] = 0;
+        }
+    }
+    $dejaChoisi = array_filter(array_column($niveaux, 'selection')) !== [];
     ?>
-    <label class="selection<?= $selection === 0 ? ' a-choisir' : '' ?>">
-        <span class="icone-selection">
-            <?php if ($parametre === 'Etape'): ?>
-                <i class="fa fa-flag"></i>
-            <?php else: ?>
-                <img src="/Icones/<?= $legende === 'Parcours' ? 'IconeParcoursBlanc' : 'IconeDepartBlanc' ?>.png" alt="">
-            <?php endif; ?>
-        </span>
-        <span class="legende-selection"><?= echapper($legende) ?></span>
-        <select data-parametre="<?= echapper($parametre) ?>" aria-label="<?= echapper($legende) ?>">
-            <option value="0"><?= echapper($invite) ?></option>
-            <?php foreach ($options as $valeur => $libelle): ?>
-                <option value="<?= (int) $valeur ?>"<?= $valeur === $selection ? ' selected' : '' ?>><?= echapper($libelle) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <i class="fa fa-chevron-down fleche-selection"></i>
-    </label>
+    <div class="selections">
+        <?php if ($dejaChoisi): ?>
+            <button type="button" class="bouton-retour" id="RetourChoix"><i class="fa fa-chevron-left"></i> Retour</button>
+        <?php endif; ?>
+        <?php foreach ($niveaux as $niveau): ?>
+            <button type="button"
+                    class="selection<?= $niveau['selection'] === 0 ? ' a-choisir' : '' ?>"
+                    data-ouvrir="<?= echapper($niveau['parametre']) ?>"
+                    aria-haspopup="dialog">
+                <?php if ($niveau['selection'] === 0): ?>
+                    <span class="valeur-selection"><?= echapper($niveau['invite']) ?></span>
+                <?php else: ?>
+                    <span class="legende-selection"><?= echapper($niveau['legende']) ?></span>
+                    <span class="valeur-selection"><?= echapper($niveau['options'][$niveau['selection']] ?? '') ?></span>
+                <?php endif; ?>
+            </button>
+        <?php endforeach; ?>
+    </div>
+
+    <?php foreach ($niveaux as $position => $niveau): ?>
+        <?php
+        $nombre  = count($niveau['options']);
+        $idTitre = 'TitreChoix' . $niveau['parametre'];
+        ?>
+        <dialog class="fenetre-choix" autofocus
+                data-choix="<?= echapper($niveau['parametre']) ?>"
+                data-selection="<?= (int) $niveau['selection'] ?>"
+                aria-labelledby="<?= echapper($idTitre) ?>">
+            <div class="entete-choix">
+                <?php if ($position > 0): ?>
+                    <button type="button" class="bouton-retour" data-retour><i class="fa fa-chevron-left"></i> Retour</button>
+                <?php endif; ?>
+                <div class="titre-choix" id="<?= echapper($idTitre) ?>"><?= echapper($niveau['invite']) ?></div>
+                <button type="button" class="fermer-choix" data-fermer aria-label="Fermer"><i class="fa fa-times"></i></button>
+            </div>
+            <div class="boutons-choix" style="--colonnes: <?= $nombre <= 3 ? $nombre : ($nombre === 4 ? 2 : 3) ?>">
+                <?php foreach ($niveau['options'] as $valeur => $libelle): ?>
+                    <button type="button"
+                            class="onglet-classement<?= $valeur === $niveau['selection'] ? ' actif' : '' ?>"
+                            data-valeur="<?= (int) $valeur ?>"
+                            aria-pressed="<?= $valeur === $niveau['selection'] ? 'true' : 'false' ?>">
+                        <?= echapper($libelle) ?>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+        </dialog>
+    <?php endforeach; ?>
     <?php
 }

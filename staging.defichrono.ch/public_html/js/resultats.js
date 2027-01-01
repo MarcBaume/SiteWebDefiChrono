@@ -317,6 +317,7 @@
 		ligne.append(creerTemps(coureur.classement));
 
 		const carte = creer('div', 'groupe carte', ligne);
+		carte.dataset.dossard = coureur.dossard;
 		const detail = creerDetail(coureur);
 		if (detail.length > 0) {
 			const bouton = creer('button', 'bouton-detail', icone('chevron-down'));
@@ -685,19 +686,59 @@
 
 	/* ------------------------------ Démarrage ------------------------------ */
 
-	function brancherEvenements() {
+	/** Fenêtres pop-up du parcours, du départ et de l'étape, dans cet ordre. */
+	function brancherChoix() {
 		// Changer un niveau remet à zéro ceux qui en dépendent
 		const remisesAZero = {
 			Parcours: { Depart: 0, Etape: 0, NomClassement: '' },
 			Depart: { Etape: 0, NomClassement: '' },
 			Etape: {}
 		};
-		document.querySelectorAll('select[data-parametre]').forEach(function (liste) {
-			liste.addEventListener('change', function () {
-				const nom = liste.dataset.parametre;
-				envoyer(Object.assign({ [nom]: liste.value }, remisesAZero[nom]));
+		const fenetres = Array.from(document.querySelectorAll('.fenetre-choix'));
+		const estChoisi = function (fenetre) { return fenetre.dataset.selection !== '0'; };
+
+		function ouvrir(fenetre) {
+			fenetres.forEach(function (autre) { if (autre.open) { autre.close(); } });
+			if (fenetre) {
+				fenetre.showModal();
+			}
+		}
+
+		fenetres.forEach(function (fenetre, position) {
+			fenetre.addEventListener('click', function (evenement) {
+				const bouton = evenement.target.closest('button');
+				if (evenement.target === fenetre || (bouton && 'fermer' in bouton.dataset)) {
+					fenetre.close(); // croix, ou clic à côté de la fenêtre
+				} else if (bouton && 'retour' in bouton.dataset) {
+					ouvrir(fenetres[position - 1]);
+				} else if (bouton && bouton.classList.contains('actif')) {
+					ouvrir(fenetres[position + 1]); // même choix : on passe au suivant sans rien effacer
+				} else if (bouton) {
+					const nom = fenetre.dataset.choix;
+					envoyer(Object.assign({ [nom]: bouton.dataset.valeur }, remisesAZero[nom]));
+				}
 			});
 		});
+
+		document.querySelectorAll('[data-ouvrir]').forEach(function (bouton, position) {
+			bouton.addEventListener('click', function () { ouvrir(fenetres[position]); });
+		});
+
+		// Retour dans la page : rouvre le dernier choix fait
+		const retour = document.getElementById('RetourChoix');
+		if (retour) {
+			retour.addEventListener('click', function () { ouvrir(fenetres.filter(estChoisi).pop()); });
+		}
+
+		// Le prochain choix s'ouvre tout seul, sauf à l'arrivée sur le site d'un client
+		const suivante = fenetres.find(function (fenetre) { return !estChoisi(fenetre); });
+		if (suivante && !(config.integre && !fenetres.some(estChoisi))) {
+			ouvrir(suivante);
+		}
+	}
+
+	function brancherEvenements() {
+		brancherChoix();
 
 		document.querySelectorAll('[data-type-classement]').forEach(function (bouton) {
 			bouton.addEventListener('click', function () {
@@ -737,7 +778,43 @@
 			}
 		}
 		cacherSansChoix();
-		afficherGraphique(donnees);
+		// En direct, le graphique attend les premières données
+		if (donnees || !config.urlApi) {
+			afficherGraphique(donnees);
+		}
+	}
+
+	/** Remplace les résultats affichés (page en direct) en gardant la recherche et les détails ouverts. */
+	function actualiser(donnees) {
+		const premiereFois = !config.resultats;
+		const ouverts = new Set(Array.prototype.map.call(
+			zoneResultats.querySelectorAll('.detail:not([hidden])'),
+			function (detail) { return detail.parentElement.dataset.dossard; }
+		));
+		config.resultats = donnees;
+		zoneResultats.replaceChildren();
+		zoneResultats.hidden = false;
+		document.getElementById('NomClassement').replaceChildren();
+		document.getElementById('FilterDepart').hidden = false;
+
+		if (config.general) {
+			afficherGeneral(donnees);
+		} else {
+			afficherLive(donnees);
+		}
+		zoneResultats.querySelectorAll('.carte').forEach(function (carte) {
+			if (ouverts.has(carte.dataset.dossard) && carte.querySelector('.detail')) {
+				carte.querySelector('.ligne-coureur').click();
+			}
+		});
+		const recherche = document.getElementById('InputSearch').value;
+		if (recherche !== '') {
+			rechercher(recherche);
+		}
+		cacherSansChoix();
+		if (premiereFois) {
+			afficherGraphique(donnees);
+		}
 	}
 
 	/** Tant qu'aucun sexe ou catégorie n'est choisi : ni recherche, ni PDF, ni points de passage. */
@@ -753,6 +830,7 @@
 		zoneResultats.hidden = document.querySelector('.bouton-groupe') !== null;
 	}
 
+	window.Resultats = { actualiser: actualiser }; // utilisé par resultats-live.js
 	brancherEvenements();
 	afficherResultats();
 })();

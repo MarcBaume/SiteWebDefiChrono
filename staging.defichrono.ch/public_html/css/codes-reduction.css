@@ -1,0 +1,71 @@
+/* Administration : codes de réduction (avec css/membre.css) */
+.titre-membre .bouton-secondaire { flex: none; text-decoration: none; }
+
+.form-code {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid #3D6CA4;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+}
+.form-code fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.form-code legend { margin-bottom: 6px; padding: 0; color: #22364F; font-size: 18px; font-weight: bold; }
+
+/* Choix : un grand bouton par possibilité */
+.options-code { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.options-code label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #7FA3CC;
+  border-radius: 5px;
+  background-color: #FFFFFF;
+  color: #22364F;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.options-code label:hover { background-color: #DCEBFB; }
+.options-code input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.options-code strong { display: block; font-size: 18px; }
+.options-code label:has(:checked) { border-color: #3D6CA4; background-color: #3D6CA4; color: #FFFFFF; }
+.options-code label:has(:focus-visible) { outline: 3px solid #7FB2E8; outline-offset: 1px; }
+
+.champs-code { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.champs-code label { display: block; width: auto; margin: 0; color: #22364F; font-size: 16px; text-align: left; }
+.champs-code input, .outils-codes input, .outils-codes select {
+  box-sizing: border-box;
+  height: 48px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid #7FA3CC;
+  border-radius: 5px;
+  background-color: #FFFFFF;
+  color: #22364F;
+  font-family: inherit;
+  font-size: 18px;
+}
+.champs-code input { display: block; width: 100%; margin-top: 4px; }
+.champs-code input:focus, .outils-codes input:focus, .outils-codes select:focus { outline: 3px solid #7FB2E8; outline-offset: 1px; }
+.form-code .resume-code { margin: 0; padding: 10px 12px; border-radius: 5px; background-color: #EDF2FA; color: #22364F; font-size: 17px; overflow-wrap: anywhere; }
+.form-code .message-membre { margin: 0; }
+.form-code .bouton-principal { justify-self: start; min-width: 180px; }
+
+/* Liste */
+.outils-codes { display: flex; gap: 10px; margin-bottom: 10px; }
+.outils-codes input { flex: 1; min-width: 0; }
+.outils-codes select { flex: none; width: auto; }
+.outils-codes .bouton-secondaire { flex: none; }
+.tableau-codes { width: 100%; border-collapse: collapse; table-layout: auto; }
+.tableau-codes th, .tableau-codes td { padding: 9px 10px; border: 1px solid #C9DDF3; background-color: #FFFFFF; color: #22364F; font-size: 16px; text-align: left; }
+.tableau-codes th { background-color: #BCDDFD; font-weight: bold; }
+.tableau-codes .code { font-weight: bold; overflow-wrap: anywhere; }
+.etat-code { padding: 3px 8px; border-radius: 8px; font-size: 15px; white-space: nowrap; }
+.etat-code.disponible { background-color: #CDEFD9; color: #0F4D2A; }
+.etat-code.utilise { background-color: #E3EEFA; color: #254A78; }
+.etat-code.expire { background-color: #FBDAD7; color: #7A1A14; }

@@ -104,7 +104,7 @@ function checkForm(action, idRace)
 					</span>
 				</button>
 				<button type ="button" style="float:right;margin-right :10px;" 
-				onClick="checkForm('FormulaireCodeReduction.php','<?php echo $val["ID"] ?>')" title="inscription" 
+				onClick="checkForm('form-Discount-Code.php','<?php echo $val["ID"] ?>')" title="Codes de réduction" 
 				data-toggle="tooltip" data-placement="top">
 					<span class="dot">
 							<i class="fa fa-gift"  style= "font-size: 24px;margin:8px;margin-left:10px;color: #4095f5;"></i>

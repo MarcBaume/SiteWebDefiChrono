@@ -1,0 +1,62 @@
+/* Page intégrée dans le site d'un client (pages/resultats-integration.php), en complément de resultats.css.
+   Dans une iframe, la largeur fixe de 750 px du site ne s'applique pas : il faut un affichage étroit. */
+
+/* En haut de l'iframe : au milieu, la fenêtre pourrait tomber hors de l'écran si l'iframe est très haute */
+.fenetre-choix { margin-top: 12px; }
+
+@media (max-width: 640px) {
+  .selections { gap: 6px; margin: 0 6px 8px; }
+  .selection, .bouton-retour, .fermer-choix { min-height: 44px; }
+  .selection { flex-basis: 40%; min-height: 50px; }
+  .icone-selection { width: 38px; font-size: 20px; }
+  .icone-selection img { width: 28px; height: 28px; }
+  .texte-selection { padding: 3px 0 3px 7px; }
+  .fleche-selection { padding: 0 6px; font-size: 12px; }
+  .legende-selection { font-size: 12px; }
+  .valeur-selection, .selection.a-choisir .valeur-selection { font-size: 15px; }
+  .nom-unique { margin: 0 6px 8px; font-size: 14px; }
+  .bouton-retour { padding: 3px 10px; font-size: 15px; }
+  .fermer-choix { width: 44px; }
+  .titre-choix { font-size: 16px; }
+  .entete-choix { gap: 8px; padding: 8px; }
+  .boutons-choix { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 10px 8px; }
+  .boutons-choix .onglet-classement { min-height: 48px; }
+
+  .etat-direct { margin: 8px 6px; font-size: 14px; }
+  .point-direct { flex: none; }
+
+  #TypeClassement { gap: 6px; margin: 0 6px 8px; }
+  .onglet-classement { min-height: 44px; padding: 4px; font-size: 14px; }
+  #NomClassement { grid-template-columns: minmax(0, 1fr); margin: 0 6px 8px; padding: 8px; }
+
+  #FilterDepart { padding: 5px 6px; }
+  #InputSearch { min-width: 0; font-size: 16px; }
+  #BoutonPdf { padding: 8px 10px; font-size: 15px; }
+
+  .bandeau-point, .titre-classement { margin: 8px 6px; font-size: 16px; }
+  .icone-point { width: 40px; font-size: 20px; }
+
+  /* Rangs de catégorie et de sexe sous le nom, au lieu d'une colonne */
+  .cartes, .cartes.avec-rangs { --colonnes: 36px minmax(0, 1fr) auto 28px; margin: 8px 6px; }
+  .entete-cartes, .ligne-coureur { gap: 4px 8px; }
+  .entete-cartes { padding: 6px 9px; }
+  .avec-rangs .entete-cartes > :nth-child(3) { display: none; }
+  .ligne-coureur { padding: 8px; }
+  .ligne-coureur .rangs { grid-row: 2; grid-column: 2 / -1; white-space: normal; }
+  .ligne-coureur .position { font-size: 17px; }
+  .ligne-coureur .medaille { width: 32px; height: 32px; font-size: 16px; line-height: 32px; }
+  .infos .nom { font-size: 16px; }
+  .chrono .temps { font-size: 17px; }
+  .bouton-detail { width: 28px; }
+
+  .detail { padding: 4px 8px 8px; }
+  .tableau-detail { font-size: 13px; }
+  .tableau-detail td { padding: 5px 4px; }
+  .tableau-detail .position { width: 30px; }
+
+  .tableau-equipes { width: calc(100% - 12px); margin: 8px 6px; }
+  .tableau-equipes th, .tableau-equipes td { padding-right: 6px; padding-left: 6px; overflow-wrap: anywhere; }
+  .tableau-equipes th:first-child { width: 44px; }
+  .ligne-equipe td { font-size: 15px; }
+  .ligne-membre td { font-size: 13px; }
+}

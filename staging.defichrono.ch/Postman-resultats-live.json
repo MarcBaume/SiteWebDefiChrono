@@ -1,0 +1,491 @@
+{
+    "info": {
+        "name": "Défi Chrono - Résultats en direct",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "1. Lire les résultats",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{url}}/api/api-resultats-live.php?course={{course}}&parcours={{parcours}}&depart={{depart}}&etape={{etape}}",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "api-resultats-live.php"
+                    ],
+                    "query": [
+                        {
+                            "key": "course",
+                            "value": "{{course}}"
+                        },
+                        {
+                            "key": "parcours",
+                            "value": "{{parcours}}"
+                        },
+                        {
+                            "key": "depart",
+                            "value": "{{depart}}"
+                        },
+                        {
+                            "key": "etape",
+                            "value": "{{etape}}"
+                        }
+                    ]
+                },
+                "description": "Sans jeton. Garde la version pour la requête 2.",
+                "auth": {
+                    "type": "noauth"
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Code 200', () => pm.response.to.have.status(200));",
+                            "const r = pm.response.json();",
+                            "pm.test('Réponse réussie', () => pm.expect(r.success).to.be.true);",
+                            "pm.test('Aucun e-mail', () => pm.expect(pm.response.text()).to.not.include('\"Email\"'));",
+                            "pm.collectionVariables.set('version', r.data.version);"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "2. Lire sans nouveauté",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{url}}/api/api-resultats-live.php?course={{course}}&parcours={{parcours}}&depart={{depart}}&etape={{etape}}&version={{version}}",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "api-resultats-live.php"
+                    ],
+                    "query": [
+                        {
+                            "key": "course",
+                            "value": "{{course}}"
+                        },
+                        {
+                            "key": "parcours",
+                            "value": "{{parcours}}"
+                        },
+                        {
+                            "key": "depart",
+                            "value": "{{depart}}"
+                        },
+                        {
+                            "key": "etape",
+                            "value": "{{etape}}"
+                        },
+                        {
+                            "key": "version",
+                            "value": "{{version}}"
+                        }
+                    ]
+                },
+                "description": "À lancer après la requête 1.",
+                "auth": {
+                    "type": "noauth"
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Code 200', () => pm.response.to.have.status(200));",
+                            "pm.test('Rien de nouveau', () => pm.expect(pm.response.json().data.resultats).to.be.null);"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "3. Refus sans jeton",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{url}}/api/api-resultats-live.php?course={{course}}&parcours={{parcours}}&depart={{depart}}&etape={{etape}}",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "api-resultats-live.php"
+                    ],
+                    "query": [
+                        {
+                            "key": "course",
+                            "value": "{{course}}"
+                        },
+                        {
+                            "key": "parcours",
+                            "value": "{{parcours}}"
+                        },
+                        {
+                            "key": "depart",
+                            "value": "{{depart}}"
+                        },
+                        {
+                            "key": "etape",
+                            "value": "{{etape}}"
+                        }
+                    ]
+                },
+                "description": "",
+                "auth": {
+                    "type": "noauth"
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Code 401', () => pm.response.to.have.status(401));"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "4. Refus faux jeton",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{url}}/api/api-resultats-live.php?course={{course}}&parcours={{parcours}}&depart={{depart}}&etape={{etape}}",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "api-resultats-live.php"
+                    ],
+                    "query": [
+                        {
+                            "key": "course",
+                            "value": "{{course}}"
+                        },
+                        {
+                            "key": "parcours",
+                            "value": "{{parcours}}"
+                        },
+                        {
+                            "key": "depart",
+                            "value": "{{depart}}"
+                        },
+                        {
+                            "key": "etape",
+                            "value": "{{etape}}"
+                        }
+                    ]
+                },
+                "description": "",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "faux-jeton",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Code 401', () => pm.response.to.have.status(401));"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "5. Refus JSON invalide",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{url}}/api/api-resultats-live.php?course={{course}}&parcours={{parcours}}&depart={{depart}}&etape={{etape}}",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "api-resultats-live.php"
+                    ],
+                    "query": [
+                        {
+                            "key": "course",
+                            "value": "{{course}}"
+                        },
+                        {
+                            "key": "parcours",
+                            "value": "{{parcours}}"
+                        },
+                        {
+                            "key": "depart",
+                            "value": "{{depart}}"
+                        },
+                        {
+                            "key": "etape",
+                            "value": "{{etape}}"
+                        }
+                    ]
+                },
+                "description": "Vérifie votre jeton sans rien enregistrer : 400 = jeton accepté, 401 = jeton refusé.",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{jeton}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"test\": 1}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Code 400', () => pm.response.to.have.status(400));"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "6. Refus course inconnue",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{url}}/api/api-resultats-live.php?course=Inconnue2026&parcours={{parcours}}&depart={{depart}}&etape={{etape}}",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "api-resultats-live.php"
+                    ],
+                    "query": [
+                        {
+                            "key": "course",
+                            "value": "Inconnue2026"
+                        },
+                        {
+                            "key": "parcours",
+                            "value": "{{parcours}}"
+                        },
+                        {
+                            "key": "depart",
+                            "value": "{{depart}}"
+                        },
+                        {
+                            "key": "etape",
+                            "value": "{{etape}}"
+                        }
+                    ]
+                },
+                "description": "",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{jeton}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Code 404', () => pm.response.to.have.status(404));"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "7. ENVOYER des résultats (remplace le fichier)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{url}}/api/api-resultats-live.php?course={{course}}&parcours={{parcours}}&depart={{depart}}&etape={{etape}}",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "api-resultats-live.php"
+                    ],
+                    "query": [
+                        {
+                            "key": "course",
+                            "value": "{{course}}"
+                        },
+                        {
+                            "key": "parcours",
+                            "value": "{{parcours}}"
+                        },
+                        {
+                            "key": "depart",
+                            "value": "{{depart}}"
+                        },
+                        {
+                            "key": "etape",
+                            "value": "{{etape}}"
+                        }
+                    ]
+                },
+                "description": "Body > binary : choisir un fichier ResultatsV2.json. ATTENTION : remplace les résultats de cette étape sur le site.",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{jeton}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "file",
+                    "file": {}
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Code 201', () => pm.response.to.have.status(201));",
+                            "pm.test('Enregistré', () => pm.expect(pm.response.json().success).to.be.true);"
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "url",
+            "value": "https://staging.defichrono.ch"
+        },
+        {
+            "key": "course",
+            "value": "BCJ Challenge2026"
+        },
+        {
+            "key": "parcours",
+            "value": "1 Course à pied"
+        },
+        {
+            "key": "depart",
+            "value": "1 Course à pied"
+        },
+        {
+            "key": "etape",
+            "value": "1"
+        },
+        {
+            "key": "jeton",
+            "value": ""
+        },
+        {
+            "key": "version",
+            "value": ""
+        }
+    ]
+}

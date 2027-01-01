@@ -38,15 +38,33 @@
   cursor: pointer;
 }
 .selection {
+  display: flex;
   flex: 1 1 0;
+  align-items: stretch;
   min-width: 0;
-  padding: 4px 12px;
+  min-height: 62px;
+  padding: 0;
+  overflow: hidden;
   background-color: #BCDDFD;
   color: #000000;
   text-align: left;
 }
+.icone-selection {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  background-color: #3D6CA4;
+  color: #FFFFFF;
+  font-size: 28px;
+}
+.icone-selection img { width: 42px; height: 42px; object-fit: contain; }
+.texte-selection { flex: 1; align-self: center; min-width: 0; padding: 4px 0 4px 12px; }
+.legende-selection { display: block; color: #254A78; font-size: 14px; }
+.fleche-selection { flex: none; align-self: center; padding: 0 14px; color: #3D6CA4; font-size: 16px; }
+/* Pas encore choisi : fond blanc pour attirer l'œil */
 .selection.a-choisir { background-color: #FFFFFF; color: #3D6CA4; }
-.legende-selection { display: block; color: #254A78; font-size: 13px; }
 .valeur-selection {
   display: block;
   overflow: hidden;
@@ -55,6 +73,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.selection.a-choisir .valeur-selection { font-size: 17px; font-weight: normal; white-space: normal; }
 .bouton-retour { flex: none; padding: 4px 14px; font-size: 17px; }
 .selection:hover, .bouton-retour:hover, .fermer-choix:hover { background-color: #DCEBFB; }
 .selection:focus-visible, .bouton-retour:focus-visible, .fermer-choix:focus-visible { outline: 3px solid #22364F; outline-offset: 2px; }

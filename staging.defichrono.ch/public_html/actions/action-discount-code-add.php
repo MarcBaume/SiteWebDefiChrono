@@ -1,49 +1,26 @@
 <?php
 /*
- * Crée des codes de réduction pour une course.
- * Réservé à l'administrateur (niveau 0, toutes les courses) et à l'organisateur (niveau 2, ses courses).
- * Champs POST : NomCourse (nom + année), Code, NbrCode, TypeCodeReduc, ValueCode, DateLimit, NomCode, PrenomCode
+ * Crée des codes de réduction pour une course (voir includes/codes-reduction.php pour les droits).
+ * Champs POST : NomCourse (nom + année), Code, NbrCode, TypeCode (aleatoire, commun ou personne),
+ *               TypeValeur (chf, pourcent ou etapes), Valeur, DateLimit, NomCode, PrenomCode
  */
 require_once __DIR__ . "/../includes/athlete-fonctions.php";
 // La session d'abord : elle ne démarre plus si un fichier inclus a déjà affiché quelque chose
 $login = loginPourAction();
 require_once __DIR__ . "/../includes/MysqlConnect.php";
+require_once __DIR__ . "/../includes/codes-reduction.php";
 
 const CODE_OK             = 1;
 const CODE_ERREUR         = -1;
 const CODE_INVALIDE       = -2;
 const CODE_NON_CONNECTE   = -3;
 const CODE_NON_AUTORISE   = -4;
-const NOMBRE_CODES_MAX    = 500;
-const SANS_DATE_LIMITE    = '0000-00-00 00:00:00';
+const CODE_AUTRE_COURSE   = -5;
 
-/** Vrai si la course existe et si ce compte peut la gérer. */
-function peutGererCourse(PDO $pdo, array $compte, string $nomCourse): bool
-{
-    $niveau     = $compte['niveau'] ?? null;
-    $entreprise = (string) ($compte['NomEntreprise'] ?? '');
-
-    if ($niveau === 0) {
-        $stmt = $pdo->query('SELECT Nom_Course, Date FROM Course');
-    } elseif ($niveau === 2 && $entreprise !== '') {
-        $stmt = $pdo->prepare('SELECT Nom_Course, Date FROM Course WHERE KeyNomCourse = :entreprise');
-        $stmt->execute(['entreprise' => $entreprise]);
-    } else {
-        return false;
-    }
-
-    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $course) {
-        if ($course['Nom_Course'] . substr((string) $course['Date'], 0, 4) === $nomCourse) {
-            return true;
-        }
-    }
-    return false;
-}
-
-/** Partie ajoutée à la fin d'un code, impossible à deviner. */
+/** Partie ajoutée à la fin d'un code, impossible à deviner. Sans 0/O ni 1/I/L, que l'on confond en les recopiant. */
 function suffixeAleatoire(int $longueur = 6): string
 {
-    $caracteres = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    $caracteres = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     $suffixe    = '';
     for ($i = 0; $i < $longueur; $i++) {
         $suffixe .= $caracteres[random_int(0, strlen($caracteres) - 1)];
@@ -76,25 +53,40 @@ if ($login === null) {
 }
 
 try {
-    if (!peutGererCourse($pdo, $_SESSION['user'], $champ('NomCourse'))) {
+    $nomCourse = $champ('NomCourse');
+    if (!isset(coursesGerables($pdo, $_SESSION['user'])[$nomCourse])) {
         exit((string) CODE_NON_AUTORISE);
     }
 
     $code      = $champ('Code');
-    $aleatoire = $champ('TypeCodeReduc') === 'ChoiceTypeRandom';
-    $nombre    = (int) $champ('NbrCode');
-    $valeur    = $champ('ValueCode');
+    $type      = $champ('TypeCode');
+    $aleatoire = $type === 'aleatoire';
+    $nominatif = $type === 'personne';
+    $nombre    = $nominatif ? 1 : (int) $champ('NbrCode');
+    $nom       = $nominatif ? $champ('NomCode') : '';
+    $prenom    = $nominatif ? $champ('PrenomCode') : '';
+    $valeur    = coderReduction($champ('TypeValeur'), $champ('Valeur'));
     $dateLimit = lireDateLimite($champ('DateLimit'));
 
-    // « ; » et les retours à la ligne séparent les codes dans une inscription.
-    // Valeur : francs, 8000 + pour-cent ou 9990 + nombre d'étapes (voir form-Discount-Code.php)
-    $valide = preg_match('/^[^;\r\n]{0,40}$/', $code) === 1
+    // « ; » et les retours à la ligne séparent les codes dans une inscription
+    $valide = in_array($type, ['aleatoire', 'commun', 'personne'], true)
+        && preg_match('/^[^;\r\n]{0,40}$/u', $code) === 1
         && ($aleatoire || mb_strlen($code) >= 3)
         && $nombre >= 1 && $nombre <= NOMBRE_CODES_MAX
-        && preg_match('/^\d{1,4}(\.\d{1,2})?$/', $valeur) === 1 && (float) $valeur > 0
+        && (!$nominatif || ($nom !== '' && $prenom !== ''))
+        && $valeur !== null
         && $dateLimit !== null;
     if (!$valide) {
         exit((string) CODE_INVALIDE);
+    }
+
+    // À l'inscription, un code est cherché sans tenir compte de la course : il ne doit servir qu'à une seule
+    if (!$aleatoire) {
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM CodeReduction WHERE Code = :code AND Course <> :course');
+        $stmt->execute(['code' => $code, 'course' => $nomCourse]);
+        if ((int) $stmt->fetchColumn() > 0) {
+            exit((string) CODE_AUTRE_COURSE);
+        }
     }
 
     // Tous les codes sont créés, ou aucun
@@ -104,11 +96,11 @@ try {
     for ($i = 0; $i < $nombre; $i++) {
         $stmt->execute([
             'code'      => $aleatoire ? $code . suffixeAleatoire() : $code,
-            'course'    => $champ('NomCourse'),
+            'course'    => $nomCourse,
             'reduction' => $valeur,
             'dateLimit' => $dateLimit,
-            'nom'       => $champ('NomCode'),
-            'prenom'    => $champ('PrenomCode'),
+            'nom'       => $nom,
+            'prenom'    => $prenom,
         ]);
     }
     $pdo->commit();

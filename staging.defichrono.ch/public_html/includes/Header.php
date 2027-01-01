@@ -52,6 +52,7 @@ $lienMembre   = $estConnecte
 	? '/pages/member/index.php'
 	: 'https://defichrono.ch/auth/oidc-login.php?destination=/pages/membres/index.php';
 ?>
+<?php if (empty($modeIntegre)): // la page intégrée dans un autre site n'a ni en-tête ni menu ?>
 <header class="entete-site">
 	<a class="logo-site" href="/index.php"><img src="/images/LogoDefiChrono.svg" alt="Défi Chrono, accueil"></a>
 	<nav class="boutons-site">
@@ -60,3 +61,4 @@ $lienMembre   = $estConnecte
 		<a class="bouton-site<?= $pageEntete === 'contacts.php' ? ' actif' : '' ?>" href="/pages/contacts.php" title="À propos" aria-label="À propos"><i class="fa fa-info-circle"></i></a>
 	</nav>
 </header>
+<?php endif; ?>

@@ -724,12 +724,6 @@
 			bouton.addEventListener('click', function () { ouvrir(fenetres[position]); });
 		});
 
-		// Retour dans la page : rouvre le dernier choix fait
-		const retour = document.getElementById('RetourChoix');
-		if (retour) {
-			retour.addEventListener('click', function () { ouvrir(fenetres.filter(estChoisi).pop()); });
-		}
-
 		// Le prochain choix s'ouvre tout seul, sauf à l'arrivée sur le site d'un client
 		const suivante = fenetres.find(function (fenetre) { return !estChoisi(fenetre); });
 		if (suivante && !(config.integre && !fenetres.some(estChoisi))) {

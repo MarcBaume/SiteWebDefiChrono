@@ -240,23 +240,29 @@ function afficherChoix(array $niveaux): void
             $niveaux[$cle]['selection'] = 0;
         }
     }
-    $dejaChoisi = array_filter(array_column($niveaux, 'selection')) !== [];
     ?>
     <div class="selections">
-        <?php if ($dejaChoisi): ?>
-            <button type="button" class="bouton-retour" id="RetourChoix"><i class="fa fa-chevron-left"></i> Retour</button>
-        <?php endif; ?>
         <?php foreach ($niveaux as $niveau): ?>
             <button type="button"
                     class="selection<?= $niveau['selection'] === 0 ? ' a-choisir' : '' ?>"
                     data-ouvrir="<?= echapper($niveau['parametre']) ?>"
                     aria-haspopup="dialog">
-                <?php if ($niveau['selection'] === 0): ?>
-                    <span class="valeur-selection"><?= echapper($niveau['invite']) ?></span>
-                <?php else: ?>
-                    <span class="legende-selection"><?= echapper($niveau['legende']) ?></span>
-                    <span class="valeur-selection"><?= echapper($niveau['options'][$niveau['selection']] ?? '') ?></span>
-                <?php endif; ?>
+                <span class="icone-selection">
+                    <?php if ($niveau['parametre'] === 'Etape'): ?>
+                        <i class="fa fa-flag"></i>
+                    <?php else: ?>
+                        <img src="/Icones/<?= $niveau['legende'] === 'Parcours' ? 'IconeParcoursBlanc' : 'IconeDepartBlanc' ?>.png" alt="">
+                    <?php endif; ?>
+                </span>
+                <span class="texte-selection">
+                    <?php if ($niveau['selection'] === 0): ?>
+                        <span class="valeur-selection"><?= echapper($niveau['invite']) ?></span>
+                    <?php else: ?>
+                        <span class="legende-selection"><?= echapper($niveau['legende']) ?></span>
+                        <span class="valeur-selection"><?= echapper($niveau['options'][$niveau['selection']] ?? '') ?></span>
+                    <?php endif; ?>
+                </span>
+                <i class="fa fa-chevron-down fleche-selection"></i>
             </button>
         <?php endforeach; ?>
     </div>
